@@ -1,0 +1,23 @@
+# Credentials for KServe's storage-initializer to read s3://models/... from MinIO.
+# Keys are NOT stored here: run scripts/sync-minio-secret.sh after applying. It merge-patches
+# only .data, so the annotations below survive and re-applying this file never resets the keys.
+# (Without the annotations KServe injects no S3_ENDPOINT -> boto hits AWS -> 403 on HeadBucket.)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: minio-s3
+  namespace: models
+  annotations:
+    serving.kserve.io/s3-endpoint: minio.pipeline.svc.cluster.local:9000
+    serving.kserve.io/s3-usehttps: "0"
+    serving.kserve.io/s3-verifyssl: "0"
+    serving.kserve.io/s3-region: us-east-1
+type: Opaque
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kserve-minio
+  namespace: models
+secrets:
+  - name: minio-s3

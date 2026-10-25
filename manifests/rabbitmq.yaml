@@ -1,0 +1,14 @@
+# Single-node broker. The driver publishes one message per uploaded data block;
+# queue depth is what the KEDA ScaledJob scales the retraining job on.
+# The image tag is injected from RABBITMQ_IMAGE in versions.env by
+# cluster/08-rabbitmq.sh - edit it there, not here.
+apiVersion: rabbitmq.com/v1beta1
+kind: RabbitmqCluster
+metadata: {name: rabbitmq, namespace: pipeline}
+spec:
+  replicas: 1
+  image: rabbitmq:4.3.4-management
+  persistence: {storage: 2Gi}
+  resources:
+    requests: {cpu: 500m, memory: 1Gi}
+    limits: {cpu: "1", memory: 1Gi}

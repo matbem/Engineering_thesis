@@ -1,0 +1,46 @@
+# Data-plane metrics.
+#
+# 1. queue-proxy: per-revision request count, concurrency and latency. This is
+#    the series that shows a revision going 0 -> 1 -> 0 under load, so it is the
+#    core inference-scaling measurement. The sidecar only opens :9091 when
+#    `request-metrics-protocol: prometheus` is set in config-observability
+#    (default is "none" since the Knative 1.20 OpenTelemetry rework).
+#
+# 2. kourier gateway: Envoy request/latency stats at the ingress, used to
+#    separate cold-start queueing from in-pod inference time.
+#    Mirrors knative-extensions/monitoring config/kourier-monitors.yaml.
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: knative-queue-proxy
+  namespace: monitoring
+  labels: {app: queue-proxy}
+spec:
+  # Every namespace that can host a revision: models (InferenceServices),
+  # pipeline, plus anything added later.
+  namespaceSelector: {any: true}
+  selector:
+    matchExpressions:
+      - {key: serving.knative.dev/revision, operator: Exists}
+  podMetricsEndpoints:
+    - port: http-usermetric
+      path: /metrics
+      interval: 10s
+      honorLabels: true
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: kourier-gateway
+  namespace: kourier-system
+  labels: {app: kourier-gateway}
+spec:
+  namespaceSelector: {matchNames: [kourier-system]}
+  selector:
+    matchLabels: {app: 3scale-kourier-gateway}
+  podMetricsEndpoints:
+    - port: metrics
+      path: /stats/prometheus
+      interval: 10s
+      honorLabels: true

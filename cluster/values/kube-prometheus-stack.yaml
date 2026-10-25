@@ -1,0 +1,38 @@
+# kube-prometheus-stack values for the thesis test bed.
+# Methodology-relevant settings are commented; everything else is chart default.
+#
+# Values that are thesis *parameters* (scrape interval, retention, admin
+# password) are injected with --set from versions.env by 02-monitoring.sh, so
+# this file never has to be edited in step with a version bump.
+
+prometheus:
+  prometheusSpec:
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources: {requests: {storage: 20Gi}}
+    # Pick up ALL ServiceMonitors/PodMonitors in the cluster, not only those
+    # labelled with this Helm release. Without these four lines the KEDA,
+    # Knative and Kourier monitors are silently ignored.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+
+grafana:
+  persistence: {enabled: true, size: 2Gi}   # keep dashboards across pod restarts
+  sidecar:
+    dashboards:
+      enabled: true
+      searchNamespace: ALL                  # lets Knative/KEDA ship dashboards
+
+alertmanager:
+  enabled: false                  # no alert-driven retraining in this design (cut from Luo 2023)
+
+# Not scrapeable on minikube (components bind to 127.0.0.1) - disable to keep
+# the targets page clean and free of permanently-red entries.
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeEtcd: {enabled: false}
+kubeProxy: {enabled: false}

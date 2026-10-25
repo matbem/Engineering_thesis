@@ -1,0 +1,33 @@
+# One-off trainer Job for the "manual plain Job" checkpoint (before the KEDA ScaledJob).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: train-manual
+  namespace: pipeline
+spec:
+  backoffLimit: 0                 # a failure must be visible, not retried
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: trainer
+          image: thesis/trainer:0.1.0
+          imagePullPolicy: IfNotPresent   # image is built inside minikube's Docker
+          envFrom:
+            - secretRef:
+                name: minio-creds         # AWS_* keys + MLFLOW_S3_ENDPOINT_URL (in-cluster MinIO)
+          env:
+            - name: BLOCK_URI             # bypasses RabbitMQ for this test
+              value: s3://datasets/blocks/block_02.npz
+            - name: MLFLOW_TRACKING_URI
+              value: http://mlflow.pipeline.svc.cluster.local:5000
+            - name: MLFLOW_EXPERIMENT
+              value: eurosat-dev
+            - name: MODEL_NAME
+              value: eurosat-dev
+            - name: TORCH_THREADS         # must equal the CPU limit
+              value: "4"
+          resources:                      # requests == limits -> Guaranteed QoS, stable timings
+            requests: {cpu: "4", memory: 3Gi}
+            limits: {cpu: "4", memory: 3Gi}

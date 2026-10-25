@@ -1,0 +1,10 @@
+# Generated secret material - never commit. cluster/lib.sh creates this dir.
+cluster/secrets/
+secrets/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+data/raw
+data/eurosat

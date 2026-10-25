@@ -1,0 +1,21 @@
+apiVersion: serving.kserve.io/v1alpha1
+kind: ServingRuntime
+metadata:
+  name: onnx-lite
+  namespace: models
+spec:
+  supportedModelFormats:
+    - name: onnx-lite
+      version: "1"
+      autoSelect: true
+  protocolVersions: [v1]
+  containers:
+    - name: kserve-container          # name required by KServe
+      # dev.local/* is in Knative's registries-skipping-tag-resolving default list,
+      # so Knative won't try to resolve this local-only image to a digest in a registry.
+      image: dev.local/thesis/eurosat-predictor:0.3
+      imagePullPolicy: IfNotPresent
+      args: ["--model_name={{.Name}}", "--model_dir=/mnt/models"]
+      resources:
+        requests: {cpu: 500m, memory: 512Mi}
+        limits: {cpu: "1", memory: 1Gi}

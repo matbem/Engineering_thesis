@@ -1,0 +1,56 @@
+# MLflow tracking server: SQLite backend store on a PVC, artifacts proxied to
+# the MinIO 'mlflow' bucket. The image tag is injected from MLFLOW_VERSION in
+# versions.env by cluster/07-mlflow.sh - edit it there, not here.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: mlflow-db, namespace: pipeline}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 5Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: mlflow, namespace: pipeline}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}          # ReadWriteOnce PVC - no two pods at once
+  selector: {matchLabels: {app: mlflow}}
+  template:
+    metadata: {labels: {app: mlflow}}
+    spec:
+      containers:
+        - name: mlflow
+          image: thesis/mlflow:v3.16.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - server
+            - --host=0.0.0.0
+            - --port=5000
+            - --backend-store-uri=sqlite:////data/mlflow.db
+            - --artifacts-destination=s3://mlflow/
+            - --serve-artifacts
+            # MLflow 3.x rejects non-localhost/private-IP Host headers (403 "DNS rebinding");
+            # setting this replaces the default, so localhost (port-forward) is listed too.
+            - --allowed-hosts=mlflow.pipeline.svc.cluster.local:5000,mlflow.pipeline.svc:5000,mlflow.pipeline:5000,mlflow:5000,localhost:5000,127.0.0.1:5000
+          envFrom: [{secretRef: {name: minio-creds}}]
+          ports: [{containerPort: 5000, name: http}]
+          readinessProbe:
+            httpGet: {path: /health, port: 5000}
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: 5000}
+            initialDelaySeconds: 30
+            periodSeconds: 15
+          volumeMounts: [{name: db, mountPath: /data}]
+          resources: {requests: {cpu: 250m, memory: 512Mi}}
+      volumes:
+        - name: db
+          persistentVolumeClaim: {claimName: mlflow-db}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: mlflow, namespace: pipeline}
+spec:
+  selector: {app: mlflow}
+  ports: [{port: 5000, targetPort: 5000, name: http}]

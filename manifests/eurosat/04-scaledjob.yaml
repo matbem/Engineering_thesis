@@ -1,0 +1,61 @@
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: rabbitmq-auth
+  namespace: pipeline
+spec:
+  secretTargetRef:
+    - parameter: host            # amqp://user:pass@<svc>.<ns>.svc.cluster.local:5672
+      name: rabbitmq-amqp
+      key: host
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledJob
+metadata:
+  name: eurosat-train
+  namespace: pipeline
+spec:
+  pollingInterval: 5
+  maxReplicaCount: 3
+  successfulJobsHistoryLimit: 10
+  failedJobsHistoryLimit: 5
+  scalingStrategy:
+    strategy: default
+  jobTargetRef:
+    backoffLimit: 0
+    activeDeadlineSeconds: 1800
+    template:
+      spec:
+        serviceAccountName: trainer
+        restartPolicy: Never
+        containers:
+          - name: train
+            image: dev.local/thesis/eurosat-trainer:0.2
+            imagePullPolicy: IfNotPresent
+            envFrom:
+              - secretRef: {name: minio-creds}       # AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
+            env:
+              - {name: S3_ENDPOINT, value: "http://minio.pipeline.svc.cluster.local:9000"}
+              - {name: AWS_DEFAULT_REGION, value: us-east-1}
+              - name: AMQP_URL
+                valueFrom: {secretKeyRef: {name: rabbitmq-amqp, key: host}}
+              - {name: MLFLOW_TRACKING_URI, value: "http://mlflow.pipeline.svc.cluster.local:5000"}
+              # fail fast instead of MLflow's default ~minutes of retry/backoff
+              - {name: MLFLOW_HTTP_REQUEST_MAX_RETRIES, value: "1"}
+              - {name: MLFLOW_HTTP_REQUEST_TIMEOUT, value: "10"}
+              - {name: GIT_PYTHON_REFRESH, value: quiet}   # no git in the image; MLflow warns 3x per run
+              - {name: TORCH_THREADS, value: "2"}
+              - {name: EPOCHS, value: "3"}
+              - {name: FREEZE_BACKBONE, value: "1"}
+            resources:
+              requests: {cpu: "2", memory: 2Gi}
+              limits: {cpu: "2", memory: 3Gi}
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: amqp
+        queueName: eurosat-blocks
+        mode: QueueLength
+        value: "1"
+      authenticationRef:
+        name: rabbitmq-auth
