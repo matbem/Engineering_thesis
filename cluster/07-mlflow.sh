@@ -24,7 +24,7 @@ eval "$(minikube -p "${MINIKUBE_PROFILE}" docker-env -u)"
 
 # Inject the pinned tag so versions.env stays the only place it is set.
 sed "s|image: ${MLFLOW_IMAGE}:.*|image: ${IMAGE}|" \
-  "${MANIFESTS_DIR}/mlflow.yaml" | k apply -f -
+  "${MANIFESTS_DIR}/platform/mlflow.yaml" | k apply -f -
 
 wait_rollout "${MINIO_NAMESPACE}" deploy/mlflow 300s
 k get deploy mlflow -n "${MINIO_NAMESPACE}" \

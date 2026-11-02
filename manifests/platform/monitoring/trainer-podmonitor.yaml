@@ -1,0 +1,16 @@
+# Live training metrics (training/telemetry.py) from the pods of ScaledJob eurosat-train.
+# Selected by the label KEDA puts on them; only Running pods are scraped, so the Completed pods
+# kept by the Job history limits do not show up as failed targets.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: eurosat-trainer
+  namespace: monitoring
+spec:
+  namespaceSelector: {matchNames: [pipeline]}
+  selector:
+    matchLabels: {scaledjob.keda.sh/name: eurosat-train}
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+      interval: 10s

@@ -1,14 +1,5 @@
-apiVersion: keda.sh/v1alpha1
-kind: TriggerAuthentication
-metadata:
-  name: rabbitmq-auth
-  namespace: pipeline
-spec:
-  secretTargetRef:
-    - parameter: host            # amqp://user:pass@<svc>.<ns>.svc.cluster.local:5672
-      name: rabbitmq-amqp
-      key: host
----
+# The image tag and MODEL_PREFIX are injected from versions.env by scripts/dev-env.sh -
+# edit them there, not here.
 apiVersion: keda.sh/v1alpha1
 kind: ScaledJob
 metadata:
@@ -16,7 +7,10 @@ metadata:
   namespace: pipeline
 spec:
   pollingInterval: 5
-  maxReplicaCount: 3
+  # One Job at a time = strictly incremental chain: a queued block is only picked up after the
+  # previous Job finished compare_and_deploy, so it fine-tunes the champion that Job left behind.
+  # (>1 would fork the lineage and race on champion.json.) Scaling is still 0 -> 1 -> 0 per backlog.
+  maxReplicaCount: 1
   successfulJobsHistoryLimit: 10
   failedJobsHistoryLimit: 5
   scalingStrategy:
@@ -30,8 +24,10 @@ spec:
         restartPolicy: Never
         containers:
           - name: train
-            image: dev.local/thesis/eurosat-trainer:0.2
+            image: dev.local/thesis/eurosat-trainer:0.4
             imagePullPolicy: IfNotPresent
+            ports:
+              - {name: metrics, containerPort: 8000}   # scraped via trainer-podmonitor.yaml
             envFrom:
               - secretRef: {name: minio-creds}       # AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
             env:
@@ -40,16 +36,24 @@ spec:
               - name: AMQP_URL
                 valueFrom: {secretKeyRef: {name: rabbitmq-amqp, key: host}}
               - {name: MLFLOW_TRACKING_URI, value: "http://mlflow.pipeline.svc.cluster.local:5000"}
+              - {name: MLFLOW_EXPERIMENT_NAME, value: eurosat-resnet50}
               # fail fast instead of MLflow's default ~minutes of retry/backoff
               - {name: MLFLOW_HTTP_REQUEST_MAX_RETRIES, value: "1"}
               - {name: MLFLOW_HTTP_REQUEST_TIMEOUT, value: "10"}
               - {name: GIT_PYTHON_REFRESH, value: quiet}   # no git in the image; MLflow warns 3x per run
               - {name: TORCH_THREADS, value: "2"}
-              - {name: EPOCHS, value: "3"}
-              - {name: FREEZE_BACKBONE, value: "1"}
+              # ~11 min per Job on 2 CPUs: 4 x ~2 min epochs + ~3 min test-set evaluation
+              - {name: EPOCHS, value: "4"}
+              - {name: IMG_SIZE, value: "224"}
+              - {name: BATCH_SIZE, value: "16"}
+              - {name: LR, value: "1e-4"}
+              - {name: FREEZE_BACKBONE, value: "0"}
+              # New architecture = new lineage: its own champion.json, old candidates stay in MinIO
+              - {name: MODEL_PREFIX, value: eurosat-resnet50}
             resources:
               requests: {cpu: "2", memory: 2Gi}
-              limits: {cpu: "2", memory: 3Gi}
+              # training (~2.2 GiB) + evaluation (~0.8 GiB) share one process: 3Gi leaves no margin
+              limits: {cpu: "2", memory: 4Gi}
   triggers:
     - type: rabbitmq
       metadata:

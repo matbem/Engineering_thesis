@@ -85,7 +85,7 @@ both new protocol keys default to `none`:
 | `metrics-export-interval` / `request-metrics-export-interval` | `10s` | Defaults to 60s, which is too coarse to see a 0→1→0 transition. |
 
 Both are set by `cluster/03-knative.sh` and asserted by `cluster/99-verify.sh`.
-The matching scrape targets are in `manifests/monitoring/`.
+The matching scrape targets are in `manifests/platform/monitoring/`.
 
 ## Re-verifying the pins
 

@@ -1,3 +1,5 @@
+# The image tag is injected from PREDICTOR_IMAGE in versions.env by scripts/dev-env.sh -
+# edit it there, not here.
 apiVersion: serving.kserve.io/v1alpha1
 kind: ServingRuntime
 metadata:

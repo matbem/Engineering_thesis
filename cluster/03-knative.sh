@@ -63,7 +63,7 @@ k rollout restart deploy -n knative-serving
 wait_deploys_rolled knative-serving 300s
 
 # Scrape targets. Needs the CRDs from 02-monitoring.sh.
-k apply -f "${MANIFESTS_DIR}/monitoring/"
+k apply -f "${MANIFESTS_DIR}/platform/monitoring/"
 
 # --- report -----------------------------------------------------------------
 echo "--- autoscaler settings (thesis parameters) ---"

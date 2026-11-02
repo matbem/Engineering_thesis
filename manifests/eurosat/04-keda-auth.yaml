@@ -1,0 +1,12 @@
+# How the KEDA rabbitmq scaler reaches the broker. The rabbitmq-amqp secret is created by
+# cluster/08-rabbitmq.sh from the operator's generated default user.
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: rabbitmq-auth
+  namespace: pipeline
+spec:
+  secretTargetRef:
+    - parameter: host            # amqp://user:pass@<svc>.<ns>.svc.cluster.local:5672
+      name: rabbitmq-amqp
+      key: host

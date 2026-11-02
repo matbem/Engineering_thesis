@@ -1,0 +1,269 @@
+# Grafana dashboard "EuroSAT CT/CD pipeline": live training, per-block results, the KEDA pipeline
+# and its effect on serving. Picked up by the Grafana sidecar (label grafana_dashboard=1, any
+# namespace); applied with the rest of this directory by cluster/03-knative.sh.
+#
+# Sources: the trainer itself (eurosat_*, training/telemetry.py via trainer-podmonitor.yaml),
+# KEDA operator (queue length as KEDA polls it - RabbitMQ itself is not scraped),
+# kube-state-metrics (Jobs, pod phases) and cAdvisor (trainer CPU/memory, pod-level series only).
+# "Now training" panels show No data between Jobs: the metrics exist only while a trainer pod runs.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eurosat-pipeline-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  eurosat-pipeline.json: |
+    {
+      "uid": "eurosat-pipeline",
+      "title": "EuroSAT CT/CD pipeline",
+      "tags": ["thesis", "keda", "kserve"],
+      "schemaVersion": 39,
+      "time": {"from": "now-1h", "to": "now"},
+      "refresh": "10s",
+      "templating": {"list": [
+        {"name": "datasource", "type": "datasource", "query": "prometheus", "label": "Data source"}
+      ]},
+      "panels": [
+        {"type": "row", "title": "Now training - live metrics from the trainer pod (No data between Jobs)",
+         "gridPos": {"x": 0, "y": 0, "w": 24, "h": 1}, "collapsed": false, "panels": []},
+
+        {"type": "stat", "title": "Block",
+         "gridPos": {"x": 0, "y": 1, "w": 4, "h": 3},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [{"refId": "A", "instant": true, "legendFormat": "{{block}}", "expr": "max by (block) (eurosat_train_phase)"}],
+         "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "text"}}, "overrides": []},
+         "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "textMode": "name", "colorMode": "none", "graphMode": "none"}},
+
+        {"type": "stat", "title": "Phase",
+         "description": "Empty for the last ~15 s of a Job, while it waits for the final scrape.",
+         "gridPos": {"x": 4, "y": 1, "w": 5, "h": 3},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [{"refId": "A", "instant": true, "legendFormat": "{{phase}}", "expr": "eurosat_train_phase == 1"}],
+         "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "text"}}, "overrides": []},
+         "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "textMode": "name", "colorMode": "none", "graphMode": "none"}},
+
+        {"type": "stat", "title": "Epoch",
+         "gridPos": {"x": 9, "y": 1, "w": 4, "h": 3},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [{"refId": "A", "instant": true, "legendFormat": "of {{epochs}}", "expr": "max by (epochs) (eurosat_train_epoch)"}],
+         "fieldConfig": {"defaults": {"decimals": 0, "color": {"mode": "fixed", "fixedColor": "text"}}, "overrides": []},
+         "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "textMode": "value_and_name", "colorMode": "none", "graphMode": "none"}},
+
+        {"type": "stat", "title": "Training progress",
+         "description": "Share of all training batches finished. Stays at 100% during export, evaluation and upload: see Phase.",
+         "gridPos": {"x": 13, "y": 1, "w": 6, "h": 3},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [{"refId": "A", "instant": true, "expr": "max(eurosat_train_progress_ratio)"}],
+         "fieldConfig": {"defaults": {"unit": "percentunit", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "text"}}, "overrides": []},
+         "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "none", "graphMode": "none"}},
+
+        {"type": "stat", "title": "Blocks waiting in queue",
+         "description": "RabbitMQ queue eurosat-blocks, as read by KEDA every pollingInterval (5 s). The block being trained has already left the queue.",
+         "gridPos": {"x": 19, "y": 1, "w": 5, "h": 3},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [{"refId": "A", "expr": "max(keda_scaler_metrics_value{scaledObject=\"eurosat-train\"}) or vector(0)"}],
+         "fieldConfig": {"defaults": {"unit": "none", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "text"}}, "overrides": []},
+         "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "none", "graphMode": "area"}},
+
+        {"type": "state-timeline", "title": "Job phases over time",
+         "description": "One row per phase, top to bottom in Job order. Exact durations per block: Results table.",
+         "gridPos": {"x": 0, "y": 4, "w": 24, "h": 7},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [
+           {"refId": "A", "legendFormat": "load_data", "expr": "max(eurosat_train_phase{phase=\"load_data\"})"},
+           {"refId": "B", "legendFormat": "train", "expr": "max(eurosat_train_phase{phase=\"train\"})"},
+           {"refId": "C", "legendFormat": "export", "expr": "max(eurosat_train_phase{phase=\"export\"})"},
+           {"refId": "D", "legendFormat": "evaluate", "expr": "max(eurosat_train_phase{phase=\"evaluate\"})"},
+           {"refId": "E", "legendFormat": "upload", "expr": "max(eurosat_train_phase{phase=\"upload\"})"},
+           {"refId": "F", "legendFormat": "deploy", "expr": "max(eurosat_train_phase{phase=\"deploy\"})"}
+         ],
+         "fieldConfig": {"defaults": {
+           "mappings": [{"type": "value", "options": {"0": {"text": "idle", "color": "transparent"}, "1": {"text": "active", "color": "blue"}}}],
+           "custom": {"lineWidth": 0, "fillOpacity": 90}}, "overrides": []},
+         "options": {"showValue": "never", "rowHeight": 0.8, "mergeValues": true,
+           "legend": {"showLegend": false}, "tooltip": {"mode": "single"}}},
+
+        {"type": "timeseries", "title": "Training loss (running mean of the current epoch)",
+         "description": "Resets at each epoch start, so expect a sawtooth that trends down. Hover for the block.",
+         "gridPos": {"x": 0, "y": 11, "w": 12, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [{"refId": "A", "legendFormat": "{{block}}", "expr": "max by (block) (eurosat_train_loss)"}],
+         "fieldConfig": {"defaults": {"unit": "none", "decimals": 3, "min": 0,
+           "color": {"mode": "fixed", "fixedColor": "blue"},
+           "custom": {"lineWidth": 2, "fillOpacity": 0, "showPoints": "never"}}, "overrides": []},
+         "options": {"legend": {"showLegend": false}, "tooltip": {"mode": "single"}}},
+
+        {"type": "timeseries", "title": "Training accuracy (running, current epoch)",
+         "description": "Measured on augmented training batches. Promotion uses test accuracy, under Results. Hover for the block.",
+         "gridPos": {"x": 12, "y": 11, "w": 12, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [{"refId": "A", "legendFormat": "{{block}}", "expr": "max by (block) (eurosat_train_accuracy)"}],
+         "fieldConfig": {"defaults": {"unit": "percentunit", "decimals": 1, "min": 0, "max": 1,
+           "color": {"mode": "fixed", "fixedColor": "blue"},
+           "custom": {"lineWidth": 2, "fillOpacity": 0, "showPoints": "never"}}, "overrides": []},
+         "options": {"legend": {"showLegend": false}, "tooltip": {"mode": "single"}}},
+
+        {"type": "timeseries", "title": "Training speed (images per second)",
+         "gridPos": {"x": 0, "y": 19, "w": 8, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [{"refId": "A", "legendFormat": "{{block}}", "expr": "max by (block) (eurosat_train_images_per_second)"}],
+         "fieldConfig": {"defaults": {"unit": "none", "decimals": 1, "min": 0,
+           "color": {"mode": "fixed", "fixedColor": "blue"},
+           "custom": {"lineWidth": 2, "fillOpacity": 0, "showPoints": "never"}}, "overrides": []},
+         "options": {"legend": {"showLegend": false}, "tooltip": {"mode": "single"}}},
+
+        {"type": "timeseries", "title": "Trainer pod CPU (cores) - dashed line = limit",
+         "gridPos": {"x": 8, "y": 19, "w": 8, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [{"refId": "A", "legendFormat": "{{pod}}",
+           "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"pipeline\",pod=~\"eurosat-train-.*\",container=\"\"}[1m]))"}],
+         "fieldConfig": {"defaults": {"unit": "none", "decimals": 2, "min": 0, "max": 2.5,
+           "color": {"mode": "fixed", "fixedColor": "blue"},
+           "thresholds": {"mode": "absolute", "steps": [{"color": "transparent", "value": null}, {"color": "text", "value": 2}]},
+           "custom": {"lineWidth": 2, "fillOpacity": 0, "showPoints": "auto", "thresholdsStyle": {"mode": "dashed"}}}, "overrides": []},
+         "options": {"legend": {"showLegend": false}, "tooltip": {"mode": "single"}}},
+
+        {"type": "timeseries", "title": "Trainer pod memory (working set) - dashed line = limit",
+         "gridPos": {"x": 16, "y": 19, "w": 8, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [{"refId": "A", "legendFormat": "{{pod}}",
+           "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"pipeline\",pod=~\"eurosat-train-.*\",container=\"\"})"}],
+         "fieldConfig": {"defaults": {"unit": "bytes", "min": 0, "max": 4831838208,
+           "color": {"mode": "fixed", "fixedColor": "blue"},
+           "thresholds": {"mode": "absolute", "steps": [{"color": "transparent", "value": null}, {"color": "text", "value": 4294967296}]},
+           "custom": {"lineWidth": 2, "fillOpacity": 0, "showPoints": "auto", "thresholdsStyle": {"mode": "dashed"}}}, "overrides": []},
+         "options": {"legend": {"showLegend": false}, "tooltip": {"mode": "single"}}},
+
+        {"type": "row", "title": "Results - per block",
+         "gridPos": {"x": 0, "y": 27, "w": 24, "h": 1}, "collapsed": false, "panels": []},
+
+        {"type": "table", "title": "Results by block in the selected time range",
+         "description": "Champion is empty for the first block of a lineage. Phase times exclude the Job's final 15 s scrape wait, so use them for timing results.",
+         "gridPos": {"x": 0, "y": 28, "w": 14, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [
+           {"refId": "A", "instant": true, "format": "table", "expr": "max by (block) (last_over_time(eurosat_test_accuracy[$__range]))"},
+           {"refId": "B", "instant": true, "format": "table", "expr": "max by (block) (last_over_time(eurosat_champion_accuracy[$__range]))"},
+           {"refId": "C", "instant": true, "format": "table", "expr": "max by (block) (last_over_time(eurosat_promoted[$__range]))"},
+           {"refId": "D", "instant": true, "format": "table", "expr": "max by (block) (last_over_time(eurosat_phase_duration_seconds{phase=\"train\"}[$__range]))"},
+           {"refId": "E", "instant": true, "format": "table", "expr": "max by (block) (last_over_time(eurosat_phase_duration_seconds{phase=\"evaluate\"}[$__range]))"}
+         ],
+         "transformations": [
+           {"id": "merge", "options": {}},
+           {"id": "organize", "options": {"excludeByName": {"Time": true},
+             "renameByName": {"block": "Block", "Value #A": "Test accuracy", "Value #B": "Champion", "Value #C": "Result",
+                              "Value #D": "Train time", "Value #E": "Evaluate time"}}},
+           {"id": "sortBy", "options": {"sort": [{"field": "Block", "desc": false}]}}
+         ],
+         "fieldConfig": {"defaults": {}, "overrides": [
+           {"matcher": {"id": "byName", "options": "Test accuracy"}, "properties": [{"id": "unit", "value": "percentunit"}, {"id": "decimals", "value": 2}]},
+           {"matcher": {"id": "byName", "options": "Champion"}, "properties": [{"id": "unit", "value": "percentunit"}, {"id": "decimals", "value": 2}]},
+           {"matcher": {"id": "byName", "options": "Train time"}, "properties": [{"id": "unit", "value": "s"}, {"id": "decimals", "value": 0}]},
+           {"matcher": {"id": "byName", "options": "Evaluate time"}, "properties": [{"id": "unit", "value": "s"}, {"id": "decimals", "value": 0}]},
+           {"matcher": {"id": "byName", "options": "Result"}, "properties": [{"id": "mappings", "value": [
+             {"type": "value", "options": {"-1": {"text": "deploy failed", "color": "red"}, "0": {"text": "rejected"}, "1": {"text": "promoted"}}}]}]}
+         ]}},
+
+        {"type": "timeseries", "title": "Test accuracy vs. the champion it had to beat",
+         "description": "One point per Job, near its end. A candidate is promoted when its point is above the champion's.",
+         "gridPos": {"x": 14, "y": 28, "w": 10, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [
+           {"refId": "A", "legendFormat": "candidate test accuracy", "expr": "max(eurosat_test_accuracy)"},
+           {"refId": "B", "legendFormat": "champion", "expr": "max(eurosat_champion_accuracy)"}
+         ],
+         "fieldConfig": {"defaults": {"unit": "percentunit", "decimals": 1,
+           "custom": {"lineWidth": 2, "fillOpacity": 0, "showPoints": "always", "pointSize": 8, "spanNulls": true}}, "overrides": []},
+         "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}},
+
+        {"type": "row", "title": "Pipeline - KEDA ScaledJob eurosat-train (one Job at a time)",
+         "gridPos": {"x": 0, "y": 36, "w": 24, "h": 1}, "collapsed": false, "panels": []},
+
+        {"type": "stat", "title": "Training Jobs running",
+         "gridPos": {"x": 0, "y": 37, "w": 8, "h": 4},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [{"refId": "A", "expr": "sum(kube_job_status_active{namespace=\"pipeline\",job_name=~\"eurosat-train-.*\"}) or vector(0)"}],
+         "fieldConfig": {"defaults": {"unit": "none", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "text"}}, "overrides": []},
+         "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "none", "graphMode": "area"}},
+
+        {"type": "stat", "title": "Jobs completed (kept in history)",
+         "description": "Bounded by successfulJobsHistoryLimit (10): KEDA deletes older Jobs.",
+         "gridPos": {"x": 8, "y": 37, "w": 8, "h": 4},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [{"refId": "A", "expr": "sum(kube_job_complete{namespace=\"pipeline\",job_name=~\"eurosat-train-.*\",condition=\"true\"}) or vector(0)"}],
+         "fieldConfig": {"defaults": {"unit": "none", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "text"}}, "overrides": []},
+         "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "none", "graphMode": "none"}},
+
+        {"type": "stat", "title": "Jobs failed (kept in history)",
+         "description": "Bounded by failedJobsHistoryLimit (5). A failed Job's block is lost (at-most-once consume).",
+         "gridPos": {"x": 16, "y": 37, "w": 8, "h": 4},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [{"refId": "A", "expr": "count(kube_job_status_failed{namespace=\"pipeline\",job_name=~\"eurosat-train-.*\"} > 0) or vector(0)"}],
+         "fieldConfig": {"defaults": {"unit": "none", "decimals": 0,
+           "thresholds": {"mode": "absolute", "steps": [{"color": "text", "value": null}, {"color": "red", "value": 1}]}}, "overrides": []},
+         "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "none"}},
+
+        {"type": "timeseries", "title": "Backlog vs. running training Jobs",
+         "description": "Sequential drain: backlog steps down by one per started Job while at most one Job runs.",
+         "gridPos": {"x": 0, "y": 41, "w": 24, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [
+           {"refId": "A", "legendFormat": "blocks waiting (KEDA)", "expr": "max(keda_scaler_metrics_value{scaledObject=\"eurosat-train\"}) or vector(0)"},
+           {"refId": "B", "legendFormat": "training Jobs running", "expr": "sum(kube_job_status_active{namespace=\"pipeline\",job_name=~\"eurosat-train-.*\"}) or vector(0)"}
+         ],
+         "fieldConfig": {"defaults": {"unit": "none", "decimals": 0, "min": 0,
+           "custom": {"lineInterpolation": "stepAfter", "lineWidth": 2, "fillOpacity": 0, "showPoints": "never"}}, "overrides": []},
+         "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}},
+
+        {"type": "table", "title": "Training Jobs in the selected time range",
+         "description": "Duration = Job start -> completion, including the final 15 s scrape wait. For the time spent on the work itself, use the Results table.",
+         "gridPos": {"x": 0, "y": 49, "w": 16, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [
+           {"refId": "A", "instant": true, "format": "table",
+            "expr": "max by (job_name) (max_over_time(kube_job_status_start_time{namespace=\"pipeline\",job_name=~\"eurosat-train-.*\"}[$__range])) * 1000"},
+           {"refId": "B", "instant": true, "format": "table",
+            "expr": "max by (job_name) (max_over_time(kube_job_status_completion_time{namespace=\"pipeline\",job_name=~\"eurosat-train-.*\"}[$__range])) - max by (job_name) (max_over_time(kube_job_status_start_time{namespace=\"pipeline\",job_name=~\"eurosat-train-.*\"}[$__range]))"},
+           {"refId": "C", "instant": true, "format": "table",
+            "expr": "max by (job_name) (max_over_time(kube_job_status_failed{namespace=\"pipeline\",job_name=~\"eurosat-train-.*\"}[$__range]))"}
+         ],
+         "transformations": [
+           {"id": "merge", "options": {}},
+           {"id": "organize", "options": {"excludeByName": {"Time": true},
+             "renameByName": {"job_name": "Job", "Value #A": "Started", "Value #B": "Duration", "Value #C": "Result"}}},
+           {"id": "sortBy", "options": {"sort": [{"field": "Started", "desc": true}]}}
+         ],
+         "fieldConfig": {"defaults": {}, "overrides": [
+           {"matcher": {"id": "byName", "options": "Started"}, "properties": [{"id": "unit", "value": "dateTimeAsIso"}]},
+           {"matcher": {"id": "byName", "options": "Duration"}, "properties": [{"id": "unit", "value": "s"}, {"id": "decimals", "value": 0}]},
+           {"matcher": {"id": "byName", "options": "Result"}, "properties": [{"id": "mappings", "value": [
+             {"type": "value", "options": {"0": {"text": "succeeded"}, "1": {"text": "failed", "color": "red"}}}]}]}
+         ]}},
+
+        {"type": "timeseries", "title": "KEDA errors per minute",
+         "description": "Scaler errors = KEDA could not read the queue (RabbitMQ down, bad credentials). Non-zero means scaling is blind.",
+         "gridPos": {"x": 16, "y": 49, "w": 8, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [
+           {"refId": "A", "legendFormat": "scaler (queue read)", "expr": "sum(increase(keda_scaler_detail_errors_total{scaledObject=\"eurosat-train\"}[1m])) or vector(0)"},
+           {"refId": "B", "legendFormat": "ScaledJob", "expr": "sum(increase(keda_scaled_job_errors_total{scaledJob=\"eurosat-train\"}[1m])) or vector(0)"}
+         ],
+         "fieldConfig": {"defaults": {"unit": "none", "min": 0, "custom": {"lineWidth": 2, "fillOpacity": 0, "showPoints": "never"}}, "overrides": []},
+         "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}},
+
+        {"type": "row", "title": "Serving - model rollout after a promotion",
+         "gridPos": {"x": 0, "y": 57, "w": 24, "h": 1}, "collapsed": false, "panels": []},
+
+        {"type": "timeseries", "title": "Predictor pods running, by Knative revision",
+         "description": "A promotion patches storageUri -> a new revision starts one pod, takes 100% traffic, then scales to zero after ~90 s idle like any other.",
+         "gridPos": {"x": 0, "y": 58, "w": 24, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [{"refId": "A", "legendFormat": "revision {{revision}}",
+           "expr": "sum by (revision) (label_replace(kube_pod_status_phase{namespace=\"models\",pod=~\"eurosat-predictor-.*\",phase=\"Running\"}, \"revision\", \"$1\", \"pod\", \"eurosat-predictor-([0-9]+)-deployment-.*\"))"}],
+         "fieldConfig": {"defaults": {"unit": "none", "decimals": 0, "min": 0,
+           "custom": {"lineInterpolation": "stepAfter", "lineWidth": 2, "fillOpacity": 0, "showPoints": "never"}}, "overrides": []},
+         "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}}
+      ]
+    }

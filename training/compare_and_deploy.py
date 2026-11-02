@@ -53,12 +53,13 @@ def deploy(uri):
         print(f"created {NS}/{NAME} -> {uri}")
 
 
-def main(s3, bucket, prefix, cand) -> bool:
+def main(s3, bucket, prefix, cand):
+    """Returns (promoted, champion the candidate was compared against or None)."""
     champ = read_champion(s3, bucket, prefix)
     if champ is not None and cand["accuracy"] <= champ["accuracy"] + MARGIN:
         print(f"rejected: {cand['accuracy']:.4f} <= champion {champ['accuracy']:.4f} + {MARGIN}")
-        return False
+        return False, champ
     deploy(cand["uri"])  # deploy first: champion.json only changes if the patch succeeded
     s3.put_object(Bucket=bucket, Key=f"{prefix}/champion.json", Body=json.dumps(cand).encode())
     print(f"promoted {cand['block']} (acc {cand['accuracy']:.4f})")
-    return True
+    return True, champ
