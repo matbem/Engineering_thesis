@@ -1,0 +1,1 @@
+sum by (namespace, pod) (max_over_time(container_cpu_usage_seconds_total{namespace=~"models|pipeline",pod=~"eurosat-.*",container=""}[RANGE:STEP]) - min_over_time(container_cpu_usage_seconds_total{namespace=~"models|pipeline",pod=~"eurosat-.*",container=""}[RANGE:STEP]))

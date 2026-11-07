@@ -2,7 +2,11 @@
 
 Scraped every 10 s via manifests/platform/monitoring/trainer-podmonitor.yaml. Best-effort, like
 MLflow: if the port cannot be opened the Job still trains, just without live metrics.
+
+Cold-start timestamps are absolute epoch seconds, so the 10 s scrape does not limit their precision.
+They are also logged as one-line JSON, which experiments/podwatch.py keeps after the pod is gone.
 """
+import json
 import os
 import time
 from contextlib import contextmanager
@@ -10,49 +14,63 @@ from contextlib import contextmanager
 from prometheus_client import Gauge, start_http_server
 
 PORT = int(os.getenv("METRICS_PORT", "8000"))
-# Keep /metrics up after the last update: the promotion decision is set in the Job's final
-# seconds, so without this wait the last 10 s scrape could miss it. Adds this much to Job duration.
+# Keep /metrics up after the last update: the last phase ends in the Job's final seconds, so without
+# this wait the last 10 s scrape could miss it. Adds this much to Job duration.
 LINGER_SECONDS = int(os.getenv("METRICS_LINGER_SECONDS", "15"))
 PHASES = ("load_data", "train", "export", "evaluate", "upload", "deploy")
 
+_process_start = Gauge("eurosat_process_start_timestamp", "Epoch seconds at the first line of train.py")
+_imports_done = Gauge("eurosat_imports_done_timestamp", "Epoch seconds after the heavy imports")
 _phase = Gauge("eurosat_train_phase", "1 while the Job is in this phase", ["block", "phase"])
 _phase_seconds = Gauge("eurosat_phase_duration_seconds", "Duration of a finished phase", ["block", "phase"])
+_phase_start = Gauge("eurosat_phase_start_timestamp", "Epoch seconds at phase start", ["block", "phase"])
+_phase_end = Gauge("eurosat_phase_end_timestamp", "Epoch seconds at phase end", ["block", "phase"])
 _epoch = Gauge("eurosat_train_epoch", "Current epoch, 1-based", ["block", "epochs"])
 _progress = Gauge("eurosat_train_progress_ratio", "Share of all training batches finished", ["block"])
 _loss = Gauge("eurosat_train_loss", "Running mean loss of the current epoch", ["block"])
 _accuracy = Gauge("eurosat_train_accuracy", "Running accuracy of the current epoch, on training batches", ["block"])
 _speed = Gauge("eurosat_train_images_per_second", "Training speed in the current epoch", ["block"])
-_test_accuracy = Gauge("eurosat_test_accuracy", "Candidate accuracy on the fixed test set", ["block"])
-_champion_accuracy = Gauge("eurosat_champion_accuracy", "Accuracy of the champion it was compared to", ["block"])
-_promoted = Gauge("eurosat_promoted", "1 promoted, 0 rejected, -1 deploy failed", ["block"])
+_test_accuracy = Gauge("eurosat_test_accuracy", "Candidate accuracy on the static test set (reporting only)", ["block"])
 
 _block = None
 _epochs = None
 
 
-def start():
+def _log(event, **fields):
+    print(json.dumps({"telemetry": event, **fields}), flush=True)
+
+
+def start(process_start, imports_done):
     try:
         start_http_server(PORT)
     except OSError as e:
         print(f"metrics server not started: {e!r}", flush=True)
+    _process_start.set(process_start)
+    _imports_done.set(imports_done)
+    _log("process", process_start=round(process_start, 3), imports_done=round(imports_done, 3))
 
 
-def begin(block, epochs):
+def begin(block, epochs, message=None):
     global _block, _epochs
     _block, _epochs = block, epochs
     for name in PHASES:  # all rows exist from the start of the Job, so the timeline has a stable shape
         _phase.labels(block, name).set(0)
+    _log("begin", block=block, t=round(time.time(), 3), message=message)
 
 
 @contextmanager
 def phase(name):
     _phase.labels(_block, name).set(1)
     t0 = time.time()
+    _phase_start.labels(_block, name).set(t0)
     try:
         yield
     finally:
+        t1 = time.time()
         _phase.labels(_block, name).set(0)
-        _phase_seconds.labels(_block, name).set(time.time() - t0)
+        _phase_seconds.labels(_block, name).set(t1 - t0)
+        _phase_end.labels(_block, name).set(t1)
+        _log("phase", block=_block, phase=name, start=round(t0, 3), end=round(t1, 3))
 
 
 def epoch(number):
@@ -68,13 +86,6 @@ def batch(progress, loss, accuracy, images_per_second):
 
 def test_result(accuracy):
     _test_accuracy.labels(_block).set(accuracy)
-
-
-def decision(promoted, champ):
-    """promoted: True / False / "error", as in train.log_mlflow."""
-    _promoted.labels(_block).set({True: 1, False: 0}.get(promoted, -1))
-    if champ:
-        _champion_accuracy.labels(_block).set(champ["accuracy"])
 
 
 def linger():

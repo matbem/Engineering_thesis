@@ -1,0 +1,1 @@
+sum by (namespace, pod) (sum_over_time(kube_pod_container_resource_requests{namespace=~"models|pipeline",pod=~"eurosat-.*",resource="memory"}[RANGE:STEP])) * STEP_SECONDS
