@@ -2,7 +2,7 @@
 # Brings the session to "ready to upload blocks": port-forwards, env, mc alias, idempotent
 # cluster setup, endpoint variables and a few helper functions. Prints UI logins at the end.
 
-source versions.env   # TRAINER_IMAGE, PREDICTOR_IMAGE, MODEL_PREFIX
+source versions.env   # TRAINER_IMAGE, PREDICTOR_IMAGE, MONITOR_IMAGE, MODEL_PREFIX
 DATA_DIR=data/eurosat
 
 # --- context ---------------------------------------------------------------------------
@@ -38,6 +38,10 @@ mc alias set local http://localhost:9000 "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCES
   eval "$(minikube -p thesis docker-env)"
   docker image inspect "$TRAINER_IMAGE" >/dev/null 2>&1 || docker build -q -t "$TRAINER_IMAGE" training/
   docker image inspect "$PREDICTOR_IMAGE" >/dev/null 2>&1 || docker build -q -t "$PREDICTOR_IMAGE" predictor/
+  # Context = just the files it copies: the repo root also holds data/ and .venv/
+  docker image inspect "$MONITOR_IMAGE" >/dev/null 2>&1 \
+    || tar -c monitor/Dockerfile monitor/app.py training/compare_and_deploy.py \
+       | docker build -q -t "$MONITOR_IMAGE" -f monitor/Dockerfile -
 )
 
 # --- manifests (unchanged objects are no-ops, image tags + MODEL_PREFIX from versions.env) + MinIO keys for KServe
@@ -45,6 +49,7 @@ for f in manifests/eurosat/*.yaml; do
   echo ---
   sed -e "s|image: ${TRAINER_IMAGE%:*}:.*|image: ${TRAINER_IMAGE}|" \
       -e "s|image: ${PREDICTOR_IMAGE%:*}:.*|image: ${PREDICTOR_IMAGE}|" \
+      -e "s|image: ${MONITOR_IMAGE%:*}:.*|image: ${MONITOR_IMAGE}|" \
       -e "s|{name: MODEL_PREFIX, value: .*}|{name: MODEL_PREFIX, value: ${MODEL_PREFIX}}|" "$f"
 done | kubectl apply -f - >/dev/null && scripts/sync-minio-secret.sh >/dev/null
 
@@ -62,7 +67,7 @@ export HOST=$(kubectl -n models get ksvc eurosat-predictor -o jsonpath='{.status
 [ -n "$HOST" ] || export HOST=eurosat-predictor.models.$IP.sslip.io  # ISVC not created yet (no promotion so far)
 
 # --- helpers ---------------------------------------------------------------------------------
-block() {     # block 02 03 ...  -> upload blocks, each one triggers a training Job
+block() {     # block 02 03 ...  -> upload blocks; only the monitor triggers training (experiments/driver.py)
   for b in "$@"; do mc cp -q "$DATA_DIR/block_$b.npz" local/datasets/eurosat/blocks/ >/dev/null && echo "uploaded block_$b"; done
 }
 predict() {   # predict [request.json]  -> prediction + total time (Content-Type is required)
@@ -82,6 +87,7 @@ Prometheus  http://localhost:9090    (no login)
 Grafana     http://localhost:3000/d/eurosat-pipeline   $(_sec monitoring-grafana admin-user monitoring) / $(_sec monitoring-grafana admin-password monitoring)
 RabbitMQ    http://localhost:15672   $(_sec rabbitmq-default-user username) / $(_sec rabbitmq-default-user password)
 MinIO       http://localhost:9001    $(_sec minio rootUser) / $(_sec minio rootPassword)
+Monitor     http://$IP:30081/targets  (no login)
 Predict     http://$IP:$PORT  Host: $HOST
 
 helpers:  block 02 [03 ...] | trainlog | champion | predict [file] | lastjob
@@ -90,6 +96,6 @@ _ready='{.status.conditions[?(@.type=="Ready")].status}'
 echo "ScaledJob ready=$(kubectl -n pipeline get scaledjob eurosat-train -o jsonpath="$_ready" 2>/dev/null)"
 echo "ISVC      ready=$(kubectl -n models get isvc eurosat -o jsonpath="$_ready" 2>/dev/null || echo absent)"
 mc stat -q "local/models/$MODEL_PREFIX/champion.json" >/dev/null 2>&1 \
-  && echo "champion  $(mc cat "local/models/$MODEL_PREFIX/champion.json" | python3 -c 'import json,sys; c=json.load(sys.stdin); print(c["block"], round(c["accuracy"],4))')" \
-  || echo "champion  none yet (first uploaded block will create the ISVC)"
+  && echo "champion  $(mc cat "local/models/$MODEL_PREFIX/champion.json" | python3 -c 'import json,sys; c=json.load(sys.stdin); print(c["block"], c.get("static_test_accuracy"))')" \
+  || echo "champion  none yet (the first block sent by the driver will create it)"
 unset -f _sec; unset _ready

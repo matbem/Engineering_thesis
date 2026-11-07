@@ -27,7 +27,10 @@ class EuroSATModel(Model):
     def predict(self, payload, headers=None, response_headers=None):
         x = np.asarray(payload["instances"], dtype=np.float32)  # (N, 64, 64, 3)
         logits = self.sess.run(None, {"images": x})[0]
-        return {"predictions": logits.argmax(1).tolist()}
+        z = logits - logits.max(axis=1, keepdims=True)  # stable softmax
+        p = np.exp(z)
+        p /= p.sum(axis=1, keepdims=True)
+        return {"predictions": p.argmax(1).tolist(), "confidence": p.max(1).round(6).tolist()}
 
 
 if __name__ == "__main__":

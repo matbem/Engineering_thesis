@@ -1,0 +1,89 @@
+# Online evaluation monitor (monitor/app.py). The image tag and MODEL_PREFIX are injected from
+# versions.env by scripts/dev-env.sh - edit them there, not here.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: monitor
+  namespace: pipeline
+---
+# promote/rollback patch the InferenceService; same Role as the trainer (03-trainer-rbac.yaml)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: monitor-isvc-deployer
+  namespace: models
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: isvc-deployer
+subjects:
+  - kind: ServiceAccount
+    name: monitor
+    namespace: pipeline
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: monitor
+  namespace: pipeline
+  labels: {app: monitor}
+spec:
+  replicas: 1   # plain Deployment on purpose: the only autoscalers under study are KEDA and Knative
+  selector:
+    matchLabels: {app: monitor}
+  template:
+    metadata:
+      labels: {app: monitor}
+    spec:
+      serviceAccountName: monitor
+      containers:
+        - name: monitor
+          image: dev.local/thesis/eurosat-monitor:0.3
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 8080}
+          envFrom:
+            - secretRef: {name: minio-creds}       # AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
+          env:
+            - {name: S3_ENDPOINT, value: "http://minio.pipeline.svc.cluster.local:9000"}
+            - {name: AWS_DEFAULT_REGION, value: us-east-1}
+            - name: AMQP_URL
+              valueFrom: {secretKeyRef: {name: rabbitmq-amqp, key: host}}
+            - {name: MODEL_PREFIX, value: eurosat-resnet50-online}
+            - {name: RETRAIN_QUEUE, value: eurosat-retrain}
+            - {name: TAU, value: "0.85"}
+            - {name: DELTA, value: "0.05"}
+            - {name: ALPHA, value: "0.05"}
+            - {name: SLO_P95_MS, value: "2000"}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+---
+# NodePort: the driver runs on the host and must survive pod restarts, which a port-forward does not.
+apiVersion: v1
+kind: Service
+metadata:
+  name: monitor
+  namespace: pipeline
+  labels: {app: monitor}
+spec:
+  type: NodePort
+  selector: {app: monitor}
+  ports:
+    - {name: http, port: 8080, targetPort: http, nodePort: 30081}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: monitor
+  namespace: monitoring
+spec:
+  namespaceSelector: {matchNames: [pipeline]}
+  selector:
+    matchLabels: {app: monitor}
+  endpoints:
+    - port: http
+      path: /metrics/
+      interval: 10s

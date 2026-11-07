@@ -140,39 +140,39 @@ data:
          "gridPos": {"x": 0, "y": 27, "w": 24, "h": 1}, "collapsed": false, "panels": []},
 
         {"type": "table", "title": "Results by block in the selected time range",
-         "description": "Champion is empty for the first block of a lineage. Phase times exclude the Job's final 15 s scrape wait, so use them for timing results.",
+         "description": "Test accuracy is the static set (reporting only); Champion is live accuracy on the block; Result is the monitor's decision. Phase times exclude the Job's final 15 s scrape wait, so use them for timing results.",
          "gridPos": {"x": 0, "y": 28, "w": 14, "h": 8},
          "datasource": {"type": "prometheus", "uid": "${datasource}"},
          "targets": [
            {"refId": "A", "instant": true, "format": "table", "expr": "max by (block) (last_over_time(eurosat_test_accuracy[$__range]))"},
-           {"refId": "B", "instant": true, "format": "table", "expr": "max by (block) (last_over_time(eurosat_champion_accuracy[$__range]))"},
-           {"refId": "C", "instant": true, "format": "table", "expr": "max by (block) (last_over_time(eurosat_promoted[$__range]))"},
+           {"refId": "B", "instant": true, "format": "table", "expr": "max by (block) (last_over_time(live_accuracy{role=\"champion\"}[$__range]))"},
+           {"refId": "C", "instant": true, "format": "table", "expr": "max by (block) (last_over_time(decision[$__range]))"},
            {"refId": "D", "instant": true, "format": "table", "expr": "max by (block) (last_over_time(eurosat_phase_duration_seconds{phase=\"train\"}[$__range]))"},
            {"refId": "E", "instant": true, "format": "table", "expr": "max by (block) (last_over_time(eurosat_phase_duration_seconds{phase=\"evaluate\"}[$__range]))"}
          ],
          "transformations": [
            {"id": "merge", "options": {}},
            {"id": "organize", "options": {"excludeByName": {"Time": true},
-             "renameByName": {"block": "Block", "Value #A": "Test accuracy", "Value #B": "Champion", "Value #C": "Result",
+             "renameByName": {"block": "Block", "Value #A": "Test accuracy", "Value #B": "Live champion", "Value #C": "Result",
                               "Value #D": "Train time", "Value #E": "Evaluate time"}}},
            {"id": "sortBy", "options": {"sort": [{"field": "Block", "desc": false}]}}
          ],
          "fieldConfig": {"defaults": {}, "overrides": [
            {"matcher": {"id": "byName", "options": "Test accuracy"}, "properties": [{"id": "unit", "value": "percentunit"}, {"id": "decimals", "value": 2}]},
-           {"matcher": {"id": "byName", "options": "Champion"}, "properties": [{"id": "unit", "value": "percentunit"}, {"id": "decimals", "value": 2}]},
+           {"matcher": {"id": "byName", "options": "Live champion"}, "properties": [{"id": "unit", "value": "percentunit"}, {"id": "decimals", "value": 2}]},
            {"matcher": {"id": "byName", "options": "Train time"}, "properties": [{"id": "unit", "value": "s"}, {"id": "decimals", "value": 0}]},
            {"matcher": {"id": "byName", "options": "Evaluate time"}, "properties": [{"id": "unit", "value": "s"}, {"id": "decimals", "value": 0}]},
            {"matcher": {"id": "byName", "options": "Result"}, "properties": [{"id": "mappings", "value": [
              {"type": "value", "options": {"-1": {"text": "deploy failed", "color": "red"}, "0": {"text": "rejected"}, "1": {"text": "promoted"}}}]}]}
          ]}},
 
-        {"type": "timeseries", "title": "Test accuracy vs. the champion it had to beat",
-         "description": "One point per Job, near its end. A candidate is promoted when its point is above the champion's.",
+        {"type": "timeseries", "title": "Static test accuracy vs. live champion accuracy",
+         "description": "Static accuracy: one point per Job. Live accuracy: one point per block. The promotion decision uses neither, it is the paired test on live traffic.",
          "gridPos": {"x": 14, "y": 28, "w": 10, "h": 8},
          "datasource": {"type": "prometheus", "uid": "${datasource}"},
          "targets": [
            {"refId": "A", "legendFormat": "candidate test accuracy", "expr": "max(eurosat_test_accuracy)"},
-           {"refId": "B", "legendFormat": "champion", "expr": "max(eurosat_champion_accuracy)"}
+           {"refId": "B", "legendFormat": "champion (live)", "expr": "max(live_accuracy{role=\"champion\"})"}
          ],
          "fieldConfig": {"defaults": {"unit": "percentunit", "decimals": 1,
            "custom": {"lineWidth": 2, "fillOpacity": 0, "showPoints": "always", "pointSize": 8, "spanNulls": true}}, "overrides": []},
