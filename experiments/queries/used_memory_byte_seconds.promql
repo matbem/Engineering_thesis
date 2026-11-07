@@ -1,0 +1,1 @@
+sum by (namespace, pod) (sum_over_time(container_memory_working_set_bytes{namespace=~"models|pipeline",pod=~"eurosat-.*",container=""}[RANGE:STEP])) * STEP_SECONDS

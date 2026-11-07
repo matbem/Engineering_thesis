@@ -1,0 +1,9 @@
+# Covariate drift per block; intensities are calibrated by experiments/calibrate_drift.py.
+# blocks: inclusive range. t: a number, or [from, to] for a linear ramp across the range.
+# base: optional drift applied first.
+- {blocks: [0, 5], kind: clean}
+- {blocks: [6, 12], kind: haze, t: [0.0, 0.8]}    # gradual
+# Sudden, on top of the haze: a champion fine-tuned on hazy blocks loses far more when haze disappears
+# (57% on clean images) than from the season shift itself, so the haze stays until the revert.
+- {blocks: [13, 17], kind: season, t: 0.75, base: {kind: haze, t: 0.8}}
+- {blocks: [18, 20], kind: clean}                 # recurring: back to the original distribution

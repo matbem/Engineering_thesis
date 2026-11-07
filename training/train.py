@@ -1,23 +1,28 @@
 """Incremental fine-tuning job: ResNet-50 on EuroSAT.
 
-One Job = one data block:
-  1. consume one MinIO "object created" event from RabbitMQ (-> block key)
+One message = one Job = one pod = one data block. Every run is cold by design (ScaledJob semantics).
+  1. take one retrain message from RabbitMQ, unacked (-> block key)
   2. load the current champion (or ImageNet weights for the first block)
-  3. fine-tune on the NEW block only
-  4. export ONNX (preprocessing baked in), evaluate it on the fixed test set
-  5. upload candidate, hand over to compare_and_deploy
+  3. fine-tune on that block only
+  4. export ONNX (preprocessing baked in), evaluate it on the static test set (reporting only)
+  5. upload the candidate and deploy it as a canary; the monitor decides on promotion
+  6. ack: a pod killed before this point gets the block redelivered to the next Job
 """
+import time
+
+T_PROCESS_START = time.time()  # before the heavy imports: they are a measured cold-start phase
+
 import io
 import json
 import os
-import sys
-import time
+import threading
 import urllib.parse
 from pathlib import Path
 
 import boto3
 import numpy as np
 import onnxruntime as ort
+import pika
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -27,11 +32,13 @@ from torchvision.models import ResNet50_Weights, resnet50
 import compare_and_deploy
 import telemetry
 
+T_IMPORTS_DONE = time.time()
+
 DATA_BUCKET = os.getenv("DATA_BUCKET", "datasets")
 MODEL_BUCKET = os.getenv("MODEL_BUCKET", "models")
 TEST_KEY = os.getenv("TEST_KEY", "eurosat/test.npz")
 MODEL_PREFIX = os.getenv("MODEL_PREFIX", "eurosat")
-QUEUE = os.getenv("QUEUE", "eurosat-blocks")
+QUEUE = os.getenv("QUEUE", "eurosat-retrain")
 NUM_CLASSES = 10
 IMG_SIZE = int(os.getenv("IMG_SIZE", "224"))  # 64 native; upsampled for the ImageNet backbone
 EPOCHS = int(os.getenv("EPOCHS", "4"))
@@ -39,6 +46,9 @@ BATCH = int(os.getenv("BATCH_SIZE", "16"))  # same speed as 32 on CPU, 1.4 GB le
 EVAL_BATCH = 32  # 256 peaks at 5.4 GB on ResNet-50; 32 needs 0.8 GB at the same speed
 LR = float(os.getenv("LR", "1e-4"))  # low: the whole pretrained network is fine-tuned
 FREEZE_BACKBONE = os.getenv("FREEZE_BACKBONE", "0") == "1"
+EVAL_STATIC = os.getenv("EVAL_STATIC", "1") == "1"
+# Startup benchmark: stop after N training batches, nothing is evaluated, uploaded or deployed.
+BENCH_MAX_STEPS = int(os.getenv("BENCH_MAX_STEPS", "0"))
 MLFLOW_EXPERIMENT = os.getenv("MLFLOW_EXPERIMENT_NAME", "eurosat-resnet50")
 
 torch.manual_seed(int(os.getenv("SEED", "0")))
@@ -66,18 +76,12 @@ class EuroSATNet(nn.Module):
         return self.net((x - self.mean) / self.std)
 
 
-def next_block_key() -> str:
-    if os.getenv("BLOCK_KEY"):  # manual run / debugging
-        return os.environ["BLOCK_KEY"]
-    import pika
-    conn = pika.BlockingConnection(pika.URLParameters(os.environ["AMQP_URL"]))
-    method, _, body = conn.channel().basic_get(QUEUE, auto_ack=True)
-    conn.close()
-    if method is None:  # another job already took the message
-        print("queue empty, nothing to do")
-        sys.exit(0)
-    rec = json.loads(body)["Records"][0]["s3"]
-    return urllib.parse.unquote_plus(rec["object"]["key"])
+def parse_message(body):
+    """Returns (block key, message). Monitor format first, then the old MinIO event format."""
+    msg = json.loads(body)
+    if "block_key" in msg:
+        return msg["block_key"], msg
+    return urllib.parse.unquote_plus(msg["Records"][0]["s3"]["object"]["key"]), msg
 
 
 def load_npz(bucket, key):
@@ -91,6 +95,7 @@ def train(model, x, y):
             p.requires_grad = name.startswith("fc.")
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=LR)
     X, Y = torch.from_numpy(x).float(), torch.from_numpy(y).long()
+    steps = 0
     for epoch in range(EPOCHS):
         telemetry.epoch(epoch + 1)
         model.train()
@@ -114,6 +119,9 @@ def train(model, x, y):
             seen = i + len(idx)
             telemetry.batch((epoch * len(X) + seen) / (EPOCHS * len(X)), total / seen, correct / seen,
                             seen / (time.time() - t0))
+            steps += 1
+            if steps == BENCH_MAX_STEPS:
+                return
         print(f"epoch {epoch}: loss {total / len(X):.4f}", flush=True)
 
 
@@ -138,38 +146,46 @@ def evaluate(path, x, y) -> float:
     return float((preds == y).mean())
 
 
-def log_mlflow(c, promoted, champ):
-    """promoted: True / False / "error" (deploy raised). The model itself stays in MinIO;
-    MLflow only records the run and links to it via the model_uri tag."""
+def log_mlflow(c, role):
+    """role: "candidate" / "champion" (bootstrap) / "error" (deploy raised). The model itself stays
+    in MinIO; MLflow only records the run and links to it via the model_uri tag."""
     if not os.getenv("MLFLOW_TRACKING_URI"):
         return
     import mlflow
-    try:  # tracking is best-effort: an MLflow outage must never block promotion
+    try:  # tracking is best-effort: an MLflow outage must never block a deployment
         mlflow.set_experiment(MLFLOW_EXPERIMENT)
         with mlflow.start_run(run_name=c["block"]):
-            mlflow.set_tags({"promoted": str(promoted).lower(), "model_uri": c["uri"],
-                             "compared_to": champ["block"] if champ else "none"})
+            mlflow.set_tags({"role": role, "model_uri": c["uri"], "trained_on_block": c["block"],
+                             "static_test_accuracy": str(c["static_test_accuracy"])})
             mlflow.log_params({"model": "resnet50", "block": c["block"], "parent": c["parent"],
                                "n_train": c["n_train"], "img_size": IMG_SIZE, "epochs": EPOCHS,
                                "batch_size": BATCH, "lr": LR, "freeze_backbone": FREEZE_BACKBONE})
-            metrics = {"test_accuracy": c["accuracy"], "train_seconds": c["train_seconds"]}
-            if champ:
-                metrics["champion_accuracy_at_compare"] = champ["accuracy"]
+            metrics = {"train_seconds": c["train_seconds"]}
+            if c["static_test_accuracy"] is not None:
+                metrics["static_test_accuracy"] = c["static_test_accuracy"]
             mlflow.log_metrics(metrics)
             mlflow.log_dict(c, "metrics.json")  # same content as candidates/<id>/metrics.json
     except Exception as e:
         print(f"mlflow logging skipped: {e!r}", flush=True)
 
 
-def run():
-    key = next_block_key()
+def already_deployed(block):
+    """A redelivered message whose Job died between deploy and ack: the work is already done."""
+    models = (compare_and_deploy.read_champion(s3, MODEL_BUCKET, MODEL_PREFIX),
+              compare_and_deploy.read_candidate(s3, MODEL_BUCKET, MODEL_PREFIX))
+    return any(m and m["block"] == block for m in models)
+
+
+def process(key, message=None):
     block = Path(key).stem
     print(f"block: s3://{DATA_BUCKET}/{key}", flush=True)
-    telemetry.begin(block, EPOCHS)
+    telemetry.begin(block, EPOCHS, message)
 
     with telemetry.phase("load_data"):
         x, y = load_npz(DATA_BUCKET, key)
-        x_test, y_test = load_npz(DATA_BUCKET, TEST_KEY)
+        evaluate_static = EVAL_STATIC and not BENCH_MAX_STEPS
+        if evaluate_static:
+            x_test, y_test = load_npz(DATA_BUCKET, TEST_KEY)
         champion = compare_and_deploy.read_champion(s3, MODEL_BUCKET, MODEL_PREFIX)
         model = EuroSATNet(pretrained=champion is None)
         if champion:
@@ -180,15 +196,19 @@ def run():
     with telemetry.phase("train"):
         train(model, x, y)
     train_s = time.time() - t0
+    if BENCH_MAX_STEPS:
+        return
 
     out = Path("/tmp/model")
     out.mkdir(exist_ok=True)
     with telemetry.phase("export"):
         export_onnx(model, out / "model.onnx")
         torch.save(model.state_dict(), out / "state_dict.pt")
-    with telemetry.phase("evaluate"):
-        acc = evaluate(out / "model.onnx", x_test, y_test)
-    telemetry.test_result(acc)
+    acc = None
+    if evaluate_static:
+        with telemetry.phase("evaluate"):
+            acc = evaluate(out / "model.onnx", x_test, y_test)
+        telemetry.test_result(acc)
 
     # Immutable prefix per candidate; serve/ holds ONLY what storage-initializer should download.
     prefix = f"{MODEL_PREFIX}/candidates/{block}-{int(time.time())}"
@@ -196,24 +216,63 @@ def run():
         s3.upload_file(str(out / "model.onnx"), MODEL_BUCKET, f"{prefix}/serve/model.onnx")
         s3.upload_file(str(out / "state_dict.pt"), MODEL_BUCKET, f"{prefix}/train/state_dict.pt")
         cand = {"block": block, "prefix": prefix, "uri": f"s3://{MODEL_BUCKET}/{prefix}/serve",
-                "accuracy": acc, "train_seconds": round(train_s, 2), "n_train": int(len(y)),
+                "static_test_accuracy": acc, "train_seconds": round(train_s, 2), "n_train": int(len(y)),
                 "parent": champion["uri"] if champion else None}
         s3.put_object(Bucket=MODEL_BUCKET, Key=f"{prefix}/metrics.json", Body=json.dumps(cand).encode())
     print(json.dumps(cand), flush=True)
 
-    promoted, champ = "error", None  # recorded in MLflow even if the deploy itself fails
+    role = "error"  # recorded in MLflow even if the deploy itself fails
     try:
         with telemetry.phase("deploy"):
-            promoted, champ = compare_and_deploy.main(s3, MODEL_BUCKET, MODEL_PREFIX, cand)
+            deployed = compare_and_deploy.deploy_canary(s3, MODEL_BUCKET, MODEL_PREFIX, cand)
+        role = "candidate" if deployed == "canary" else "champion"
     finally:
-        telemetry.decision(promoted, champ)
-        log_mlflow(cand, promoted, champ)
+        log_mlflow(cand, role)
+
+
+def worker():
+    """Trains in a thread: the ~11 min block must not starve the AMQP heartbeat, and the delivery
+    tag is only valid on this channel, so the connection stays open and is serviced here until the
+    ack. Acking first would lose the block if the pod dies mid-training."""
+    if os.getenv("BLOCK_KEY"):  # manual run / debugging
+        process(os.environ["BLOCK_KEY"])
+        return
+    conn = pika.BlockingConnection(pika.URLParameters(os.environ["AMQP_URL"]))
+    channel = conn.channel()
+    method, _, body = channel.basic_get(QUEUE, auto_ack=False)
+    if method is None:  # another job already took the message
+        print("queue empty, nothing to do")
+        conn.close()
+        return
+    key, message = parse_message(body)
+    if method.redelivered and already_deployed(Path(key).stem):
+        print(f"{key} redelivered but already deployed, acking", flush=True)
+        channel.basic_ack(method.delivery_tag)
+        conn.close()
+        return
+
+    failure = []
+
+    def target():
+        try:
+            process(key, message)
+        except BaseException as e:
+            failure.append(e)
+
+    thread = threading.Thread(target=target, daemon=True)
+    thread.start()
+    while thread.is_alive():
+        conn.process_data_events(time_limit=1)
+    if failure:  # exits unacked: the broker redelivers when the connection drops
+        raise failure[0]
+    channel.basic_ack(method.delivery_tag)
+    conn.close()
 
 
 def main():
-    telemetry.start()
+    telemetry.start(T_PROCESS_START, T_IMPORTS_DONE)
     try:
-        run()
+        worker()
     finally:
         telemetry.linger()
 

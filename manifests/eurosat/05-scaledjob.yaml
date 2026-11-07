@@ -8,8 +8,8 @@ metadata:
 spec:
   pollingInterval: 5
   # One Job at a time = strictly incremental chain: a queued block is only picked up after the
-  # previous Job finished compare_and_deploy, so it fine-tunes the champion that Job left behind.
-  # (>1 would fork the lineage and race on champion.json.) Scaling is still 0 -> 1 -> 0 per backlog.
+  # previous Job deployed its candidate. (>1 would fork the lineage and race on champion.json.)
+  # Scaling is still 0 -> 1 -> 0 per backlog. One message = one Job: there is no warm training process.
   maxReplicaCount: 1
   successfulJobsHistoryLimit: 10
   failedJobsHistoryLimit: 5
@@ -42,6 +42,14 @@ spec:
               - {name: MLFLOW_HTTP_REQUEST_TIMEOUT, value: "10"}
               - {name: GIT_PYTHON_REFRESH, value: quiet}   # no git in the image; MLflow warns 3x per run
               - {name: TORCH_THREADS, value: "2"}
+              - {name: QUEUE, value: eurosat-retrain}
+              # Traffic share of the candidate on the plain URL; the shadow evaluation uses the tag URLs
+              - {name: CANARY_PERCENT, value: "10"}
+              - {name: SEED, value: "0"}
+              # Static test set: reporting only, never a promotion input
+              - {name: EVAL_STATIC, value: "1"}
+              # > 0: stop after N batches, deploy nothing (cold-start repetitions, see experiments/)
+              - {name: BENCH_MAX_STEPS, value: "0"}
               # ~11 min per Job on 2 CPUs: 4 x ~2 min epochs + ~3 min test-set evaluation
               - {name: EPOCHS, value: "4"}
               - {name: IMG_SIZE, value: "224"}
@@ -58,7 +66,7 @@ spec:
     - type: rabbitmq
       metadata:
         protocol: amqp
-        queueName: eurosat-blocks
+        queueName: eurosat-retrain
         mode: QueueLength
         value: "1"
       authenticationRef:
