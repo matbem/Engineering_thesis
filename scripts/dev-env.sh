@@ -2,7 +2,7 @@
 # Brings the session to "ready to upload blocks": port-forwards, env, mc alias, idempotent
 # cluster setup, endpoint variables and a few helper functions. Prints UI logins at the end.
 
-source versions.env   # TRAINER_IMAGE, PREDICTOR_IMAGE, MONITOR_IMAGE, MODEL_PREFIX
+source versions.env   # TRAINER_IMAGE, PREDICTOR_IMAGE, MONITOR_IMAGE, VRESIZER_IMAGE, MODEL_PREFIX, VRESIZE_*
 DATA_DIR=data/eurosat
 
 # --- context ---------------------------------------------------------------------------
@@ -42,6 +42,7 @@ mc alias set local http://localhost:9000 "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCES
   docker image inspect "$MONITOR_IMAGE" >/dev/null 2>&1 \
     || tar -c monitor/Dockerfile monitor/app.py training/compare_and_deploy.py \
        | docker build -q -t "$MONITOR_IMAGE" -f monitor/Dockerfile -
+  docker image inspect "$VRESIZER_IMAGE" >/dev/null 2>&1 || docker build -q -t "$VRESIZER_IMAGE" vresizer/
 )
 
 # --- manifests (unchanged objects are no-ops, image tags + MODEL_PREFIX from versions.env) + MinIO keys for KServe
@@ -50,6 +51,9 @@ for f in manifests/eurosat/*.yaml; do
   sed -e "s|image: ${TRAINER_IMAGE%:*}:.*|image: ${TRAINER_IMAGE}|" \
       -e "s|image: ${PREDICTOR_IMAGE%:*}:.*|image: ${PREDICTOR_IMAGE}|" \
       -e "s|image: ${MONITOR_IMAGE%:*}:.*|image: ${MONITOR_IMAGE}|" \
+      -e "s|image: ${VRESIZER_IMAGE%:*}:.*|image: ${VRESIZER_IMAGE}|" \
+      -e "s|{name: VRESIZE_MODE, value: .*}|{name: VRESIZE_MODE, value: \"${VRESIZE_MODE}\"}|" \
+      -e "s|{name: CPU_MAX, value: .*}|{name: CPU_MAX, value: \"${VRESIZE_CPU_MAX}\"}|" \
       -e "s|{name: MODEL_PREFIX, value: .*}|{name: MODEL_PREFIX, value: ${MODEL_PREFIX}}|" "$f"
 done | kubectl apply -f - >/dev/null && scripts/sync-minio-secret.sh >/dev/null
 

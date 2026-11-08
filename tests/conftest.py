@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT / "training"), str(ROOT / "monitor")]
+sys.path[:0] = [str(ROOT / "training"), str(ROOT / "monitor"), str(ROOT / "vresizer")]
 os.environ.setdefault("AWS_DEFAULT_REGION", "us-east-1")
 os.environ.setdefault("AWS_ACCESS_KEY_ID", "x")
 os.environ.setdefault("AWS_SECRET_ACCESS_KEY", "x")

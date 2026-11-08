@@ -27,8 +27,39 @@ grafana:
       enabled: true
       searchNamespace: ALL                  # lets Knative/KEDA ship dashboards
 
+# Alertmanager triggers the in-place vertical resize of the trainer pod (docs/plan-vertical-resize.md):
+# Prometheus rule TrainerCpuStarved (CPU saturation) -> webhook vresizer, the Luo 2023 pattern (alert -> Flask webhook)
+# applied to resources instead of retraining. Retraining itself is still requested by the monitor.
 alertmanager:
-  enabled: false                  # no alert-driven retraining in this design (cut from Luo 2023)
+  enabled: true
+  alertmanagerSpec:
+    resources:   # part of the stack's idle footprint, measured in docs/spikes.md
+      requests: {cpu: 10m, memory: 32Mi}
+      limits: {cpu: 100m, memory: 128Mi}
+  config:
+    global: {resolve_timeout: 5m}
+    # The chart's default inhibit rules include InfoInhibitor, which silences every severity=info alert in a
+    # namespace without a warning/critical alert, i.e. TrainerCpuStarved would never be delivered.
+    inhibit_rules: []
+    route:
+      receiver: 'null'
+      group_by: [namespace]
+      routes:
+        - receiver: vresizer
+          matchers: ['alertname = "TrainerCpuStarved"']
+          group_by: [namespace, pod]
+          group_wait: 5s
+          group_interval: 30s
+          # The repeat is the controller's heartbeat: each repeat is one more chance to step. The real
+          # cooldown (COOLDOWN_S) is enforced by vresizer from the pod annotations.
+          repeat_interval: 2m
+    receivers:
+      - name: 'null'
+      - name: vresizer
+        webhook_configs:
+          - url: http://vresizer.pipeline.svc.cluster.local:8080/alert
+            send_resolved: false
+    templates: ['/etc/alertmanager/config/*.tmpl']
 
 # Not scrapeable on minikube (components bind to 127.0.0.1) - disable to keep
 # the targets page clean and free of permanently-red entries.
