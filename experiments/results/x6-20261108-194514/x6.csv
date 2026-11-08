@@ -1,3 +1,0 @@
-rep,kind,pod,cpu_to,t_patch,patch_rtt_s,allocated_s,cgroup_s,threads_s,threads_step,ips_before,ips_after,t90_s,pending_reason,pending_s,pending_message,restarts,job_ok
-0,feasible,eurosat-train-l7zkh-557lx,4,1794163553.386,0.0136,0.0285,0.1148,6.384,20,8.747,14.834,11.849,,,,0,1
-1,infeasible,eurosat-train-q7zbh-rmjhf,24,1794163723.431,0.0145,,,,,8.583,,,Infeasible,0.0716,"Node didn't have enough capacity: cpu, requested: 24000, capacity: 20000",0,1

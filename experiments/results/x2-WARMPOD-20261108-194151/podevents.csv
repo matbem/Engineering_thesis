@@ -1,2 +1,0 @@
-t,namespace,pod,owner,event,detail
-1794163312.595,pipeline,eurosat-warmpod,,pulled,"Container image ""localhost:5000/thesis/eurosat-trainer:0.7"" already present on machine"

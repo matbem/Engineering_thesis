@@ -1,3 +1,0 @@
-experiment,level,batch,gap_s,rep,kind,t_send,t_recv,latency_ms,status
-x2,WARMPOD,,,0,cold,1794163313.183,1794163318.57,,1
-x2,WARMPOD,,,1,cold,1794163318.57,1794163323.877,,1
