@@ -86,7 +86,7 @@ Steps and rough durations (plan schedule, E3a with W = 4.5 s):
 
 | Step | Command it runs | Time |
 |---|---|---|
-| preflight | clean git, tag `measure-v1`, memory, renderer at 0, `warmup_gate.sh` | 5 min |
+| preflight | clean git, code = tag `measure-v1` (result commits on top are fine), memory, renderer at 0, `warmup_gate.sh` | 5 min |
 | `l1_setup` | `l1_image.sh setup` (registry on the node, workloads → `localhost:5000/…`) | 1 min |
 | `e1` | `x1 --levels L2,L1,L3 --batch 16 --reps 20` (interleaved per rep) | ~1 h |
 | `e1_b1` | `x1 --levels L2,L3 --batch 1 --reps 10` | ~20 min |

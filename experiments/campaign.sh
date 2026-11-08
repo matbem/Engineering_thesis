@@ -89,9 +89,13 @@ preflight() {
   if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     [ $DRY = 1 ] && log "WARN: uncommitted changes (allowed in --dry)" || die "git status not clean"
   fi
-  if ! git tag --points-at HEAD | grep -qx measure-v1; then
-    [ $DRY = 1 ] && log "WARN: HEAD is not tag measure-v1 (allowed in --dry)" \
-      || die "HEAD is not tag measure-v1 (git tag measure-v1 after the rehearsal)"
+  # The code must be what measure-v1 tagged: HEAD = the tag plus result commits only (each step commits its
+  # results, so HEAD moves past the tag after the first step; retry and day2 must still pass).
+  if ! git rev-parse -q --verify refs/tags/measure-v1 >/dev/null \
+     || ! git merge-base --is-ancestor measure-v1 HEAD \
+     || ! git diff --quiet measure-v1 HEAD -- . ':(exclude)experiments/results'; then
+    [ $DRY = 1 ] && log "WARN: code is not tag measure-v1 (allowed in --dry)" \
+      || die "code differs from tag measure-v1 (git tag measure-v1 after the rehearsal; code change -> measure-v2)"
   fi
   kubectl -n monitoring scale deploy monitoring-grafana-image-renderer --replicas=0 >/dev/null
   # Node memory: the minikube container's cgroup limit is the real ceiling (node allocatable shows the host).
