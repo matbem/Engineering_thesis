@@ -1,0 +1,344 @@
+# Grafana dashboard "Thesis: reserved vs used resources" (E3, E5, E8).
+# Generated for plan-campaign CP8: fixed uid and panel ids (experiments/capture.yaml renders by id).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: thesis-resources-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  thesis-resources.json: |
+    {
+      "uid": "thesis-resources",
+      "title": "Thesis: reserved vs used resources",
+      "tags": [
+        "thesis",
+        "resources"
+      ],
+      "schemaVersion": 39,
+      "editable": true,
+      "time": {
+        "from": "now-3h",
+        "to": "now"
+      },
+      "refresh": "10s",
+      "timezone": "Europe/Warsaw",
+      "templating": {
+        "list": [
+          {
+            "name": "datasource",
+            "type": "datasource",
+            "query": "prometheus",
+            "label": "Data source"
+          }
+        ]
+      },
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          },
+          {
+            "name": "Experiments",
+            "enable": true,
+            "iconColor": "purple",
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "target": {
+              "type": "tags",
+              "tags": [
+                "experiment"
+              ],
+              "matchAny": true,
+              "limit": 500
+            }
+          },
+          {
+            "name": "Trainer CPU limit change",
+            "enable": true,
+            "iconColor": "orange",
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "changes(kube_pod_container_resource_limits{namespace=\"pipeline\",container=\"train\",resource=\"cpu\"}[20s]) > 0",
+            "step": "10s",
+            "titleFormat": "CPU limit changed",
+            "textFormat": "{{pod}}",
+            "useValueForTime": false
+          }
+        ]
+      },
+      "panels": [
+        {
+          "id": 1,
+          "type": "timeseries",
+          "title": "CPU: reserved (requests) vs used, per namespace",
+          "description": "Reserved = CPU requests of Pending/Running eurosat pods (Completed Job pods excluded). Used = cAdvisor, pod-level cgroup (container=\"\").",
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 24,
+            "h": 9
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (namespace) (kube_pod_container_resource_requests{namespace=~\"models|pipeline\",pod=~\"eurosat-.*\",resource=\"cpu\"} * on (namespace, pod) group_left () max by (namespace, pod) (kube_pod_status_phase{namespace=~\"models|pipeline\",phase=~\"Pending|Running\"}))",
+              "legendFormat": "reserved {{namespace}}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (namespace) (rate(container_cpu_usage_seconds_total{namespace=~\"models|pipeline\",pod=~\"eurosat-.*\",container=\"\"}[1m]))",
+              "legendFormat": "used {{namespace}}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "cores",
+              "custom": {
+                "stacking": {
+                  "mode": "none"
+                },
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 2,
+          "type": "stat",
+          "title": "Reserved core\u00b7s in range",
+          "description": "Step function integral, 10 s step.",
+          "gridPos": {
+            "x": 0,
+            "y": 9,
+            "w": 8,
+            "h": 6
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum_over_time(sum by (namespace) (kube_pod_container_resource_requests{namespace=~\"models|pipeline\",pod=~\"eurosat-.*\",resource=\"cpu\"} * on (namespace, pod) group_left () max by (namespace, pod) (kube_pod_status_phase{namespace=~\"models|pipeline\",phase=~\"Pending|Running\"}))[$__range:10s]) * 10",
+              "legendFormat": "{{namespace}}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "textMode": "value_and_name",
+            "colorMode": "none",
+            "graphMode": "none"
+          }
+        },
+        {
+          "id": 3,
+          "type": "stat",
+          "title": "Used core\u00b7s in range",
+          "description": "",
+          "gridPos": {
+            "x": 8,
+            "y": 9,
+            "w": 8,
+            "h": 6
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum_over_time(sum by (namespace) (rate(container_cpu_usage_seconds_total{namespace=~\"models|pipeline\",pod=~\"eurosat-.*\",container=\"\"}[1m]))[$__range:10s]) * 10",
+              "legendFormat": "{{namespace}}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "textMode": "value_and_name",
+            "colorMode": "none",
+            "graphMode": "none"
+          }
+        },
+        {
+          "id": 4,
+          "type": "gauge",
+          "title": "Utilisation: used / reserved in range",
+          "description": "",
+          "gridPos": {
+            "x": 16,
+            "y": 9,
+            "w": 8,
+            "h": 6
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum_over_time(sum by (namespace) (rate(container_cpu_usage_seconds_total{namespace=~\"models|pipeline\",pod=~\"eurosat-.*\",container=\"\"}[1m]))[$__range:10s]) / sum_over_time(sum by (namespace) (kube_pod_container_resource_requests{namespace=~\"models|pipeline\",pod=~\"eurosat-.*\",resource=\"cpu\"} * on (namespace, pod) group_left () max by (namespace, pod) (kube_pod_status_phase{namespace=~\"models|pipeline\",phase=~\"Pending|Running\"}))[$__range:10s])",
+              "legendFormat": "{{namespace}}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "showThresholdMarkers": false
+          }
+        },
+        {
+          "id": 5,
+          "type": "timeseries",
+          "title": "Memory: reserved vs working set, per namespace",
+          "description": "",
+          "gridPos": {
+            "x": 0,
+            "y": 15,
+            "w": 24,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (namespace) (kube_pod_container_resource_requests{namespace=~\"models|pipeline\",pod=~\"eurosat-.*\",resource=\"memory\"} * on (namespace, pod) group_left () max by (namespace, pod) (kube_pod_status_phase{namespace=~\"models|pipeline\",phase=~\"Pending|Running\"}))",
+              "legendFormat": "reserved {{namespace}}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (namespace) (container_memory_working_set_bytes{namespace=~\"models|pipeline\",pod=~\"eurosat-.*\",container=\"\"})",
+              "legendFormat": "working set {{namespace}}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "custom": {
+                "stacking": {
+                  "mode": "none"
+                },
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        }
+      ]
+    }

@@ -1,0 +1,507 @@
+# Grafana dashboard "Thesis: serving": Knative/KServe scaling of the eurosat predictor (E1, E3).
+# Generated for plan-campaign CP8: fixed uid and panel ids (experiments/capture.yaml renders by id).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: thesis-serving-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  thesis-serving.json: |
+    {
+      "uid": "thesis-serving",
+      "title": "Thesis: serving (Knative / KServe eurosat)",
+      "tags": [
+        "thesis",
+        "knative",
+        "kserve"
+      ],
+      "schemaVersion": 39,
+      "editable": true,
+      "time": {
+        "from": "now-3h",
+        "to": "now"
+      },
+      "refresh": "10s",
+      "timezone": "Europe/Warsaw",
+      "templating": {
+        "list": [
+          {
+            "name": "datasource",
+            "type": "datasource",
+            "query": "prometheus",
+            "label": "Data source"
+          }
+        ]
+      },
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          },
+          {
+            "name": "Experiments",
+            "enable": true,
+            "iconColor": "purple",
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "target": {
+              "type": "tags",
+              "tags": [
+                "experiment"
+              ],
+              "matchAny": true,
+              "limit": 500
+            }
+          }
+        ]
+      },
+      "panels": [
+        {
+          "id": 1,
+          "type": "timeseries",
+          "title": "Predictor pods by phase",
+          "description": "Stacked: pod phase (kube-state-metrics). Lines: Ready, and pods with a deletionTimestamp, which no longer receive requests although they stay Running for ~30 s of drain (docs/spikes.md CP0.2).",
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 12,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (phase) (kube_pod_status_phase{namespace=\"models\",pod=~\"eurosat-predictor-.*\"} == 1)",
+              "legendFormat": "{{phase}}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "sum(kube_pod_status_ready{namespace=\"models\",pod=~\"eurosat-predictor-.*\",condition=\"true\"}) or vector(0)",
+              "legendFormat": "Ready",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "refId": "C",
+              "expr": "count(kube_pod_deletion_timestamp{namespace=\"models\",pod=~\"eurosat-predictor-.*\"}) or vector(0)",
+              "legendFormat": "Terminating (not serving)",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "custom": {
+                "stacking": {
+                  "mode": "normal"
+                },
+                "fillOpacity": 30,
+                "lineWidth": 1,
+                "showPoints": "never"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "Ready|Terminating.*"
+                },
+                "properties": [
+                  {
+                    "id": "custom.stacking",
+                    "value": {
+                      "mode": "none"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 2
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 2,
+          "type": "timeseries",
+          "title": "Autoscaler: desired vs actual pods, panic mode",
+          "description": "Knative KPA metrics, summed over revisions of eurosat-predictor.",
+          "gridPos": {
+            "x": 12,
+            "y": 0,
+            "w": 12,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(kn_revision_pods_desired{kn_service_name=\"eurosat-predictor\"})",
+              "legendFormat": "desired",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "sum(kn_revision_pods_requested{kn_service_name=\"eurosat-predictor\"})",
+              "legendFormat": "requested",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "refId": "C",
+              "expr": "sum(kn_revision_pods_count{kn_service_name=\"eurosat-predictor\"})",
+              "legendFormat": "actual (ready)",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "refId": "D",
+              "expr": "max(kn_revision_panic_mode{kn_service_name=\"eurosat-predictor\"})",
+              "legendFormat": "panic mode",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "custom": {
+                "stacking": {
+                  "mode": "none"
+                },
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 3,
+          "type": "timeseries",
+          "title": "Request rate",
+          "description": "With target-burst-capacity -1 every request passes the activator, so both lines should agree.",
+          "gridPos": {
+            "x": 0,
+            "y": 8,
+            "w": 12,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(rate(http_server_request_duration_seconds_count{job=\"activator-service\",kn_service_name=\"eurosat-predictor\"}[$__rate_interval]))",
+              "legendFormat": "activator",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "sum(rate(kn_serving_invocation_duration_seconds_count{namespace=\"models\",pod=~\"eurosat-predictor-.*\"}[$__rate_interval]))",
+              "legendFormat": "queue-proxy (all pods)",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "custom": {
+                "stacking": {
+                  "mode": "none"
+                },
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 4,
+          "type": "timeseries",
+          "title": "Server-side latency (queue-proxy) p50 / p95",
+          "description": "Histogram buckets end at 10 s: values above are reported as 10 s. Client-side latency is in samples.csv.",
+          "gridPos": {
+            "x": 12,
+            "y": 8,
+            "w": 12,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.5, sum by (le) (rate(kn_serving_invocation_duration_seconds_bucket{namespace=\"models\",pod=~\"eurosat-predictor-.*\"}[$__rate_interval])))",
+              "legendFormat": "p50",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(kn_serving_invocation_duration_seconds_bucket{namespace=\"models\",pod=~\"eurosat-predictor-.*\"}[$__rate_interval])))",
+              "legendFormat": "p95",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "custom": {
+                "stacking": {
+                  "mode": "none"
+                },
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 5,
+          "type": "timeseries",
+          "title": "Activator latency p95 (includes cold-start buffering)",
+          "description": "Buckets end at 10 s.",
+          "gridPos": {
+            "x": 0,
+            "y": 16,
+            "w": 12,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{job=\"activator-service\",kn_service_name=\"eurosat-predictor\"}[$__rate_interval])))",
+              "legendFormat": "p95",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "histogram_quantile(0.5, sum by (le) (rate(http_server_request_duration_seconds_bucket{job=\"activator-service\",kn_service_name=\"eurosat-predictor\"}[$__rate_interval])))",
+              "legendFormat": "p50",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "custom": {
+                "stacking": {
+                  "mode": "none"
+                },
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "type": "table",
+          "title": "Cold start per pod (kube-state-metrics, 1 s resolution)",
+          "description": "Per pod in the time range. The ms breakdown is in phases.csv (podwatch).",
+          "gridPos": {
+            "x": 12,
+            "y": 16,
+            "w": 12,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by (pod) (max_over_time(kube_pod_status_scheduled_time{namespace=\"models\",pod=~\"eurosat-predictor-.*\"}[$__range])) - max by (pod) (max_over_time(kube_pod_created{namespace=\"models\",pod=~\"eurosat-predictor-.*\"}[$__range]))",
+              "legendFormat": "",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "refId": "B",
+              "expr": "max by (pod) (max_over_time(kube_pod_start_time{namespace=\"models\",pod=~\"eurosat-predictor-.*\"}[$__range])) - max by (pod) (max_over_time(kube_pod_status_scheduled_time{namespace=\"models\",pod=~\"eurosat-predictor-.*\"}[$__range]))",
+              "legendFormat": "",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "refId": "C",
+              "expr": "max by (pod) (max_over_time(kube_pod_status_ready_time{namespace=\"models\",pod=~\"eurosat-predictor-.*\"}[$__range])) - max by (pod) (max_over_time(kube_pod_start_time{namespace=\"models\",pod=~\"eurosat-predictor-.*\"}[$__range]))",
+              "legendFormat": "",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false,
+              "format": "table"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "Value #A": "created \u2192 scheduled",
+                  "Value #B": "scheduled \u2192 started",
+                  "Value #C": "started \u2192 Ready"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }

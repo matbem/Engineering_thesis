@@ -206,3 +206,29 @@ def test_confidence_is_reported_but_never_decides(env):
 def test_records_without_confidence_still_score():
     rows = {0: {"pred": 1, "label": 1, "latency_ms": 1.0, "cold_flag": 0}}
     assert monitor.summarize(rows)["mean_confidence"] is None
+
+
+def test_decision_exports_mcnemar_gauges(env):
+    client, s3, _ = env
+    seed(s3, candidate="block_07", baseline=0.95)
+    post_block(client, "block_08", 0.80, 0.90)
+    assert monitor.mcnemar_b.labels("block_08")._value.get() == 100
+    assert monitor.mcnemar_c.labels("block_08")._value.get() == 0
+    assert monitor.mcnemar_p.labels("block_08")._value.get() < 0.05
+
+
+def test_drift_from_driver_is_stored_and_exported(env):
+    client, s3, _ = env
+    seed(s3, baseline=0.95)
+    drift = {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}
+    client.post("/records", json={"block": "block_14", "seq": 0, "records": [
+        {"idx": 0, "role": "champion", "pred": 1, "label": 1, "latency_ms": 1.0, "cold_flag": 0, "confidence": 0.9}]})
+    client.post("/block_done", json={"block": "block_14", "block_key": KEY.format("block_14"), "drift": drift})
+    assert monitor.load_state()["blocks"]["block_14"]["drift"] == drift
+    assert monitor.drift_t.labels("block_14", "season")._value.get() == 0.75
+    assert monitor.drift_t.labels("block_14", "haze")._value.get() == 0.8
+
+
+def test_drift_series_handles_clean_and_missing():
+    assert monitor.drift_series({"kind": "clean", "t": 0.0}) == [("clean", 0.0)]
+    assert monitor.drift_series(None) == []

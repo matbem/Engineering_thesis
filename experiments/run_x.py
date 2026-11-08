@@ -2,27 +2,36 @@
 """Measurement campaigns of WS7. Each writes to experiments/results/<id>-<time>/; run podwatch.py on the
 same directory alongside it (done here automatically). Needs: source scripts/dev-env.sh
 
-  x1 --level L2      serving: cold request after scale-to-zero, then warm requests
-  x1 --level L3      serving: minReplicas 1, warm requests only
-  x2 --level L2      training: ScaledJob cold start with BENCH_MAX_STEPS=1
-  x3 --gaps 30,60    serving: fixed idle gap between requests (cold fraction vs reserved resources)
-  x4 --seed 0        end-to-end drift scenario through driver.py
+  x1 --levels L2,L1,L3 --batch 16   E1 serving cold start; levels interleaved per repetition
+                     (L1/L2: cold request after scale-to-zero, then warm; L3: minReplicas 1, warm only)
+  x2 --level L2|L1|WARMPOD           E2 training cold start, BENCH_MAX_STEPS=1 (WARMPOD: exec in a kept pod)
+  x3 --gaps 30,60    serving: fixed idle gap between requests (superseded by x3a)
+  x3a --w-s 36       E3a open-loop Poisson points lambda*W in {0.25..4}, minReplicas 0, + --control-point
+  x3b                E3b open-loop staircase of rates up and down, 0 -> N -> 0 pods
+  x4 --seeds 0,1,2   E5 end-to-end drift scenario through driver.py, seeds back to back
   x5 --cores 1,2,4   training: CPU scaling curve, fixed threads = cores, BENCH_MAX_STEPS bench Jobs
   x6                 training: in-place resize 2 -> 4 during a bench Job (latency chain) + infeasible requests
   x7 --conditions S2,Smax,C2   training: controller vs static sizing, full Jobs with SKIP_DEPLOY=1
   warmup             one throwaway request and bench Job
+  serving-config     apply KNATIVE_TARGET / KNATIVE_WINDOW / PREDICTOR_MAX_REPLICAS (versions.env) to the ISVC
+  measure-w          W = last response -> predictor pod terminating, repeated (CP0.2, E3a --w-s)
+  idle-check         exit 1 unless: zero predictor pods, no running training Job, empty retrain queue
 
 L1 needs experiments/l1_image.sh setup first, and the images referenced from localhost:5000.
 """
 import argparse
 import base64
+import copy
 import csv
 import json
+import random
+import re
 import subprocess
 import sys
 import time
 import urllib.parse
 import urllib.request
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -32,24 +41,48 @@ ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable
 ISVC_PODS = "serving.kserve.io/inferenceservice=eurosat"
 TRAIN_JOBS = "scaledjob.keda.sh/name=eurosat-train"
-COLUMNS = ["experiment", "level", "gap_s", "rep", "kind", "t_send", "t_recv", "latency_ms", "status"]
+COLUMNS = ["experiment", "level", "batch", "gap_s", "rep", "kind", "t_send", "t_recv", "latency_ms", "status",
+           "pull_s"]
 
 sys.path.insert(0, str(ROOT / "experiments"))
+import grafana  # noqa: E402
+import loadgen  # noqa: E402
 from driver import Target, sh  # noqa: E402
 
 
+def versions():
+    """versions.env as a dict (the single source of truth for every tunable)."""
+    return dict(line.split("=", 1) for line in (ROOT / "versions.env").read_text().splitlines()
+                if "=" in line and not line.lstrip().startswith("#"))
+
+
 class Campaign:
-    def __init__(self, name):
-        self.dir = ROOT / "experiments/results" / f"{name}-{time.strftime('%Y%m%d-%H%M%S')}"
+    """One result directory: podwatch alongside, samples.csv, run.json (t_start, t_end, Grafana links) and a
+    Grafana annotation at start and end (tags: experiment, run_id, condition)."""
+
+    def __init__(self, name, columns=COLUMNS, experiment=None):
+        self.run_id = f"{name}-{time.strftime('%Y%m%d-%H%M%S')}"
+        self.experiment = experiment or name.split("-")[0]
+        self.dir = ROOT / "experiments/results" / self.run_id
         self.dir.mkdir(parents=True)
         self.watcher = subprocess.Popen([PY, str(ROOT / "experiments/podwatch.py"), "--out", str(self.dir)],
                                         stdout=subprocess.DEVNULL)
-        (self.dir / "run.json").write_text(json.dumps({
-            "t_start": time.time(), "argv": sys.argv, "git_sha": sh("git", "-C", str(ROOT), "rev-parse", "HEAD"),
-            "versions_env": (ROOT / "versions.env").read_text()}, indent=2))
+        self.meta = {"run_id": self.run_id, "experiment": self.experiment, "t_start": time.time(), "argv": sys.argv,
+                     "git_sha": sh("git", "-C", str(ROOT), "rev-parse", "HEAD"),
+                     "git_dirty": bool(sh("git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=no")),
+                     "versions_env": (ROOT / "versions.env").read_text()}
+        self.write_meta()
         self.file = open(self.dir / "samples.csv", "w", newline="")
-        self.writer = csv.DictWriter(self.file, COLUMNS)
+        self.writer = csv.DictWriter(self.file, columns, extrasaction="ignore")
         self.writer.writeheader()
+        self.mark("start")
+
+    def write_meta(self):
+        (self.dir / "run.json").write_text(json.dumps(self.meta, indent=2))
+
+    def mark(self, what, condition=""):
+        grafana.annotate(f"{self.experiment} {what} {self.run_id} {condition}".strip(),
+                         ["experiment", self.experiment, self.run_id, condition])
 
     def sample(self, **row):
         self.writer.writerow(row)
@@ -59,6 +92,10 @@ class Campaign:
         time.sleep(3)  # last watch events
         self.watcher.terminate()
         self.file.close()
+        self.meta["t_end"] = time.time()
+        self.meta["grafana"] = grafana.links(self.meta["t_start"] - 60, self.meta["t_end"] + 60)
+        self.write_meta()
+        self.mark("end")
         print(self.dir)
 
 
@@ -75,12 +112,13 @@ def serving_target():
     return Target("champion", url, ip, port, "eurosat", 30, {})
 
 
-def request_body():
+def request_body(batch=16):
     d = np.load(ROOT / "data/eurosat/test_full.npz")
-    return json.dumps({"instances": d["x"][:16].tolist()})
+    return json.dumps({"instances": d["x"][:batch].tolist()})
 
 
 def wait_zero_pods(core, timeout_s=300):
+    """Terminating pods count: the cold start of the next request must not find any predictor pod."""
     t0 = time.time()
     while core.list_namespaced_pod("models", label_selector=ISVC_PODS).items:
         if time.time() - t0 > timeout_s:
@@ -88,9 +126,76 @@ def wait_zero_pods(core, timeout_s=300):
         time.sleep(1)
 
 
+def isvc_ready(custom):
+    isvc = custom.get_namespaced_custom_object("serving.kserve.io", "v1beta1", "models", "inferenceservices", "eurosat")
+    status = isvc.get("status", {})
+    pred = status.get("components", {}).get("predictor", {})
+    ready = any(c["type"] == "Ready" and c["status"] == "True" for c in status.get("conditions", []))
+    latest = pred.get("latestCreatedRevision")
+    return latest if ready and latest and latest == pred.get("latestReadyRevision") else None
+
+
+def wait_isvc_ready(custom, timeout_s=300):
+    """Until the newest revision is Ready (a patch of the predictor template creates a new revision)."""
+    t0 = time.time()
+    time.sleep(2)  # let the controller observe the patch before the first check
+    while not (latest := isvc_ready(custom)):
+        if time.time() - t0 > timeout_s:
+            raise SystemExit("ISVC eurosat did not become Ready")
+        time.sleep(1)
+    return latest
+
+
+def wait_ready_pod(core, custom, timeout_s=300):
+    """Until a Ready predictor pod of the newest revision exists (L3: minReplicas 1)."""
+    latest, t0 = wait_isvc_ready(custom, timeout_s), time.time()
+    while time.time() - t0 < timeout_s:
+        for pod in core.list_namespaced_pod("models", label_selector=f"serving.knative.dev/revision={latest}").items:
+            if not pod.metadata.deletion_timestamp and any(
+                    c.type == "Ready" and c.status == "True" for c in pod.status.conditions or []):
+                return pod.metadata.name
+        time.sleep(1)
+    raise SystemExit("no Ready predictor pod")
+
+
+def isvc_patch(**kv):
+    sh("kubectl", "-n", "models", "patch", "isvc", "eurosat", "--type", "merge", "-p", json.dumps(kv))
+
+
 def set_min_replicas(n):
-    sh("kubectl", "-n", "models", "patch", "isvc", "eurosat", "--type", "merge",
-       "-p", json.dumps({"spec": {"predictor": {"minReplicas": n}}}))
+    """Changes the revision template (min-scale annotation): Knative creates a new revision."""
+    isvc_patch(spec={"predictor": {"minReplicas": n}})
+
+
+def annotation_patch(kv):
+    """Merge-patch body for ISVC annotations. Short keys (target, window, ...) mean autoscaling.knative.dev/<key>;
+    None removes the annotation."""
+    full = {(k if "/" in k else f"autoscaling.knative.dev/{k}"): (None if v is None else str(v)) for k, v in kv.items()}
+    return {"metadata": {"annotations": full}}
+
+
+def set_isvc_annotations(**kv):
+    """e.g. set_isvc_annotations(window="60s"). Creates a new revision: wait_isvc_ready + wait_zero_pods after."""
+    isvc_patch(**annotation_patch(kv))
+
+
+def serving_config_patch(env, storage_uri=None):
+    """Campaign serving settings (plan-campaign CP1); canaryTrafficPercent removed = newest revision gets 100%."""
+    predictor = {"minReplicas": 0, "maxReplicas": int(env["PREDICTOR_MAX_REPLICAS"]), "canaryTrafficPercent": None}
+    if storage_uri:
+        predictor["model"] = {"storageUri": storage_uri}
+    return {**annotation_patch({"target": env["KNATIVE_TARGET"], "window": env["KNATIVE_WINDOW"],
+                                "target-burst-capacity": "-1"}), "spec": {"predictor": predictor}}
+
+
+def serving_config(a):
+    _, _, custom = kube()
+    isvc_patch(**serving_config_patch(versions(), a.storage_uri))
+    latest = wait_isvc_ready(custom)
+    rev = custom.get_namespaced_custom_object("serving.knative.dev", "v1", "models", "revisions", latest)
+    ann = rev["metadata"]["annotations"]
+    print(f"{latest}: " + ", ".join(f"{k}={ann.get(f'autoscaling.knative.dev/{k}')}"
+                                    for k in ("target", "window", "max-scale", "min-scale", "target-burst-capacity")))
 
 
 def call(target, body):
@@ -99,24 +204,42 @@ def call(target, body):
 
 
 def x1(a):
-    core, _, _ = kube()
-    run = Campaign(f"x1-{a.level}")
-    target, body = serving_target(), request_body()
-    if a.level == "L3":
-        set_min_replicas(1)
-        call(target, body)
+    """Levels interleaved per repetition, so a slow drift of the host spreads over all of them. L3 switches
+    minReplicas to 1 and back each time: both switches create a revision, its deploy-time pod shows up in
+    podevents (phases.py start_kind=deploy) and is gone again before the next cold request."""
+    core, _, custom = kube()
+    levels = a.levels.split(",")
+    run = Campaign(f"x1-{'-'.join(levels)}-b{a.batch}", experiment="x1")
+    target, body = serving_target(), request_body(a.batch)
+    common = dict(experiment="x1", batch=a.batch, gap_s="")
     try:
         for rep in range(a.reps):
-            if a.level != "L3":
+            for level in levels:
+                run.mark(f"rep {rep}", level)
+                if level == "L3":
+                    set_min_replicas(1)
+                    wait_ready_pod(core, custom)
+                    target.conn = None
+                    run.sample(level=level, rep=rep, kind="l3_first", **common, **call(target, body))
+                    for _ in range(a.warm):
+                        run.sample(level=level, rep=rep, kind="warm", **common, **call(target, body))
+                    set_min_replicas(0)
+                    wait_isvc_ready(custom)
+                    continue
                 wait_zero_pods(core)
-                if a.level == "L1":
+                if level == "L1":
                     subprocess.run([str(ROOT / "experiments/l1_image.sh"), "evict", "predictor"], check=True)
                 target.conn = None
-                run.sample(experiment="x1", level=a.level, gap_s="", rep=rep, kind="cold", **call(target, body))
-            for _ in range(a.warm):
-                run.sample(experiment="x1", level=a.level, gap_s="", rep=rep, kind="warm", **call(target, body))
+                t_cold = time.time()
+                cold = call(target, body)
+                pull = pull_seconds(run.dir, "eurosat-predictor", t_cold)
+                run.sample(level=level, rep=rep, kind="cold", pull_s=pull, **common, **cold)
+                check_l1_pull(level, rep, pull)
+                for _ in range(a.warm):
+                    run.sample(level=level, rep=rep, kind="warm", **common, **call(target, body))
+        wait_zero_pods(core)
     finally:
-        if a.level == "L3":
+        if "L3" in levels:
             set_min_replicas(0)
         run.close()
 
@@ -149,7 +272,7 @@ def set_bench_steps(custom, steps):
     set_env(custom, {"BENCH_MAX_STEPS": steps})
 
 
-def set_cpu(cores, memory="4Gi"):
+def set_cpu(cores, memory="5Gi"):
     """Guaranteed QoS: requests = limits. Applies to Jobs created after the patch (rollout: gradual)."""
     res = {"cpu": str(cores), "memory": memory}
     sh("kubectl", "-n", "pipeline", "patch", "scaledjob", "eurosat-train", "--type", "json", "-p", json.dumps(
@@ -191,26 +314,143 @@ def job_telemetry(core, job):
     return pod, [json.loads(line) for line in lines if line.startswith('{"telemetry"')]
 
 
+PULL_TIME = re.compile(r'Successfully pulled image "[^"]*" in (?:(\d+)m)?([\d.]+)(ms|s)')
+L1_MIN_PULL_S = 1.0  # a real pull of the predictor (579 MB) or trainer (1.6 GB) takes seconds; a cached one ~0.1 s
+
+
+def pull_seconds(run_dir, image, since, wait_s=5, until=float("inf")):
+    """Longest kubelet pull of `image` (a substring) after `since`, from podevents.csv: seconds, 0.0 when
+    every pod found it "already present", "" when podwatch saw no event (waits wait_s for late events)."""
+    deadline = time.time() + wait_s
+    while True:
+        found = []
+        with open(run_dir / "podevents.csv") as f:
+            for r in csv.DictReader(f):
+                if r["event"] != "pulled" or not since <= float(r["t"]) <= until or image not in r["detail"]:
+                    continue
+                m = PULL_TIME.search(r["detail"])
+                if m:
+                    minutes, value, unit = m.groups()
+                    found.append(int(minutes or 0) * 60 + float(value) / (1000 if unit == "ms" else 1))
+                elif "already present" in r["detail"]:
+                    found.append(0.0)
+        if found or time.time() > deadline:
+            return round(max(found), 3) if found else ""
+        time.sleep(1)
+
+
+def check_l1_pull(level, rep, pull):
+    """An L1 repetition whose image was not really pulled measures L2: stop instead of collecting it."""
+    if level == "L1" and (pull == "" or pull < L1_MIN_PULL_S):
+        raise SystemExit(f"L1 rep {rep}: image pull took {pull!r} s (< {L1_MIN_PULL_S} s): the image was still "
+                         f"cached, eviction did not work (experiments/l1_image.sh evict)")
+
+
 def window_ips(bench, first, last):
     """Images/s over steps first..last (1-based, inclusive): (last - first + 1) batches."""
     ends = bench["step_ends"]
     return bench["batch_size"] * (last - first + 1) / (ends[last - 1] - ends[first - 2])
 
 
+X2_COLUMNS = ["level", "rep", "pod", "ok", "t_send", "process_start", "imports_done", "load_data_start",
+              "load_data_end", "train_start", "t_end", "send_to_process_s", "imports_s", "to_load_data_s",
+              "load_data_s", "to_train_s", "send_to_train_s", "pull_s"]
+WARM_POD = "eurosat-warmpod"
+BLOCK = "eurosat/blocks/block_00.npz"
+
+
+def telemetry_phases(tel):
+    """Startup stamps from the trainer's JSON telemetry lines (training/telemetry.py)."""
+    out = {}
+    for t in tel:
+        if t["telemetry"] == "process":
+            out.update(process_start=t["process_start"], imports_done=t["imports_done"])
+        elif t["telemetry"] == "phase" and t["phase"] == "load_data":
+            out.update(load_data_start=t["start"], load_data_end=t["end"])
+        elif t["telemetry"] == "phase" and t["phase"] == "train":
+            out["train_start"] = t["start"]
+    return out
+
+
+def x2_row(level, rep, pod, ok, t_send, t_end, stamps):
+    row = dict(level=level, rep=rep, pod=pod, ok=int(ok), t_send=round(t_send, 3), t_end=round(t_end, 3), **stamps)
+
+    def d(a, b):
+        return round(stamps[b] - (t_send if a == "t_send" else stamps[a]), 3) \
+            if b in stamps and (a == "t_send" or a in stamps) else ""
+    row.update(send_to_process_s=d("t_send", "process_start"), imports_s=d("process_start", "imports_done"),
+               to_load_data_s=d("imports_done", "load_data_start"), load_data_s=d("load_data_start", "load_data_end"),
+               to_train_s=d("load_data_end", "train_start"), send_to_train_s=d("t_send", "train_start"))
+    return row
+
+
+def warm_pod_manifest(scaledjob):
+    """The ScaledJob's pod spec (same image digest, resources, env), kept alive with sleep. Without the
+    scaledjob.keda.sh/name and thesis.agh/vresize labels: KEDA, podwatch and vresizer ignore it."""
+    spec = copy.deepcopy(scaledjob["spec"]["jobTargetRef"]["template"]["spec"])
+    ctr = spec["containers"][0]
+    ctr["command"], ctr["args"] = ["sleep", "infinity"], []
+    over = {"BENCH_MAX_STEPS": "1", "SKIP_DEPLOY": "1", "BLOCK_KEY": BLOCK, "METRICS_LINGER_SECONDS": "0"}
+    ctr["env"] = [e for e in ctr.get("env", []) if e["name"] not in over] + \
+        [{"name": k, "value": v} for k, v in over.items()]
+    return {"apiVersion": "v1", "kind": "Pod", "metadata": {"name": WARM_POD, "namespace": "pipeline",
+                                                            "labels": {"app": WARM_POD}}, "spec": spec}
+
+
+def start_warm_pod(core, custom):
+    job = custom.get_namespaced_custom_object("keda.sh", "v1alpha1", "pipeline", "scaledjobs", "eurosat-train")
+    subprocess.run(["kubectl", "apply", "-f", "-"], input=json.dumps(warm_pod_manifest(job)), text=True,
+                   check=True, capture_output=True)
+    subprocess.run(["kubectl", "-n", "pipeline", "wait", "--for=condition=Ready", f"pod/{WARM_POD}",
+                    "--timeout=300s"], check=True, capture_output=True)
+
+
 def x2(a):
     core, batch, custom = kube()
-    run = Campaign(f"x2-{a.level}")
-    set_bench_steps(custom, 1)
+    run = Campaign(f"x2-{a.level}", experiment="x2")
+    out = open(run.dir / "x2.csv", "w", newline="")
+    writer = csv.DictWriter(out, X2_COLUMNS)
+    writer.writeheader()
+    jobs_before = {j.metadata.name for j in batch.list_namespaced_job("pipeline", label_selector=TRAIN_JOBS).items}
+    if a.level == "WARMPOD":
+        start_warm_pod(core, custom)
+    else:
+        set_bench_steps(custom, 1)
     try:
         for rep in range(a.reps):
             if a.level == "L1":
                 subprocess.run([str(ROOT / "experiments/l1_image.sh"), "evict", "trainer"], check=True)
             t_send = time.time()
-            ok = bench_job(core, batch)
-            run.sample(experiment="x2", level=a.level, gap_s="", rep=rep, kind="cold", t_send=round(t_send, 3),
-                       t_recv=round(time.time(), 3), latency_ms="", status=int(ok))
+            if a.level == "WARMPOD":
+                res = subprocess.run(["kubectl", "-n", "pipeline", "exec", WARM_POD, "--", "python", "train.py"],
+                                     capture_output=True, text=True, timeout=600)
+                ok, pod = res.returncode == 0, WARM_POD
+                tel = [json.loads(x) for x in res.stdout.splitlines() if x.startswith('{"telemetry"')]
+                with open(run.dir / "telemetry.jsonl", "a") as f:
+                    f.writelines(json.dumps({"pod": f"{WARM_POD}-rep{rep}", **t}) + "\n" for t in tel)
+            else:
+                job = run_job(core, batch)
+                ok = bool(job.status.succeeded)
+                pod_obj, tel = job_telemetry(core, job)
+                pod = pod_obj.metadata.name
+            t_end = time.time()
+            run.sample(experiment="x2", level=a.level, batch="", gap_s="", rep=rep, kind="cold",
+                       t_send=round(t_send, 3), t_recv=round(t_end, 3), latency_ms="", status=int(ok))
+            row = x2_row(a.level, rep, pod, ok, t_send, t_end, telemetry_phases(tel))
+            row["pull_s"] = "" if a.level == "WARMPOD" else pull_seconds(run.dir, "eurosat-trainer", t_send)
+            writer.writerow(row)
+            out.flush()
+            print(row, flush=True)
+            check_l1_pull(a.level, rep, row["pull_s"])
+        if a.level == "WARMPOD":
+            new = {j.metadata.name for j in batch.list_namespaced_job("pipeline", label_selector=TRAIN_JOBS).items}
+            (run.dir / "warmpod_check.json").write_text(json.dumps({"keda_jobs_created": sorted(new - jobs_before)}))
     finally:
-        set_bench_steps(custom, 0)
+        out.close()
+        if a.level == "WARMPOD":
+            sh("kubectl", "-n", "pipeline", "delete", "pod", WARM_POD, "--wait=true")
+        else:
+            set_bench_steps(custom, 0)
         run.close()
 
 
@@ -228,8 +468,82 @@ def x3(a):
         run.close()
 
 
+LOAD_COLUMNS = loadgen.COLUMNS + ["point", "lw", "w_s", "window", "run", "direction"]
+
+
+def load(run, target, body, segments, seed):
+    loadgen.run((target.ip, target.port, target.host), body, segments, seed, lambda row: run.sample(**row))
+
+
+def x3a(a):
+    """Sparse Poisson traffic at lambda*W points, minReplicas 0. Each point starts at zero pods; its first
+    request is always cold and flagged burnin=1, and the Poisson arrivals start once it has returned (a pod has
+    just become Ready). Points in a seeded random order."""
+    core, _, custom = kube()
+    run = Campaign("x3a", LOAD_COLUMNS)
+    target, body = serving_target(), request_body(16)
+    points = [float(x) for x in a.lw.split(",")]
+    random.Random(a.seed).shuffle(points)
+    window = versions()["KNATIVE_WINDOW"]
+    tasks = [(lw, a.w_s, window) for lw in points]
+    if a.control_point:
+        tasks.append((1.0, a.w_control_s, "60s"))
+    (run.dir / "points.json").write_text(json.dumps(tasks))
+    current = window
+    try:
+        for k, (lw, w, win) in enumerate(tasks):
+            if win != current:
+                set_isvc_annotations(window=win)
+                wait_isvc_ready(custom)
+                current = win
+            wait_zero_pods(core, timeout_s=900)
+            run.mark(f"point {k} lw={lw} W={w}s window={win}", f"lw{lw}")
+            rate = lw / w
+            print(f"point {k}: lambda*W={lw}, W={w} s, window {win}, rate {rate:.4f} req/s, "
+                  f"~{(a.n + 1) / rate / 60:.0f} min", flush=True)
+            load(run, target, body, [loadgen.Segment(rate, n_requests=a.n + 1, label=f"lw{lw}", burnin=True,
+                                                     extra=dict(point=k, lw=lw, w_s=w, window=win))],
+                 a.seed * 1000 + k)
+        wait_zero_pods(core, timeout_s=900)
+    finally:
+        if current != window:
+            set_isvc_annotations(window=window)
+            wait_isvc_ready(custom)
+        run.close()
+
+
+def parse_rate(text):
+    return float(Fraction(text))
+
+
+def x3b(a):
+    """Staircase of open-loop Poisson rates up and back down, from zero pods, then idle until zero again."""
+    core, _, _ = kube()
+    run = Campaign("x3b", LOAD_COLUMNS)
+    target, body = serving_target(), request_body(16)
+    levels = [parse_rate(x) for x in a.levels.split(",")]
+    steps = [(r, "up") for r in levels] + [(r, "down") for r in levels[-2::-1]]
+    try:
+        for r in range(a.runs):
+            wait_zero_pods(core, timeout_s=900)
+            run.mark(f"run {r}", f"run{r}")
+            segments = [loadgen.Segment(rate, duration_s=a.hold_s, label=f"{d}{rate:g}",
+                                        extra=dict(run=r, direction=d)) for rate, d in steps]
+            load(run, target, body, segments, a.seed * 100 + r)
+            t_idle = time.time()
+            wait_zero_pods(core, timeout_s=900)
+            print(f"run {r}: zero pods {time.time() - t_idle:.0f} s after the last response", flush=True)
+    finally:
+        run.close()
+
+
 def x4(a):
-    run_id = f"x4-seed{a.seed}-{time.strftime('%Y%m%d-%H%M%S')}"
+    for seed in [int(s) for s in a.seeds.split(",")]:
+        x4_seed(seed, a.blocks)
+
+
+def x4_seed(seed, blocks):
+    run_id = f"x4-seed{seed}-{time.strftime('%Y%m%d-%H%M%S')}"
     out = ROOT / "experiments/results" / run_id
     out.mkdir(parents=True)
     _, _, custom = kube()
@@ -237,11 +551,11 @@ def x4(a):
     env = job["spec"]["jobTargetRef"]["template"]["spec"]["containers"][0]["env"]
     i = next(i for i, e in enumerate(env) if e["name"] == "SEED")
     sh("kubectl", "-n", "pipeline", "patch", "scaledjob", "eurosat-train", "--type", "json", "-p", json.dumps(
-        [{"op": "replace", "path": f"/spec/jobTargetRef/template/spec/containers/0/env/{i}/value", "value": str(a.seed)}]))
+        [{"op": "replace", "path": f"/spec/jobTargetRef/template/spec/containers/0/env/{i}/value", "value": str(seed)}]))
     subprocess.run([PY, str(ROOT / "experiments/reset_pipeline.py")], check=True)
     watcher = subprocess.Popen([PY, str(ROOT / "experiments/podwatch.py"), "--out", str(out)], stdout=subprocess.DEVNULL)
     try:
-        subprocess.run([PY, str(ROOT / "experiments/driver.py"), "--run-id", run_id, "--blocks", a.blocks], check=True)
+        subprocess.run([PY, str(ROOT / "experiments/driver.py"), "--run-id", run_id, "--blocks", blocks], check=True)
         subprocess.run([PY, str(ROOT / "experiments/export_resources.py"), str(out)], check=True)
     finally:
         time.sleep(3)
@@ -447,7 +761,7 @@ def x7_conditions(a):
     svpa = None
     if a.vpa_json:
         svpa = json.loads(Path(a.vpa_json).read_text())["cpu"]["s_vpa_cores"]
-    table = {"S2": (2, False), "Smax": (smax, False), "C1": (1, True), "C2": (2, True)}
+    table = {"S2": (2, False), "Smax": (smax, False), "C1": (1, True), "C2": (2, True)}  # Svpa: only with --vpa-json
     if svpa:
         table["Svpa"] = (svpa, False)
     return table
@@ -479,7 +793,8 @@ def x7(a):
                 wait_no_running_job(batch)
                 set_cpu(cores)
                 set_vresize_label("on" if controller else "off")
-                set_env(custom, {"TORCH_THREADS": "auto", "BENCH_MAX_STEPS": 0, "SKIP_DEPLOY": 1})
+                set_env(custom, {"TORCH_THREADS": "auto", "BENCH_MAX_STEPS": 0, "SKIP_DEPLOY": 1, "EVAL_STATIC": 0})
+                run.mark(f"rep {rep}", cond)
                 t0 = time.time()
                 pod, _ = start_job(core, batch, f"x7-{cond}")
                 timeline = []  # (t, allocated cpu), integrated as a step function
@@ -515,7 +830,8 @@ def x7(a):
                            reserved_core_s_train=round(integral(train["start"], train["end"]), 1) if train else "",
                            used_core_s=round(used_core_seconds(pod, t_end, finished - started) or 0, 1),
                            resizes=int(ann.get("thesis.agh/resize-count", 0)),
-                           stop_reason=ann.get("thesis.agh/vresize-stopped", ""),
+                           # not_starved: the controller never stopped, the alert just did not fire again
+                           stop_reason=ann.get("thesis.agh/vresize-stopped", "not_starved" if controller else ""),
                            final_cores=timeline[-1][1] if timeline else cores,
                            cpu_timeline=" ".join(f"{t - started:.0f}s:{c:g}" for t, c in timeline),
                            static_test_accuracy=result.get("static_test_accuracy", ""))
@@ -527,7 +843,7 @@ def x7(a):
         wait_no_running_job(batch)
         set_cpu(2)
         set_vresize_label("on")
-        set_env(custom, {"SKIP_DEPLOY": 0})
+        set_env(custom, {"SKIP_DEPLOY": 0, "EVAL_STATIC": 1})
         run.close()
 
 
@@ -542,24 +858,104 @@ def warmup(_):
         set_bench_steps(custom, 0)
 
 
+W_COLUMNS = ["rep", "t_last_response", "t_terminating", "t_gone", "w_terminating_s", "w_gone_s", "window"]
+
+
+def measure_w(a):
+    """W of P_cold = exp(-lambda*W): from the last response until the predictor pod leaves the endpoints
+    (deletionTimestamp set). t_gone (object deleted) is recorded too."""
+    core, _, custom = kube()
+    run = Campaign("w")
+    out = open(run.dir / "w.csv", "w", newline="")
+    writer = csv.DictWriter(out, W_COLUMNS)
+    writer.writeheader()
+    target, body = serving_target(), request_body(16)
+    window = isvc_annotation(custom, "window")
+    try:
+        for rep in range(a.reps):
+            wait_zero_pods(core, timeout_s=900)
+            target.conn = None
+            t_last = call(target, body)["t_recv"]
+            t_term = None
+            while True:
+                pods = core.list_namespaced_pod("models", label_selector=ISVC_PODS).items
+                if t_term is None and any(p.metadata.deletion_timestamp for p in pods):
+                    t_term = time.time()
+                if not pods:
+                    t_gone = time.time()
+                    break
+                time.sleep(0.2)
+            row = dict(rep=rep, t_last_response=t_last, t_terminating=round(t_term or t_gone, 3),
+                       t_gone=round(t_gone, 3), w_terminating_s=round((t_term or t_gone) - t_last, 2),
+                       w_gone_s=round(t_gone - t_last, 2), window=window)
+            writer.writerow(row)
+            out.flush()
+            print(row, flush=True)
+    finally:
+        out.close()
+        run.close()
+
+
+def isvc_annotation(custom, key):
+    isvc = custom.get_namespaced_custom_object("serving.kserve.io", "v1beta1", "models", "inferenceservices", "eurosat")
+    return isvc["metadata"].get("annotations", {}).get(f"autoscaling.knative.dev/{key}", "")
+
+
+def idle_problems(core, batch):
+    from driver import Cluster
+    problems = []
+    if pods := core.list_namespaced_pod("models", label_selector=ISVC_PODS).items:
+        problems.append(f"{len(pods)} predictor pod(s) up")
+    if any(j.status.active for j in batch.list_namespaced_job("pipeline", label_selector=TRAIN_JOBS).items):
+        problems.append("a training Job is running")
+    if n := Cluster().queued_messages():
+        problems.append(f"{n} message(s) in eurosat-retrain")
+    return problems
+
+
+def idle_check(a):
+    core, batch, _ = kube()
+    t0 = time.time()
+    while problems := idle_problems(core, batch):
+        if time.time() - t0 > a.wait_s:
+            raise SystemExit("not idle: " + "; ".join(problems))
+        time.sleep(2)
+    print("idle: zero predictor pods, no training Job, empty retrain queue")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("x1")
-    p.add_argument("--level", choices=["L1", "L2", "L3"], required=True)
-    p.add_argument("--reps", type=int, default=30)
+    p.add_argument("--levels", default="L2,L1,L3", help="interleaved per repetition, in this order")
+    p.add_argument("--batch", type=int, default=16, help="images per request")
+    p.add_argument("--reps", type=int, default=20)
     p.add_argument("--warm", type=int, default=5, help="warm requests per repetition")
     p.set_defaults(fn=x1)
     p = sub.add_parser("x2")
-    p.add_argument("--level", choices=["L1", "L2"], required=True)
-    p.add_argument("--reps", type=int, default=30)
+    p.add_argument("--level", choices=["L1", "L2", "WARMPOD"], required=True)
+    p.add_argument("--reps", type=int, default=20)
     p.set_defaults(fn=x2)
     p = sub.add_parser("x3")
     p.add_argument("--gaps", default="30,60,90,120,300,600")
     p.add_argument("--reps", type=int, default=10)
     p.set_defaults(fn=x3)
+    p = sub.add_parser("x3a")
+    p.add_argument("--lw", default="0.25,0.5,1,2,4", help="lambda*W points")
+    p.add_argument("--n", type=int, default=60, help="measured requests per point (+1 burn-in)")
+    p.add_argument("--w-s", type=float, required=True, help="W measured with measure-w at window 6s")
+    p.add_argument("--control-point", type=int, default=0, help="1: also lambda*W=1 at window 60s")
+    p.add_argument("--w-control-s", type=float, default=90, help="W measured at window 60s")
+    p.add_argument("--seed", type=int, default=0)
+    p.set_defaults(fn=x3a)
+    p = sub.add_parser("x3b")
+    p.add_argument("--levels", default="1/60,0.1,0.5,1,2,3", help="req/s, up; the way down repeats them reversed")
+    p.add_argument("--hold-s", type=float, default=240)
+    p.add_argument("--runs", type=int, default=3)
+    p.add_argument("--seed", type=int, default=0)
+    p.set_defaults(fn=x3b)
     p = sub.add_parser("x4")
-    p.add_argument("--seed", type=int, required=True)
+    p.add_argument("--seeds", default="0", help="comma-separated, run back to back")
     p.add_argument("--blocks", default="0-20")
     p.set_defaults(fn=x4)
     p = sub.add_parser("x5")
@@ -579,10 +975,20 @@ def main():
     p = sub.add_parser("x7")
     p.add_argument("--conditions", default="S2,Smax,C1,C2")
     p.add_argument("--reps", type=int, default=5)
-    p.add_argument("--cpu-max", type=int, required=True, help="VRESIZE_CPU_MAX from X5 (static S-max)")
+    p.add_argument("--cpu-max", type=int, default=int(versions()["VRESIZE_CPU_MAX"]),
+                   help="static S-max; default VRESIZE_CPU_MAX from versions.env (X5)")
     p.add_argument("--vpa-json", help="experiments/results/vpa-baseline-*/vpa_baseline.json (adds condition Svpa)")
     p.set_defaults(fn=x7)
     sub.add_parser("warmup").set_defaults(fn=warmup)
+    p = sub.add_parser("serving-config")
+    p.add_argument("--storage-uri", help="also point the predictor at this model (new revision)")
+    p.set_defaults(fn=serving_config)
+    p = sub.add_parser("measure-w")
+    p.add_argument("--reps", type=int, default=3)
+    p.set_defaults(fn=measure_w)
+    p = sub.add_parser("idle-check")
+    p.add_argument("--wait-s", type=float, default=0, help="keep polling this long before failing")
+    p.set_defaults(fn=idle_check)
     a = ap.parse_args()
     a.fn(a)
 

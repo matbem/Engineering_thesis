@@ -30,6 +30,8 @@ _progress = Gauge("eurosat_train_progress_ratio", "Share of all training batches
 _loss = Gauge("eurosat_train_loss", "Running mean loss of the current epoch", ["block"])
 _accuracy = Gauge("eurosat_train_accuracy", "Running accuracy of the current epoch, on training batches", ["block"])
 _speed = Gauge("eurosat_train_images_per_second", "Training speed in the current epoch", ["block"])
+_published = Gauge("eurosat_message_published_timestamp", "Epoch seconds the retrain message was published "
+                   "(message field t_published); start of the training cold start", ["block"])
 _test_accuracy = Gauge("eurosat_test_accuracy", "Candidate accuracy on the static test set (reporting only)", ["block"])
 # The speed gauge above is an epoch-cumulative mean and lags minutes behind a resize. Controllers use
 # rate(eurosat_train_images_total[1m]) instead (plan-vertical-resize VR2.4).
@@ -60,6 +62,8 @@ def begin(block, epochs, message=None):
     _block, _epochs = block, epochs
     for name in PHASES:  # all rows exist from the start of the Job, so the timeline has a stable shape
         _phase.labels(block, name).set(0)
+    if (message or {}).get("t_published"):
+        _published.labels(block).set(message["t_published"])
     _log("begin", block=block, t=round(time.time(), 3), message=message)
 
 

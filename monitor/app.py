@@ -41,6 +41,32 @@ live_p95 = Gauge("live_p95_latency_ms", "p95 warm request latency on a block", [
 live_confidence = Gauge("live_mean_confidence", "Mean max-softmax on a block; observation only", ["role", "block"])
 decision_gauge = Gauge("decision", "1 promoted, 0 rejected", ["block"])
 retrain_gauge = Gauge("retrain_requested", "1 if this block triggered a retrain message", ["block"])
+mcnemar_b = Gauge("mcnemar_b", "Discordant pairs: candidate right, champion wrong", ["block"])
+mcnemar_c = Gauge("mcnemar_c", "Discordant pairs: champion right, candidate wrong", ["block"])
+mcnemar_p = Gauge("mcnemar_p", "Exact McNemar p-value of the decision on this block", ["block"])
+drift_t = Gauge("drift_t", "Drift strength t of the block (driver, data/eurosat/manifest.json)", ["block", "kind"])
+
+
+def drift_series(drift):
+    """{"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}} -> [("season", 0.75), ("haze", 0.8)]."""
+    out = []
+    while drift:
+        out.append((drift["kind"], float(drift.get("t", 0.0))))
+        drift = drift.get("base")
+    return out
+
+
+def export_block(block, result):
+    """Gauges of one block from its stored result: used live and to restore the gauges after a restart."""
+    decision = result.get("decision")
+    if decision:
+        decision_gauge.labels(block).set(int(decision["promoted"]))
+        mcnemar_b.labels(block).set(decision["b"])
+        mcnemar_c.labels(block).set(decision["c"])
+        mcnemar_p.labels(block).set(decision["p"])
+    retrain_gauge.labels(block).set(int(result.get("retrain") is not None))
+    for kind, t in drift_series(result.get("drift")):
+        drift_t.labels(block, kind).set(t)
 
 
 @asynccontextmanager
@@ -50,6 +76,11 @@ async def lifespan(_):
         conn = pika.BlockingConnection(pika.URLParameters(os.environ["AMQP_URL"]))
         conn.channel().queue_declare(RETRAIN_QUEUE, durable=True)
         conn.close()
+    try:  # a restarted monitor shows the per-block gauges of the run again (Grafana CT/CD dashboard)
+        for block, result in load_state()["blocks"].items():
+            export_block(block, result)
+    except Exception as e:  # noqa: BLE001 - observability only
+        log("restore_gauges_failed", error=repr(e))
     yield
 
 
@@ -195,7 +226,6 @@ def decide(state, block, cand, champ_stats, champ_rows, cand_rows):
         state["baseline"] = None  # re-measured on the first block the new champion serves
     else:
         cd.rollback(s3, MODEL_BUCKET, MODEL_PREFIX, cand, **details)
-    decision_gauge.labels(block).set(int(promoted))
     export_stats("candidate", block, stats)
     return {**details, "promoted": promoted, "candidate": cand["block"]}
 
@@ -216,7 +246,7 @@ def block_done(req: dict):
         if block in state["blocks"]:  # driver retry
             return state["blocks"][block]
         champ, cand = read_models(state)
-        result = {"block": block, "decision": None, "retrain": None}
+        result = {"block": block, "decision": None, "retrain": None, "drift": req.get("drift")}
 
         if champ is None:
             if not state["retrain_pending"]:
@@ -248,7 +278,7 @@ def block_done(req: dict):
                 state["retrain_pending"] = Path(block_key).stem
                 result["retrain"] = reason
 
-        retrain_gauge.labels(block).set(int(result["retrain"] is not None))
+        export_block(block, result)
         state["blocks"][block] = result
         save_state(state)
         log("block_done", **result)

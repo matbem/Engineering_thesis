@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""One quick figure per result directory, to judge the data before the campaign goes on (plan-campaign CP10.6).
+
+  quickcheck.py experiments/results/x1-... [more dirs]   -> <dir>/quickcheck.png + a few printed numbers
+
+x1: latency ECDF cold vs warm per level | x2: startup phases per level | x3a: P_cold per point vs exp(-lambda W)
+x3b: Ready pods and offered rate over time | x4: live accuracy per block | x6: resize row | x7: Job time per condition
+Not the thesis figures (analysis/ makes those): quick, unstyled, nothing is fitted.
+"""
+import csv
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import loadgen  # noqa: E402
+
+
+def rows(path):
+    with open(path) as f:
+        return list(csv.DictReader(f))
+
+
+def ecdf(ax, values, label):
+    v = np.sort(values)
+    if len(v):
+        ax.step(v, np.arange(1, len(v) + 1) / len(v), where="post", label=f"{label} (n={len(v)}, med {np.median(v):.0f})")
+
+
+def x1(d, ax):
+    by = defaultdict(list)
+    for r in rows(d / "samples.csv"):
+        if r["status"] == "200":
+            by[f"{r['level']} {r['kind']} b{r['batch']}"].append(float(r["latency_ms"]))
+    for k in sorted(by):
+        ecdf(ax, by[k], k)
+    ax.set_xscale("log")
+    ax.set_xlabel("latency [ms]")
+    ax.set_ylabel("ECDF")
+    data = rows(d / "samples.csv")
+    errors = sum(r["status"] != "200" for r in data)
+    return f"non-200: {errors}" + pulls(data)
+
+
+def pulls(data):
+    """Image pull time of the cold starts per level: L1 must pull (seconds), L2 must not (0)."""
+    by = defaultdict(list)
+    for r in data:
+        if r.get("pull_s") not in (None, ""):
+            by[r["level"]].append(float(r["pull_s"]))
+    return "".join(f"; {k} pull med {np.median(v):.2f} s" for k, v in sorted(by.items()))
+
+
+X2_PHASES = ["send_to_process_s", "imports_s", "to_load_data_s", "load_data_s", "to_train_s"]
+
+
+def x2(d, ax):
+    data = [r for r in rows(d / "x2.csv") if r["ok"] == "1"]
+    level = data[0]["level"] if data else "?"
+    med = [np.median([float(r[p]) for r in data if r[p] != ""] or [0]) for p in X2_PHASES]
+    left = 0
+    for p, m in zip(X2_PHASES, med):
+        ax.barh([level], [m], left=left, label=f"{p} {m:.2f}")
+        left += m
+    ax.set_xlabel("median seconds from message/exec to train start")
+    extra = ""
+    if (d / "warmpod_check.json").exists():
+        extra = f"; KEDA Jobs created during WARMPOD: {json.loads((d / 'warmpod_check.json').read_text())['keda_jobs_created']}"
+    return f"ok {len(data)}/{len(rows(d / 'x2.csv'))}{pulls(data)}{extra}"
+
+
+def x3a(d, ax):
+    samples = [r for r in rows(d / "samples.csv") if r["burnin"] == "0"]
+    intervals = loadgen.ready_intervals(rows(d / "podevents.csv"))
+    flags = loadgen.cold_flags([float(r["t_send"]) for r in samples], intervals)
+    by = defaultdict(list)
+    for r, c in zip(samples, flags):
+        by[(float(r["lw"]), r["window"])].append(c)
+    xs = np.linspace(0.1, 5, 100)
+    ax.plot(xs, np.exp(-xs), "k--", label="exp(-lambda W)")
+    for (lw, window), c in sorted(by.items()):
+        ax.plot(lw, np.mean(c), "o" if window != "60s" else "s", label=f"lW={lw} {window}: {sum(c)}/{len(c)} cold")
+    ax.set_xscale("log")
+    ax.set_xlabel("lambda W")
+    ax.set_ylabel("P(cold)")
+    return "; ".join(f"lW={lw} {w}: {sum(c)}/{len(c)} cold (exp {np.exp(-lw):.2f})" for (lw, w), c in sorted(by.items()))
+
+
+def x3b(d, ax):
+    samples = rows(d / "samples.csv")
+    intervals = loadgen.ready_intervals(rows(d / "podevents.csv"))
+    t0 = min(float(r["t_send"]) for r in samples)
+    t1 = max(float(r["t_recv"]) for r in samples) + 120
+    ts = np.arange(t0, t1, 1.0)
+    ax.step(ts - t0, [sum(a <= t < b for a, b in intervals) for t in ts], where="post", label="Ready pods")
+    seg = defaultdict(list)
+    for r in samples:
+        seg[(r["run"], r["segment"])].append(float(r["t_sched"]))
+    for (run, s), t in seg.items():
+        rate = next(float(r["rate_rps"]) for r in samples if r["run"] == run and r["segment"] == s)
+        ax.hlines(rate, min(t) - t0, max(t) - t0, colors="tab:red", label="offered req/s" if s == "0" and run == "0" else None)
+    ax2 = ax.twinx()
+    ok = [r for r in samples if r["status"] == "200"]
+    ax2.plot([float(r["t_send"]) - t0 for r in ok], [float(r["latency_ms"]) / 1000 for r in ok], ".", ms=2, alpha=0.4, color="gray")
+    ax2.set_ylabel("latency [s] (gray)")
+    ax.set_xlabel("s since first request")
+    errors = sum(r["status"] != "200" for r in samples)
+    return f"max Ready pods {max(sum(a <= t < b for a, b in intervals) for t in ts)}, non-200: {errors}"
+
+
+def x4(d, ax):
+    acc = []
+    for line in (d / "decisions.jsonl").read_text().splitlines():
+        r = json.loads(line)
+        if "champion" in r:
+            acc.append((r["block"], r["champion"]["accuracy"], (r.get("decision") or {}).get("promoted"), r.get("retrain")))
+    ax.plot([a[0][-2:] for a in acc], [a[1] for a in acc], "o-", label="champion live accuracy")
+    for b, a, promoted, retrain in acc:
+        if promoted is not None:
+            ax.annotate("P" if promoted else "R", (b[-2:], a), textcoords="offset points", xytext=(0, 6))
+        if retrain:
+            ax.annotate("T", (b[-2:], a), textcoords="offset points", xytext=(0, -12), color="tab:red")
+    ax.set_ylabel("accuracy")
+    ax.set_xlabel("block (P promoted, R rolled back, T retrain requested)")
+    warnings = [r["warning"] for r in rows(d / "blocks.csv") if r.get("warning")]
+    return f"blocks {len(acc)}, clock warnings {len(warnings)}"
+
+
+def x6(d, ax):
+    data = rows(d / "x6.csv")
+    ax.axis("off")
+    text = "\n".join(", ".join(f"{k}={v}" for k, v in r.items() if v not in ("", None)) for r in data)
+    ax.text(0, 1, text, va="top", family="monospace", fontsize=7, wrap=True)
+    return ""
+
+
+def x7(d, ax):
+    data = [r for r in rows(d / "x7.csv")]
+    conds = list(dict.fromkeys(r["condition"] for r in data))
+    for i, c in enumerate(conds):
+        js = [float(r["job_s"]) for r in data if r["condition"] == c]
+        cs = [float(r["reserved_core_s"]) for r in data if r["condition"] == c]
+        ax.scatter(cs, js, label=f"{c}: med {np.median(js):.0f} s, {np.median(cs):.0f} core·s")
+    ax.set_xlabel("reserved core·s (Job)")
+    ax.set_ylabel("Job time [s]")
+    failed = [r for r in data if r["job_ok"] != "1"]
+    return f"failed Jobs: {len(failed)}; stop reasons: {sorted({r['stop_reason'] for r in data if r['stop_reason']})}"
+
+
+def w(d, ax):
+    data = rows(d / "w.csv")
+    ax.bar(range(len(data)), [float(r["w_terminating_s"]) for r in data], label="last response -> terminating")
+    ax.set_ylabel("W [s]")
+    return f"median W {np.median([float(r['w_terminating_s']) for r in data]):.2f} s"
+
+
+PLOTS = {"x1": x1, "x2": x2, "x3a": x3a, "x3b": x3b, "x4": x4, "x6": x6, "x7": x7, "w": w}
+
+
+def main():
+    for arg in sys.argv[1:]:
+        d = Path(arg)
+        meta = json.loads((d / "run.json").read_text())
+        experiment = meta.get("experiment") or d.name.split("-")[0]
+        fn = PLOTS.get(experiment)
+        if not fn:
+            print(f"{d.name}: no quick check for {experiment}")
+            continue
+        fig, ax = plt.subplots(figsize=(11, 5))
+        try:
+            note = fn(d, ax)
+        except Exception as e:  # noqa: BLE001 - a quick check must never stop the campaign
+            note = f"quick check failed: {e!r}"
+        ax.set_title(f"{d.name}  {note}", fontsize=9)
+        if ax.get_legend_handles_labels()[0]:
+            ax.legend(fontsize=7)
+        fig.tight_layout()
+        fig.savefig(d / "quickcheck.png", dpi=110)
+        plt.close(fig)
+        print(f"{d / 'quickcheck.png'}  {note}")
+
+
+if __name__ == "__main__":
+    main()

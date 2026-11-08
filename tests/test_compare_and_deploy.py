@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -109,3 +110,29 @@ def test_candidate_ready_needs_routed_ready_revision():
 
 def test_candidate_not_ready_until_prev_tag_is_published():
     assert not cd.candidate_ready({**SPLIT, "traffic": SPLIT["traffic"][:1]})
+
+
+def versions_env():
+    path = Path(__file__).resolve().parent.parent / "versions.env"
+    return dict(line.split("=", 1) for line in path.read_text().splitlines() if "=" in line and not line.startswith("#"))
+
+
+def test_campaign_serving_settings_match_versions_env():
+    env = versions_env()
+    assert cd.ANNOTATIONS["autoscaling.knative.dev/target"] == env["KNATIVE_TARGET"]
+    assert cd.ANNOTATIONS["autoscaling.knative.dev/window"] == env["KNATIVE_WINDOW"]
+    assert cd.MAX_REPLICAS == int(env["PREDICTOR_MAX_REPLICAS"])
+
+
+def test_every_patch_carries_target_and_window(s3, api):
+    cd.write_champion(s3, "models", "p", CHAMP)
+    cd.deploy_canary(s3, "models", "p", CAND)
+    ann = body(api)["metadata"]["annotations"]
+    assert ann["autoscaling.knative.dev/target"] == "1"
+    assert ann["autoscaling.knative.dev/window"] == "6s"
+
+
+def test_created_isvc_uses_max_replicas(s3, api):
+    api.patch_namespaced_custom_object.side_effect = ApiException(status=404)
+    cd.deploy_canary(s3, "models", "p", CAND)
+    assert api.create_namespaced_custom_object.call_args.kwargs["body"]["spec"]["predictor"]["maxReplicas"] == 3
