@@ -1,0 +1,10 @@
+{"pod": "eurosat-warmpod-rep0", "telemetry": "process", "process_start": 1794163313.29, "imports_done": 1794163315.292}
+{"pod": "eurosat-warmpod-rep0", "telemetry": "begin", "block": "block_00", "t": 1794163315.346, "message": null}
+{"pod": "eurosat-warmpod-rep0", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794163315.346, "end": 1794163315.65}
+{"pod": "eurosat-warmpod-rep0", "telemetry": "bench", "block": "block_00", "t_start": 1794163315.65, "step_ends": [1794163317.802], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-warmpod-rep0", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794163315.65, "end": 1794163317.804}
+{"pod": "eurosat-warmpod-rep1", "telemetry": "process", "process_start": 1794163318.666, "imports_done": 1794163320.643}
+{"pod": "eurosat-warmpod-rep1", "telemetry": "begin", "block": "block_00", "t": 1794163320.727, "message": null}
+{"pod": "eurosat-warmpod-rep1", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794163320.727, "end": 1794163321.025}
+{"pod": "eurosat-warmpod-rep1", "telemetry": "bench", "block": "block_00", "t_start": 1794163321.025, "step_ends": [1794163323.13], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-warmpod-rep1", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794163321.025, "end": 1794163323.134}
