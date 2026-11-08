@@ -6,6 +6,9 @@ Each row of phases.csv is one start. start_kind:
   deploy    serving pod started by a new revision, no request pending (phases end at Ready)
   training  ScaledJob pod, from the retrain message to the start of training
 
+Training: runtime_start (container start seen by podwatch -> first line of train.py) is merged into imports
+(runtime_merged=1) when podwatch saw the container start after the process had already started.
+
 total_s is measured independently of the phases where possible (client-side latency for requests), so
 `unaccounted_s` shows how well the breakdown explains the total.
 """
@@ -51,10 +54,17 @@ def read_pods(run):
 
 
 def read_cold_requests(run):
-    """Unique (role, block, t_send) of cold batches with the client-side latency."""
+    """Unique (role, block, t_send) of cold batches with the client-side latency. run_x.py x1 writes
+    samples.csv instead: its cold rows are used with block = level (L1/L2) and role = batch size."""
     path = run / "requests.csv"
     if not path.exists():
-        return []
+        samples = run / "samples.csv"
+        if not samples.exists():
+            return []
+        with open(samples) as f:
+            return [dict(block=r["level"], role=f"b{r.get('batch', '')}", t_send=float(r["t_send"]),
+                         t_recv=float(r["t_recv"]), total=float(r["latency_ms"]) / 1e3)
+                    for r in csv.DictReader(f) if r.get("kind") == "cold" and r.get("status") == "200"]
     found = {}
     with open(path) as f:
         for r in csv.DictReader(f):
@@ -131,11 +141,18 @@ def training_rows(run, pods):
     for name, s in stamps.items():
         merged = {**pods.get(name, {}), **s}
         phases = steps("training", merged)
+        merged_runtime = 0
+        if phases["runtime_start"] is not None and phases["runtime_start"] < 0:
+            # container_start is when podwatch *saw* the status update (kubelet reports it late), so it can fall
+            # after the process' own first line. Then runtime_start is not measurable: merge it into imports.
+            phases["runtime_start"] = None
+            phases["imports"] = round(merged["imports_done"] - merged["container_start"], 3)
+            merged_runtime = 1
         total = merged["train_start"] - merged["t_published"] if {"train_start", "t_published"} <= merged.keys() else None
         rows.append(dict(start_kind="training", pod=name, block=s.get("block"),
                          total_s=round(total, 3) if total is not None else None,
                          unaccounted_s=round(total - sum(v for v in phases.values() if v is not None), 3) if total is not None else None,
-                         image=merged.get("pull_detail", ""), **phases))
+                         image=merged.get("pull_detail", ""), runtime_merged=merged_runtime, **phases))
     return rows
 
 

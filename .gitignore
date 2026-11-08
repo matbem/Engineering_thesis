@@ -8,3 +8,6 @@ __pycache__/
 *.pyc
 data/raw
 data/eurosat
+
+# Prometheus TSDB snapshots (experiments/capture.py --snapshot): large, kept locally
+experiments/snapshots/

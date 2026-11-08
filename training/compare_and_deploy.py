@@ -16,9 +16,16 @@ NAME = os.getenv("ISVC_NAME", "eurosat")
 RUNTIME = os.getenv("ISVC_RUNTIME", "onnx-lite")
 CANARY_PERCENT = int(os.getenv("CANARY_PERCENT", "10"))
 GVP = dict(group="serving.kserve.io", version="v1beta1", namespace=NS, plural="inferenceservices")
+# Campaign settings (docs/plan-campaign.md §2). Defaults = versions.env KNATIVE_TARGET / KNATIVE_WINDOW /
+# PREDICTOR_MAX_REPLICAS (tests/test_compare_and_deploy.py checks they agree); the env vars only override.
+KNATIVE_TARGET = os.getenv("KNATIVE_TARGET", "1")  # default 100 at 70%: one CPU pod (~1 req/s) would never scale out
+KNATIVE_WINDOW = os.getenv("KNATIVE_WINDOW", "6s")  # stable window; shortens the wait-for-zero from ~90 s to ~36 s
+MAX_REPLICAS = int(os.getenv("PREDICTOR_MAX_REPLICAS", "3"))
 ANNOTATIONS = {
     "serving.kserve.io/enable-tag-routing": "true",  # prev-/latest- URLs for the paired shadow evaluation
     "autoscaling.knative.dev/target-burst-capacity": "-1",  # activator always in path (docs/spikes.md, 0.3)
+    "autoscaling.knative.dev/target": KNATIVE_TARGET,
+    "autoscaling.knative.dev/window": KNATIVE_WINDOW,
 }
 
 
@@ -66,7 +73,7 @@ def isvc_manifest(uri):
         "metadata": {"name": NAME, "namespace": NS, "annotations": ANNOTATIONS},
         "spec": {"predictor": {
             "minReplicas": 0,  # KServe default is 1 -> no scale-to-zero without this
-            "maxReplicas": 3,
+            "maxReplicas": MAX_REPLICAS,
             "serviceAccountName": "kserve-minio",
             "model": {
                 "modelFormat": {"name": "onnx-lite"},

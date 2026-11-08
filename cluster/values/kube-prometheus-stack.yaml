@@ -19,9 +19,20 @@ prometheus:
     podMonitorSelectorNilUsesHelmValues: false
     ruleSelectorNilUsesHelmValues: false
     probeSelectorNilUsesHelmValues: false
+    # POST /api/v1/admin/tsdb/snapshot at the end of each measurement day (experiments/capture.py --snapshot).
+    enableAdminAPI: true
 
 grafana:
   persistence: {enabled: true, size: 2Gi}   # keep dashboards across pod restarts
+  # PNG capture of dashboard panels (experiments/capture.py). Image tag + digest come from versions.env via
+  # 02-monitoring.sh. replicas 0 leaves the field out of the Deployment: it is created with 1 and capture.py /
+  # campaign.sh keep it scaled to 0 while measuring, so the headless Chromium never competes for the node.
+  imageRenderer:
+    enabled: true
+    replicas: 0
+    resources:
+      requests: {cpu: 100m, memory: 256Mi}
+      limits: {cpu: "1", memory: 1Gi}
   sidecar:
     dashboards:
       enabled: true

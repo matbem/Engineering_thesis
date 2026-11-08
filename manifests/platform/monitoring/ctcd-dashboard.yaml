@@ -1,0 +1,397 @@
+# Grafana dashboard "Thesis: CT/CD loop per block": live accuracy, drift, decisions (E5).
+# Generated for plan-campaign CP8: fixed uid and panel ids (experiments/capture.yaml renders by id).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: thesis-ctcd-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  thesis-ctcd.json: |
+    {
+      "uid": "thesis-ctcd",
+      "title": "Thesis: CT/CD loop per block",
+      "tags": [
+        "thesis",
+        "ctcd"
+      ],
+      "schemaVersion": 39,
+      "editable": true,
+      "time": {
+        "from": "now-3h",
+        "to": "now"
+      },
+      "refresh": "10s",
+      "timezone": "Europe/Warsaw",
+      "templating": {
+        "list": [
+          {
+            "name": "datasource",
+            "type": "datasource",
+            "query": "prometheus",
+            "label": "Data source"
+          }
+        ]
+      },
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          },
+          {
+            "name": "Experiments",
+            "enable": true,
+            "iconColor": "purple",
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "target": {
+              "type": "tags",
+              "tags": [
+                "experiment"
+              ],
+              "matchAny": true,
+              "limit": 500
+            }
+          }
+        ]
+      },
+      "panels": [
+        {
+          "id": 1,
+          "type": "barchart",
+          "title": "Live accuracy per block: champion vs candidate",
+          "description": "",
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 24,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by (block) (last_over_time(live_accuracy{role=\"champion\"}[$__range]))",
+              "legendFormat": "champion",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "refId": "B",
+              "expr": "max by (block) (last_over_time(live_accuracy{role=\"candidate\"}[$__range]))",
+              "legendFormat": "candidate",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false,
+              "format": "table"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "min": 0.5,
+              "max": 1
+            },
+            "overrides": []
+          },
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "Value #A": "champion",
+                  "Value #B": "candidate"
+                }
+              }
+            }
+          ],
+          "options": {
+            "xField": "block",
+            "orientation": "vertical",
+            "showValue": "never",
+            "stacking": "none",
+            "groupWidth": 0.7,
+            "barWidth": 0.9,
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list"
+            }
+          }
+        },
+        {
+          "id": 2,
+          "type": "barchart",
+          "title": "Mean confidence (max softmax) per block",
+          "description": "Label-free drift signal; never a decision input.",
+          "gridPos": {
+            "x": 0,
+            "y": 8,
+            "w": 12,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by (block) (last_over_time(live_mean_confidence{role=\"champion\"}[$__range]))",
+              "legendFormat": "champion",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "refId": "B",
+              "expr": "max by (block) (last_over_time(live_mean_confidence{role=\"candidate\"}[$__range]))",
+              "legendFormat": "candidate",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false,
+              "format": "table"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "min": 0.5,
+              "max": 1
+            },
+            "overrides": []
+          },
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "Value #A": "champion",
+                  "Value #B": "candidate"
+                }
+              }
+            }
+          ],
+          "options": {
+            "xField": "block",
+            "orientation": "vertical",
+            "showValue": "never",
+            "stacking": "none",
+            "groupWidth": 0.7,
+            "barWidth": 0.9,
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list"
+            }
+          }
+        },
+        {
+          "id": 3,
+          "type": "barchart",
+          "title": "Drift strength t per block",
+          "description": "From data/eurosat/manifest.json via the driver. Stacked kinds = a drift on top of an earlier one.",
+          "gridPos": {
+            "x": 12,
+            "y": 8,
+            "w": 12,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by (block, kind) (last_over_time(drift_t[$__range]))",
+              "legendFormat": "{{kind}}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false,
+              "format": "table"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "min": 0
+            },
+            "overrides": []
+          },
+          "transformations": [
+            {
+              "id": "groupingToMatrix",
+              "options": {
+                "columnField": "kind",
+                "rowField": "block",
+                "valueField": "Value"
+              }
+            }
+          ],
+          "options": {
+            "xField": "block\\kind",
+            "orientation": "vertical",
+            "showValue": "never",
+            "stacking": "normal",
+            "groupWidth": 0.7,
+            "barWidth": 0.9,
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list"
+            }
+          }
+        },
+        {
+          "id": 4,
+          "type": "table",
+          "title": "Decisions per block",
+          "description": "decision: 1 promoted, 0 rolled back, empty = no candidate evaluated on this block.",
+          "gridPos": {
+            "x": 0,
+            "y": 16,
+            "w": 24,
+            "h": 9
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by (block) (last_over_time(decision[$__range]))",
+              "legendFormat": "",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "refId": "B",
+              "expr": "max by (block) (last_over_time(retrain_requested[$__range]))",
+              "legendFormat": "",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "refId": "C",
+              "expr": "max by (block) (last_over_time(mcnemar_p[$__range]))",
+              "legendFormat": "",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "refId": "D",
+              "expr": "max by (block) (last_over_time(mcnemar_b[$__range]))",
+              "legendFormat": "",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "refId": "E",
+              "expr": "max by (block) (last_over_time(mcnemar_c[$__range]))",
+              "legendFormat": "",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false,
+              "format": "table"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": []
+          },
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "Value #A": "decision",
+                  "Value #B": "retrain requested",
+                  "Value #C": "McNemar p",
+                  "Value #D": "b (cand. right)",
+                  "Value #E": "c (champ. right)"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }

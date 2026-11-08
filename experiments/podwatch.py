@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Logs every pipeline pod transition with a local ms timestamp (Kubernetes' own are 1 s).
 
-Watches pods, Kubernetes events (image pulls) and Knative revisions in models + pipeline until killed.
+A pod is Ready from "ready" until its first "terminating" / "not_ready" / "deleted" (the cold flag of the
+open-loop experiments uses exactly this interval, experiments/loadgen.py). Watches pods, Kubernetes events (image pulls) and Knative revisions in models + pipeline until killed.
 In-place resizes show up as spec_cpu (the patch landed), allocated_cpu (kubelet granted it), resize_pending /
 resize_in_progress conditions and the kubelet's Resize* events. Writes <out>/podevents.csv, and keeps the JSON telemetry of finished training pods in
 <out>/telemetry.jsonl, because the Job history limits delete old pods with their logs.
@@ -33,9 +34,13 @@ def transitions(pod):
             yield "scheduled", ""
         if c.status == "True" and c.type == "Ready":
             yield "ready", ""
+        if c.status == "False" and c.type == "Ready":
+            yield "unready", ""  # also before the first Ready; on_pod turns it into not_ready only after one
         if c.status == "True" and c.type in ("PodResizePending", "PodResizeInProgress"):  # detail changes per attempt
             yield ("resize_pending" if c.type == "PodResizePending" else "resize_in_progress"), \
                 f"{c.reason or ''}: {c.message or ''} @{c.last_transition_time}"
+    if pod.metadata.deletion_timestamp:  # scale-down: the pod leaves the endpoints here, long before "deleted"
+        yield "terminating", ""
     # In-place resize (vertical-resize X6). status.resources is never updated under cri-dockerd, so it is not watched.
     for ctr in pod.spec.containers:
         limits = (ctr.resources and ctr.resources.limits) or {}
@@ -67,7 +72,11 @@ def watch_forever(stream, args, handle):
 
 
 def harvest(core, namespace, name, path):
-    text = core.read_namespaced_pod_log(name, namespace)
+    try:
+        text = core.read_namespaced_pod_log(name, namespace)
+    except client.ApiException as e:  # deleted in the meantime: its telemetry is lost, say so in one line
+        print(f"no log for {namespace}/{name}: {e.status} {e.reason}", flush=True)
+        return
     with lock, open(path, "a") as f:
         for line in text.splitlines():
             if line.startswith('{"telemetry"'):
@@ -94,7 +103,7 @@ def main():
                                  detail=detail))
             f.flush()
 
-    seen = {}
+    seen, finished_before = {}, set()
 
     def on_pod(ev):
         pod = ev["object"]
@@ -102,10 +111,24 @@ def main():
         if who is None:  # MinIO, monitor, RabbitMQ...
             return
         name, ns = pod.metadata.name, pod.metadata.namespace
-        known = seen.setdefault(pod.metadata.uid, set())
+        uid = pod.metadata.uid
+        # A pod first seen already finished ended before this watch started (the watch skips the initial
+        # list): KEDA's Job history cleanup deletes such pods mid-run. Its replayed transitions would be
+        # stamped with the deletion time and its log is gone, so it is ignored.
+        if uid in finished_before or (uid not in seen and ev["type"] != "ADDED"
+                                      and pod.status.phase in ("Succeeded", "Failed")):
+            finished_before.add(uid)
+            if ev["type"] == "DELETED":
+                finished_before.discard(uid)
+            return
+        known = seen.setdefault(uid, set())
         if ev["type"] == "ADDED":
             emit(ns, name, who, "created")
         for event, detail in transitions(pod):
+            if event == "unready":
+                if ("ready", "") not in known:
+                    continue
+                event = "not_ready"
             if (event, detail) not in known:
                 known.add((event, detail))
                 emit(ns, name, who, event, detail)
@@ -113,7 +136,7 @@ def main():
                     threading.Thread(target=harvest, args=(core, ns, name, out / "telemetry.jsonl"), daemon=True).start()
         if ev["type"] == "DELETED":
             emit(ns, name, who, "deleted")
-            seen.pop(pod.metadata.uid, None)
+            seen.pop(uid, None)
 
     def on_event(ev):
         e = ev["object"]

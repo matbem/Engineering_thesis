@@ -31,10 +31,37 @@ import numpy as np
 from kubernetes import client, config
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "experiments"))
+import grafana  # noqa: E402
 COLUMNS = ["block", "idx", "role", "pred", "confidence", "label", "batch", "status", "latency_ms", "cold_flag",
            "t_send", "t_recv"]
 BLOCK_COLUMNS = ["block", "t_block_done", "t_job_start", "t_job_end", "t_candidate_revision_created",
-                 "t_candidate_deploy_pod_ready", "t_all_pods_zero", "t_first_request", "gap_s", "quiescence_wait_s"]
+                 "t_candidate_deploy_pod_ready", "t_all_pods_zero", "t_first_request", "gap_s", "quiescence_wait_s",
+                 "block_s", "warning"]
+CLOCK_JUMP_S = 5  # wall clock ran this much more than the monotonic clock: the host slept (suspend stops CLOCK_MONOTONIC)
+SLOW_FACTOR = 10  # a block slower than this many times the median of the earlier ones
+
+
+class ClockWatch:
+    """Detects a suspended host or a stalled block. check() is called once per block and returns a warning
+    string ("" if all is well). Nothing aborts: the run goes on, the block is flagged in blocks.csv."""
+
+    def __init__(self, wall=time.time, mono=time.monotonic):
+        self.wall, self.mono = wall, mono
+        self.last = (wall(), mono())
+        self.durations = []
+
+    def check(self):
+        now = (self.wall(), self.mono())
+        d_wall, d_mono = now[0] - self.last[0], now[1] - self.last[1]
+        self.last = now
+        problems = []
+        if d_wall - d_mono > CLOCK_JUMP_S:
+            problems.append(f"wall clock jumped {d_wall - d_mono:.0f} s ahead of monotonic (host sleep?)")
+        if len(self.durations) >= 3 and d_mono > SLOW_FACTOR * float(np.median(self.durations)):
+            problems.append(f"block took {d_mono:.0f} s > {SLOW_FACTOR}x median {np.median(self.durations):.0f} s")
+        self.durations.append(d_mono)
+        return "; ".join(problems), round(d_mono, 3)
 TRAIN_JOBS = "scaledjob.keda.sh/name=eurosat-train"
 ISVC_PODS = "serving.kserve.io/inferenceservice=eurosat"
 
@@ -243,11 +270,14 @@ def main():
 
     out = ROOT / "experiments/results" / a.run_id
     out.mkdir(parents=True, exist_ok=True)
-    (out / "run.json").write_text(json.dumps({
-        "run_id": a.run_id, "git_sha": sh("git", "-C", str(ROOT), "rev-parse", "HEAD"),
-        "git_dirty": bool(sh("git", "-C", str(ROOT), "status", "--porcelain")),
-        "args": {k: str(v) for k, v in vars(a).items()}, "t_start": time.time(), "shadow_mode": "concurrent",
-        "versions_env": (ROOT / "versions.env").read_text(), "drift": manifest.get("drift")}, indent=2))
+    experiment = a.run_id.split("-")[0]
+    meta = {"run_id": a.run_id, "experiment": experiment, "git_sha": sh("git", "-C", str(ROOT), "rev-parse", "HEAD"),
+            "git_dirty": bool(sh("git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=no")),
+            "args": {k: str(v) for k, v in vars(a).items()}, "t_start": time.time(), "shadow_mode": "concurrent",
+            "versions_env": (ROOT / "versions.env").read_text(), "drift_schedule": manifest.get("drift_schedule")}
+    (out / "run.json").write_text(json.dumps(meta, indent=2))
+    grafana.annotate(f"{experiment} start {a.run_id}", ["experiment", experiment, a.run_id])
+    clock = ClockWatch()
 
     cluster = Cluster()
     last_seen = {}  # host -> time of the last request, across blocks: that is what makes a request cold
@@ -285,15 +315,24 @@ def main():
                     for r in rows[i:i + 500]]})
             key = f"{a.blocks_prefix}/{name}.npz"
             s3.upload_file(str(data / f"{name}.npz"), "datasets", key)
-            result = http_json(f"{monitor}/block_done", {"block": name, "block_key": key})
+            drift = manifest["blocks"][k].get("drift") if k < len(manifest["blocks"]) else None
+            result = http_json(f"{monitor}/block_done", {"block": name, "block_key": key, "drift": drift})
             t_block_done = time.time()
+            warning, block_s = clock.check()
+            if warning:
+                print(f"  WARNING {name}: {warning}", flush=True)
             block_writer.writerow({"block": name, "t_block_done": round(t_block_done, 3),
                                    "t_first_request": round(t_first_request, 3), "gap_s": a.gap_s,
+                                   "block_s": block_s, "warning": warning,
                                    **{k: round(v, 3) if isinstance(v, float) else v for k, v in timing.items()}})
             bf.flush()
             decisions.write(json.dumps({"t": t_block_done, **result}) + "\n")
             decisions.flush()
             print(f"  {json.dumps(result)}", flush=True)
+    meta["t_end"] = time.time()
+    meta["grafana"] = grafana.links(meta["t_start"] - 60, meta["t_end"] + 60)
+    (out / "run.json").write_text(json.dumps(meta, indent=2))
+    grafana.annotate(f"{experiment} end {a.run_id}", ["experiment", experiment, a.run_id])
     print(f"done: {out}")
 
 

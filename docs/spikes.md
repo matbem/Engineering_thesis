@@ -206,3 +206,109 @@ targeted either.
 - **To verify in X6**: whether kube-state-metrics' `kube_pod_container_resource_requests` (used by
   `reserved_cpu_core_seconds.promql`) follows `spec` after a resize. It should, because spec is the desired
   value. That determines whether reserved core-seconds for C* conditions can use the existing query.
+
+---
+
+# Measurement campaign spikes (docs/plan-campaign.md CP0), 2026-11-08
+
+## CP0.1 Knative 1.20 metric names (OpenTelemetry → Prometheus)
+
+| What | Metric | Source / labels |
+|---|---|---|
+| Activator request count | `http_server_request_duration_seconds_count` | `job="activator-service"`, `kn_service_name`, `kn_revision_name`, `http_response_status_code` |
+| Activator latency histogram | `http_server_request_duration_seconds_bucket` | same; buckets up to **10 s** (+Inf) |
+| Queue-proxy request count | `kn_serving_invocation_duration_seconds_count` | `job="monitoring/knative-queue-proxy"`, `namespace="models"`, `pod` (**no revision label**: the pod name carries it) |
+| Queue-proxy latency histogram | `kn_serving_invocation_duration_seconds_bucket` | same; buckets up to **10 s** |
+| Autoscaler desired pods | `kn_revision_pods_desired` | `job="autoscaler"`, `kn_service_name`, `kn_revision_name`, `k8s_namespace_name` |
+| Autoscaler actual pods | `kn_revision_pods_count` | same (also `_not_ready_count`, `_pending_count`, `_terminating_count`) |
+| Autoscaler requested pods | `kn_revision_pods_requested` | same |
+| Panic mode | `kn_revision_panic_mode` | same (also `kn_revision_concurrency_{stable,panic,target}`) |
+
+Both latency histograms top out at 10 s: a p95 above 10 s (E3b saturation, a cold start during a drain) is
+reported as 10 s by `histogram_quantile`. Client-side latency (`samples.csv`) is the measurement; Grafana only
+illustrates. The old names (`activator_request_count`, `revision_app_request_latencies`, …) do not exist.
+
+## CP0.2 Window 6s: W is ~4.5 s, not ~36 s
+
+The ISVC was in a broken state before the campaign (`spec.storageUri` = `s3://models/spike-broken/serve` from
+the WS0 broken-artifact test, `canaryTrafficPercent: 0`, `Ready=False`). `run_x.py serving-config
+--storage-uri …/block_18-1793650936/serve` (the last champion of the X4 pilot) repaired it and applied
+`target 1`, `window 6s`, `maxReplicas 3` in one patch → revision `eurosat-predictor-00019`;
+`kubectl get revision` shows `autoscaling.knative.dev/target: "1"`, `window: 6s`, `max-scale: "3"`.
+
+`run_x.py measure-w --reps 3` (`experiments/results/w-20261108-182033`, `w-20261108-184623`), last response →:
+
+| Window | pod gets `deletionTimestamp` (stops serving) | pod object deleted |
+|---|---|---|
+| 6s | 3.16 / 4.52 / 4.72 s (median **4.5 s**) | 38.4 / 39.5 / 38.5 s |
+| 60s | 59.0 / 57.6 / 57.3 s (median **57.5 s**) | 92.1 / 92.9 / 92.0 s |
+
+- W ≈ stable window − 1…2 s (the window counts from the request start). The 30 s
+  `scale-to-zero-grace-period` is **not** part of W: with `target-burst-capacity: -1` the activator is always in
+  the path, so the autoscaler removes the last pod as soon as the window says 0, and the ~30 s after that is
+  only the pod's drain (`Terminating`, kubelet `Ready` still true until ~25 s later).
+- A terminating pod receives no requests. Check: request, wait 10 s, request again → the second request
+  started **two new pods** and took **25.5 s** (a cold start from zero pods takes ~4.4–5.2 s). With a 2 s gap
+  the second request was warm (986 ms) and no pod was created. Cause of the 25 s not investigated; a cold start
+  that overlaps the old pod's drain is much slower than one from zero pods. It will show up in E3a/E3b.
+- Consequence: the plan's `--w-s` "~36" would be wrong by 8×. `versions.env` now holds `E3A_W_S=4.5`,
+  `E3A_W_CONTROL_S=57.5`; `campaign.sh` passes them to `x3a`. podwatch logs `terminating` and `not_ready`, and
+  the cold flag (`loadgen.cold_flags`) treats a pod as serving from `ready` to its first
+  `terminating`/`not_ready`/`deleted`.
+- **One cold request starts two pods.** `target 1` × default `target-utilization-percentage` 70 → per-pod target
+  0.7 → ⌈1 / 0.7⌉ = 2. This is the 0.7 in the plan's N(λ) formula. Reserved resources of a cold start are
+  therefore 2 × 0.525 CPU.
+
+## CP0.3 Scale-out with target 1: 3 pods in 15 s
+
+`loadgen.py --rate 2.5 --duration-s 180` from zero pods (podwatch alongside): pods Ready at +3.2, +3.3 and
+**+15.2 s** after the first request; 443 requests, all 200; achieved 2.460 req/s (target 2.5, −1.6%); client
+latency p50 2.66 s, p95 8.86 s, max 13.4 s (3 CPU-limited pods ≈ saturation). Send lag behind schedule:
+p50 1 ms, max 3 ms. The KS test of that one profile gave p = 0.006; the generator itself is calibrated: over
+400 seeds of the same profile 6.2% of tests reject at α = 0.05, and the p-values are uniform (KS p = 0.20). Seed 0
+of this particular profile is an unlucky draw, not a generator bug.
+
+## CP0.4 Memory: the minikube container limit (16 GiB) is the ceiling, not node allocatable
+
+`kubectl describe node`: allocatable memory 27 983 852 Ki (26.7 GiB) is the **host's** memory (docker driver), as
+for CPU. The real limit is the minikube container's cgroup: `docker stats thesis` → 4.47 GiB / **16 GiB** with the
+idle stack. Campaign peak: stack 4.5 + 3 predictor pods 1.7 + trainer 5 = 11.2 GiB → **4.8 GiB headroom** (≥ 2 GiB
+✅). `campaign.sh` preflight checks this from `docker stats`. The host itself had 5.2 GiB of swap in use: close
+other applications before measuring (preflight warns when swap is in use).
+(`kubectl top` does not work: the metrics-server addon's API is unavailable. Not needed.)
+
+## CP0.5 kube-state-metrics follows an in-place resize within one scrape
+
+Throw-away pod `spike-ksm-resize` (container `train`, 1 CPU Guaranteed), resized to 2 via `pods/<p>/resize`:
+`kube_pod_container_resource_limits{container="train",resource="cpu"}` and `…_requests` showed 2 after
+**10.2 s** (one scrape). The CPU-limit-change annotation (pipeline dashboard) uses
+`changes(kube_pod_container_resource_limits{namespace="pipeline",container="train",resource="cpu"}[20s]) > 0`, and the
+reserved core·s queries are valid for resized pods.
+
+**Found on the way:** kube-state-metrics also exports `kube_pod_container_resource_requests` for **Completed**
+pods (11 series for 11 trainer pods, 10 of them finished, kept by `successfulJobsHistoryLimit`).
+`experiments/queries/reserved_*_seconds.promql` summed them, i.e. a finished training pod counted as reserved for
+as long as it stayed in the Job history. Both queries now multiply by `kube_pod_status_phase{phase=~"Pending|Running"}`
+(completed trainers → 0). The X4 pilot's `resources.csv` was computed with the old query (the pilot is dropped).
+
+## CP2–CP9 checks done during preparation
+
+- Trainer `0.7` / monitor `0.4` built and rolled out; ScaledJob memory 5Gi (Guaranteed). vresizer runs
+  `VRESIZE_MODE=step`, `CPU_MAX=4` (the live Deployment still had `CPU_MAX=8` from before VR1 until `dev-env.sh` re-applied it).
+- E2 warm pod (`x2 --level WARMPOD --reps 2`): exec → train start 3.18 / 2.56 s (imports 2.6 / 2.1 s), no KEDA Job
+  created, pod deleted at the end. `BLOCK_KEY` already existed in `train.py`; `METRICS_LINGER_SECONDS=0` in the warm pod.
+- `x1 --levels L2,L3 --reps 1`: L2 cold 5.22 s (phases.py: init_prepare 1.63, storage-initializer 1.02,
+  container_prepare 1.03, model load 0.41, ready→response 1.07 s), warm 0.97 s; L3 toggles minReplicas (2 revisions per rep).
+- `x3b --runs 1 --hold-s 20 --levels 0.5,2` reached 3 Ready pods and returned to 0 (39 s after the last response).
+  `x3a --lw 4 --n 1 --control-point 1`: window switched to 60s and back to 6s.
+- `l1_image.sh setup` now also points the ServingRuntime and the ScaledJob at `localhost:5000/…` (same image IDs,
+  `IfNotPresent`); `teardown` points them back. Checked setup → teardown (no evict); without this, `evict` would have
+  left `dev.local` references that cannot be pulled (ImagePullBackOff).
+- `phases.py` on a copy of the X4 directory: no negative phase; `runtime_start` was negative in 4 of 4 training starts
+  and is merged into `imports` (`runtime_merged=1`).
+- Grafana: four dashboards with fixed uids/panel ids load; `capture.py --check` runs every panel query without error.
+  `capture.py --run-dir w-20261108-182033` rendered 5 PNGs (renderer 0 → 1 → 0) + CSVs. `capture.py --snapshot`:
+  1.1 GB; a local `quay.io/prometheus/prometheus:v3.14.0-distroless` on the snapshot answered a query for that run.
+  `kubectl cp` cannot work (distroless image, no tar): the snapshot is read from the PVC hostPath through `docker exec thesis`.
+- Not run here (left for the rehearsal `campaign.sh day1|day2 --dry`): CP6 vresizer full-Job acceptance, E7/E8 Jobs,
+  E5 two-seed dry run, L1 with evict.

@@ -76,10 +76,11 @@ spec:
               - {resourceName: cpu, restartPolicy: NotRequired}
               - {resourceName: memory, restartPolicy: NotRequired}
             # Guaranteed QoS (requests = limits): QoS cannot change on resize, so both move together.
-            # Memory: training (~2.2 GiB) + evaluation (~0.8 GiB) share one process; 3Gi leaves no margin.
+            # Memory: training (~2.2 GiB) + evaluation (~0.8 GiB) share one process; the VPA baseline peak was
+            # 3.51 GB = 82% of 4Gi and more threads may raise it, so 5Gi in every condition (plan-campaign §2).
             resources:
-              requests: {cpu: "2", memory: 4Gi}
-              limits: {cpu: "2", memory: 4Gi}
+              requests: {cpu: "2", memory: 5Gi}
+              limits: {cpu: "2", memory: 5Gi}
   triggers:
     - type: rabbitmq
       metadata:

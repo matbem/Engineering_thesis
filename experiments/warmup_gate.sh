@@ -7,8 +7,17 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source versions.env
 
-for image in "$TRAINER_IMAGE" "$PREDICTOR_IMAGE"; do
-  minikube -p thesis ssh -- docker image inspect "$image" >/dev/null || { echo "missing on node: $image"; exit 1; }
+# The images the workloads reference now: dev.local/... normally, localhost:5000/... between l1_image.sh setup and
+# teardown. An L1 image may be evicted (that is the point of L1): then the registry must be up to pull it back.
+predictor=$(kubectl -n models get servingruntime onnx-lite -o jsonpath='{.spec.containers[0].image}')
+trainer=$(kubectl -n pipeline get scaledjob eurosat-train -o jsonpath='{.spec.jobTargetRef.template.spec.containers[0].image}')
+for image in "$trainer" "$predictor"; do
+  if [[ $image == localhost:5000/* ]]; then
+    [ "$(minikube -p thesis ssh -- docker inspect -f '{{.State.Running}}' l1-registry 2>/dev/null | tr -d '\r')" = true ] \
+      || { echo "L1 image $image referenced but the l1-registry container is not running"; exit 1; }
+  else
+    minikube -p thesis ssh -- docker image inspect "$image" >/dev/null || { echo "missing on node: $image"; exit 1; }
+  fi
 done
 
 .venv/bin/python experiments/run_x.py warmup

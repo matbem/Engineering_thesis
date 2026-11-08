@@ -166,10 +166,10 @@ of the stack's idle cost).
     sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace="pipeline",pod=~"eurosat-train-.*",container=""}[2m]))
     / sum by (namespace, pod) (kube_pod_container_resource_limits{namespace="pipeline",container="train",resource="cpu"})
 - alert: TrainerCpuStarved          # was: throttle ratio > 0.25, which never fires (spikes VR4)
-  expr: |
-    trainer:cpu_saturation:rate2m > 0.9
+  expr: |                            # was: rate2m > 0.9 for 30s, too slow for one Job (rehearsal 2026-11-08)
+    avg_over_time(trainer:cpu_saturation:rate2m[1m]) > 0.85
     and on (namespace, pod) (max by (namespace, pod) (eurosat_train_phase{phase="train"}) == 1)
-  for: 30s
+  for: 0s
   labels: {severity: info, action: vresize}
 - alert: TrainerMemoryHigh        # warning only, routed to null; visible in the dashboard
   expr: |
@@ -180,7 +180,7 @@ of the stack's idle cost).
 cAdvisor series are pod-level (`container=""`); for the single-container Guaranteed trainer the pod cgroup
 quota equals the container limit. `kube_pod_container_resource_limits` (kube-state-metrics) does carry
 `container="train"`.
-Thresholds become rule parameters documented in the thesis (0.9 saturation over 2 m, 30 s hold, 1 m throughput window). The throttle
+Thresholds become rule parameters documented in the thesis (0.85 saturation: 2 m rate averaged over 1 m, no hold, 1 m throughput window). The throttle
 ratio stays a recorded series for the dashboard. The chart's default `InfoInhibitor` inhibit rule silences
 `severity: info` alerts, so `inhibit_rules: []`.
 Check that the PodMonitor-scraped `eurosat_train_phase` carries `namespace` and `pod` labels (Prometheus
