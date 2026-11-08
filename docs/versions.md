@@ -45,6 +45,7 @@ Built locally into minikube's docker daemon. Base image for all three:
 
 | Image | Local image ID | Notes |
 |---|---|---|
+| `dev.local/thesis/eurosat-trainer:0.6` | `sha256:4fe69bc0d476cf9c403d89955af81a78f5413ea4d9827684f0ea9b438e0f2e48` | Same packages as 0.5. `TORCH_THREADS=auto` follows the cgroup CPU quota (in-place resize), `eurosat_train_images_total`, `SKIP_DEPLOY`, bench step timings |
 | `dev.local/thesis/eurosat-trainer:0.5` | `sha256:a6b07ecd8a9a6dd32df55f13a2daf89fb15e628ef9b8f483ad0b94bec3223f1c` | torch 2.15.0+cpu, torchvision 0.29.2+cpu, onnxruntime 1.31.1, same versions as 0.4 |
 | `dev.local/thesis/eurosat-predictor:0.4` | `sha256:c8c30a0e9b5506ebe601fa140de1963c9b91d59f154c146cc789d6a6e21e8d48` | Adds `confidence` to the response. Cold-start numbers are not comparable with 0.3 |
 | `dev.local/thesis/eurosat-monitor:0.3` | `sha256:5d901ab6d8fe9b6f68554f9a6f509edc7755a35b07ffe0fc18f962fd9cbc89d4` | |
@@ -94,6 +95,8 @@ scripts, so a cluster rebuild reproduces them exactly.
 | `TAU` / `DELTA` | `0.85` / `0.05` | `manifests/eurosat/06-monitor.yaml` | Retrain below this live accuracy, or this far below the baseline. |
 | `ALPHA` / `SLO_P95_MS` | `0.05` / `2000` | `manifests/eurosat/06-monitor.yaml` | McNemar significance level; warm p95 limit for a 16-image request. |
 | `CANARY_PERCENT` | `10` | `manifests/eurosat/05-scaledjob.yaml` | Candidate's share of traffic on the plain URL; applied by the trainer's deploy step. |
+| Trainer resources | `2` CPU / `4Gi`, requests = limits | `manifests/eurosat/05-scaledjob.yaml` | **Guaranteed QoS since 2026-11-07** (trainer 0.6, vertical resize). Earlier runs (X2, X4) were Burstable: requests 2 CPU / 2Gi, limits 2 CPU / 4Gi. |
+| ScaledJob `rollout.strategy` | `gradual` | `manifests/eurosat/05-scaledjob.yaml` | A ScaledJob update no longer deletes running Jobs (KEDA default `immediate` does). |
 
 ### Metrics configuration (changed in Knative ≥ 1.20)
 

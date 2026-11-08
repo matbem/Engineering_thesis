@@ -1,0 +1,206 @@
+{'cores': 1, 'rep': 0, 'pod': 'eurosat-train-d6tlm-lqp49', 'job_ok': 1, 'threads': 1, 'qos': 'Guaranteed', 'images_per_s': 4.402, 'train_phase_s': 218.279, 'job_s': 244.932}
+{'cores': 2, 'rep': 0, 'pod': 'eurosat-train-8vp8k-45w5n', 'job_ok': 1, 'threads': 2, 'qos': 'Guaranteed', 'images_per_s': 8.626, 'train_phase_s': 112.431, 'job_s': 135.171}
+{'cores': 3, 'rep': 0, 'pod': 'eurosat-train-6bxpr-54l4q', 'job_ok': 1, 'threads': 3, 'qos': 'Guaranteed', 'images_per_s': 11.138, 'train_phase_s': 86.689, 'job_s': 110.1}
+{'cores': 4, 'rep': 0, 'pod': 'eurosat-train-zqz47-sfg57', 'job_ok': 1, 'threads': 4, 'qos': 'Guaranteed', 'images_per_s': 13.842, 'train_phase_s': 69.335, 'job_s': 96.901}
+Exception in thread Thread-11 (harvest):
+Traceback (most recent call last):
+  File "/home/mateusz/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/home/mateusz/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/mateusz/Enigneering_thesis/experiments/podwatch.py", line 58, in harvest
+    while True:
+           ^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/pydantic/_internal/_validate_call.py", line 40, in wrapper_function
+    return wrapper(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/pydantic/_internal/_validate_call.py", line 137, in __call__
+    res = self.__pydantic_validator__.validate_python(pydantic_core.ArgsKwargs(args, kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api/core_v1_api.py", line 50801, in read_namespaced_pod_log
+    return self.api_client._call_with_legacy_options(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api_client.py", line 202, in _call_with_legacy_options
+    return call()
+           ^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api_client.py", line 187, in call
+    api_response = self.response_deserialize(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api_client.py", line 432, in response_deserialize
+    raise ApiException.from_response(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/exceptions.py", line 150, in from_response
+    raise NotFoundException(http_resp=http_resp, body=body, data=data)
+kubernetes.client.exceptions.NotFoundException: (404)
+Reason: Not Found
+HTTP response headers: HTTPHeaderDict({'Audit-Id': '26f77a72-a400-4faa-acb9-86c3ff94772a', 'Cache-Control': 'no-cache, private', 'Content-Type': 'application/json', 'Date': 'Sat, 07 Nov 2026 22:56:43 GMT', 'Content-Length': '218'})
+HTTP response body: {"kind":"Status","apiVersion":"v1","metadata":{},"status":"Failure","message":"pods \"eurosat-train-gtbq4-5s6lh\" not found","reason":"NotFound","details":{"name":"eurosat-train-gtbq4-5s6lh","kind":"pods"},"code":404}
+
+
+{'cores': 6, 'rep': 0, 'pod': 'eurosat-train-sklt6-krf2g', 'job_ok': 1, 'threads': 6, 'qos': 'Guaranteed', 'images_per_s': 15.042, 'train_phase_s': 64.465, 'job_s': 86.935}
+Exception in thread Thread-13 (harvest):
+Traceback (most recent call last):
+  File "/home/mateusz/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/home/mateusz/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/mateusz/Enigneering_thesis/experiments/podwatch.py", line 58, in harvest
+    while True:
+           ^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/pydantic/_internal/_validate_call.py", line 40, in wrapper_function
+    return wrapper(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/pydantic/_internal/_validate_call.py", line 137, in __call__
+    res = self.__pydantic_validator__.validate_python(pydantic_core.ArgsKwargs(args, kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api/core_v1_api.py", line 50801, in read_namespaced_pod_log
+    return self.api_client._call_with_legacy_options(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api_client.py", line 202, in _call_with_legacy_options
+    return call()
+           ^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api_client.py", line 187, in call
+    api_response = self.response_deserialize(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api_client.py", line 432, in response_deserialize
+    raise ApiException.from_response(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/exceptions.py", line 150, in from_response
+    raise NotFoundException(http_resp=http_resp, body=body, data=data)
+kubernetes.client.exceptions.NotFoundException: (404)
+Reason: Not Found
+HTTP response headers: HTTPHeaderDict({'Audit-Id': 'a66e31a6-8787-4aca-95d5-6620facaa48b', 'Cache-Control': 'no-cache, private', 'Content-Type': 'application/json', 'Date': 'Sat, 07 Nov 2026 22:58:10 GMT', 'Content-Length': '218'})
+HTTP response body: {"kind":"Status","apiVersion":"v1","metadata":{},"status":"Failure","message":"pods \"eurosat-train-tphfd-9hx6w\" not found","reason":"NotFound","details":{"name":"eurosat-train-tphfd-9hx6w","kind":"pods"},"code":404}
+
+
+{'cores': 8, 'rep': 0, 'pod': 'eurosat-train-6p659-2b57k', 'job_ok': 1, 'threads': 8, 'qos': 'Guaranteed', 'images_per_s': 17.967, 'train_phase_s': 53.899, 'job_s': 76.951}
+{'cores': 1, 'rep': 1, 'pod': 'eurosat-train-z94kx-7w6kz', 'job_ok': 1, 'threads': 1, 'qos': 'Guaranteed', 'images_per_s': 4.811, 'train_phase_s': 201.264, 'job_s': 224.034}
+Exception in thread Thread-17 (harvest):
+Traceback (most recent call last):
+  File "/home/mateusz/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/home/mateusz/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/mateusz/Enigneering_thesis/experiments/podwatch.py", line 58, in harvest
+    while True:
+           ^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/pydantic/_internal/_validate_call.py", line 40, in wrapper_function
+    return wrapper(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/pydantic/_internal/_validate_call.py", line 137, in __call__
+    res = self.__pydantic_validator__.validate_python(pydantic_core.ArgsKwargs(args, kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api/core_v1_api.py", line 50801, in read_namespaced_pod_log
+    return self.api_client._call_with_legacy_options(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api_client.py", line 202, in _call_with_legacy_options
+    return call()
+           ^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api_client.py", line 187, in call
+    api_response = self.response_deserialize(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api_client.py", line 432, in response_deserialize
+    raise ApiException.from_response(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/exceptions.py", line 150, in from_response
+    raise NotFoundException(http_resp=http_resp, body=body, data=data)
+kubernetes.client.exceptions.NotFoundException: (404)
+Reason: Not Found
+HTTP response headers: HTTPHeaderDict({'Audit-Id': '5bf15a79-c166-449d-9a78-96f75f1e62c0', 'Cache-Control': 'no-cache, private', 'Content-Type': 'application/json', 'Date': 'Sat, 07 Nov 2026 23:03:11 GMT', 'Content-Length': '218'})
+HTTP response body: {"kind":"Status","apiVersion":"v1","metadata":{},"status":"Failure","message":"pods \"eurosat-train-b49mt-wsdpq\" not found","reason":"NotFound","details":{"name":"eurosat-train-b49mt-wsdpq","kind":"pods"},"code":404}
+
+
+{'cores': 2, 'rep': 1, 'pod': 'eurosat-train-nsv7q-2bhxn', 'job_ok': 1, 'threads': 2, 'qos': 'Guaranteed', 'images_per_s': 8.846, 'train_phase_s': 109.786, 'job_s': 133.325}
+Exception in thread Thread-19 (harvest):
+Traceback (most recent call last):
+  File "/home/mateusz/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/home/mateusz/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/mateusz/Enigneering_thesis/experiments/podwatch.py", line 58, in harvest
+    while True:
+           ^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/pydantic/_internal/_validate_call.py", line 40, in wrapper_function
+    return wrapper(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/pydantic/_internal/_validate_call.py", line 137, in __call__
+    res = self.__pydantic_validator__.validate_python(pydantic_core.ArgsKwargs(args, kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api/core_v1_api.py", line 50801, in read_namespaced_pod_log
+    return self.api_client._call_with_legacy_options(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api_client.py", line 202, in _call_with_legacy_options
+    return call()
+           ^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api_client.py", line 187, in call
+    api_response = self.response_deserialize(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api_client.py", line 432, in response_deserialize
+    raise ApiException.from_response(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/exceptions.py", line 150, in from_response
+    raise NotFoundException(http_resp=http_resp, body=body, data=data)
+kubernetes.client.exceptions.NotFoundException: (404)
+Reason: Not Found
+HTTP response headers: HTTPHeaderDict({'Audit-Id': 'd95e989a-29c0-40bf-85c2-bf4155baec5c', 'Cache-Control': 'no-cache, private', 'Content-Type': 'application/json', 'Date': 'Sat, 07 Nov 2026 23:05:25 GMT', 'Content-Length': '218'})
+HTTP response body: {"kind":"Status","apiVersion":"v1","metadata":{},"status":"Failure","message":"pods \"eurosat-train-t24sk-k6r6b\" not found","reason":"NotFound","details":{"name":"eurosat-train-t24sk-k6r6b","kind":"pods"},"code":404}
+
+
+{'cores': 3, 'rep': 1, 'pod': 'eurosat-train-sgmk4-zgwtj', 'job_ok': 1, 'threads': 3, 'qos': 'Guaranteed', 'images_per_s': 12.131, 'train_phase_s': 80.782, 'job_s': 102.916}
+Exception in thread Thread-21 (harvest):
+Traceback (most recent call last):
+  File "/home/mateusz/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/home/mateusz/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/mateusz/Enigneering_thesis/experiments/podwatch.py", line 58, in harvest
+    while True:
+           ^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/pydantic/_internal/_validate_call.py", line 40, in wrapper_function
+    return wrapper(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/pydantic/_internal/_validate_call.py", line 137, in __call__
+    res = self.__pydantic_validator__.validate_python(pydantic_core.ArgsKwargs(args, kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api/core_v1_api.py", line 50801, in read_namespaced_pod_log
+    return self.api_client._call_with_legacy_options(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api_client.py", line 202, in _call_with_legacy_options
+    return call()
+           ^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api_client.py", line 187, in call
+    api_response = self.response_deserialize(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/api_client.py", line 432, in response_deserialize
+    raise ApiException.from_response(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateusz/Enigneering_thesis/.venv/lib/python3.12/site-packages/kubernetes/client/exceptions.py", line 150, in from_response
+    raise NotFoundException(http_resp=http_resp, body=body, data=data)
+kubernetes.client.exceptions.NotFoundException: (404)
+Reason: Not Found
+HTTP response headers: HTTPHeaderDict({'Audit-Id': '9933fed3-21ad-49b7-b310-66d6ad3b2366', 'Cache-Control': 'no-cache, private', 'Content-Type': 'application/json', 'Date': 'Sat, 07 Nov 2026 23:07:08 GMT', 'Content-Length': '218'})
+HTTP response body: {"kind":"Status","apiVersion":"v1","metadata":{},"status":"Failure","message":"pods \"eurosat-train-n926j-d94hb\" not found","reason":"NotFound","details":{"name":"eurosat-train-n926j-d94hb","kind":"pods"},"code":404}
+
+
+{'cores': 4, 'rep': 1, 'pod': 'eurosat-train-762c2-lswl6', 'job_ok': 1, 'threads': 4, 'qos': 'Guaranteed', 'images_per_s': 14.62, 'train_phase_s': 66.948, 'job_s': 89.934}
+{'cores': 6, 'rep': 1, 'pod': 'eurosat-train-6xwh8-826v4', 'job_ok': 1, 'threads': 6, 'qos': 'Guaranteed', 'images_per_s': 15.428, 'train_phase_s': 62.653, 'job_s': 84.939}
+{'cores': 8, 'rep': 1, 'pod': 'eurosat-train-tgqv2-wf6kg', 'job_ok': 1, 'threads': 8, 'qos': 'Guaranteed', 'images_per_s': 18.646, 'train_phase_s': 52.409, 'job_s': 74.907}
+{'cores': 1, 'rep': 2, 'pod': 'eurosat-train-4qpp2-gjhxt', 'job_ok': 1, 'threads': 1, 'qos': 'Guaranteed', 'images_per_s': 4.812, 'train_phase_s': 200.612, 'job_s': 222.968}
+{'cores': 2, 'rep': 2, 'pod': 'eurosat-train-hd4cw-qt5c7', 'job_ok': 1, 'threads': 2, 'qos': 'Guaranteed', 'images_per_s': 8.882, 'train_phase_s': 108.914, 'job_s': 132.235}
+{'cores': 3, 'rep': 2, 'pod': 'eurosat-train-g9t97-f9zhf', 'job_ok': 1, 'threads': 3, 'qos': 'Guaranteed', 'images_per_s': 12.043, 'train_phase_s': 80.924, 'job_s': 103.032}
+{'cores': 4, 'rep': 2, 'pod': 'eurosat-train-9qgds-drv26', 'job_ok': 1, 'threads': 4, 'qos': 'Guaranteed', 'images_per_s': 14.531, 'train_phase_s': 67.175, 'job_s': 89.92}
+{'cores': 6, 'rep': 2, 'pod': 'eurosat-train-qhksm-zfbq2', 'job_ok': 1, 'threads': 6, 'qos': 'Guaranteed', 'images_per_s': 15.362, 'train_phase_s': 62.816, 'job_s': 84.87}
+{'cores': 8, 'rep': 2, 'pod': 'eurosat-train-cswpb-d8clp', 'job_ok': 1, 'threads': 8, 'qos': 'Guaranteed', 'images_per_s': 18.399, 'train_phase_s': 53.229, 'job_s': 75.926}
+{'cores': 1, 'rep': 3, 'pod': 'eurosat-train-jg88l-26jfc', 'job_ok': 1, 'threads': 1, 'qos': 'Guaranteed', 'images_per_s': 4.835, 'train_phase_s': 199.383, 'job_s': 221.991}
+{'cores': 2, 'rep': 3, 'pod': 'eurosat-train-qhp9q-6ghf6', 'job_ok': 1, 'threads': 2, 'qos': 'Guaranteed', 'images_per_s': 8.764, 'train_phase_s': 110.26, 'job_s': 133.203}
+{'cores': 3, 'rep': 3, 'pod': 'eurosat-train-72p82-46z4n', 'job_ok': 1, 'threads': 3, 'qos': 'Guaranteed', 'images_per_s': 12.14, 'train_phase_s': 79.603, 'job_s': 102.012}
+{'cores': 4, 'rep': 3, 'pod': 'eurosat-train-plf4r-6xqm7', 'job_ok': 1, 'threads': 4, 'qos': 'Guaranteed', 'images_per_s': 14.694, 'train_phase_s': 66.031, 'job_s': 87.902}
+{'cores': 6, 'rep': 3, 'pod': 'eurosat-train-29p69-rf959', 'job_ok': 1, 'threads': 6, 'qos': 'Guaranteed', 'images_per_s': 15.627, 'train_phase_s': 62.177, 'job_s': 84.877}
+{'cores': 8, 'rep': 3, 'pod': 'eurosat-train-kh6d2-mw8vz', 'job_ok': 1, 'threads': 8, 'qos': 'Guaranteed', 'images_per_s': 18.744, 'train_phase_s': 52.025, 'job_s': 79.894}
+{'cores': 1, 'rep': 4, 'pod': 'eurosat-train-8627g-4z8pm', 'job_ok': 1, 'threads': 1, 'qos': 'Guaranteed', 'images_per_s': 4.766, 'train_phase_s': 202.413, 'job_s': 225.997}
+{'cores': 2, 'rep': 4, 'pod': 'eurosat-train-bg7rk-tvjvz', 'job_ok': 1, 'threads': 2, 'qos': 'Guaranteed', 'images_per_s': 8.55, 'train_phase_s': 113.869, 'job_s': 136.302}
+{'cores': 3, 'rep': 4, 'pod': 'eurosat-train-l4z5x-5xdlv', 'job_ok': 1, 'threads': 3, 'qos': 'Guaranteed', 'images_per_s': 11.421, 'train_phase_s': 84.733, 'job_s': 107.016}
+{'cores': 4, 'rep': 4, 'pod': 'eurosat-train-p4h72-zwtqs', 'job_ok': 1, 'threads': 4, 'qos': 'Guaranteed', 'images_per_s': 13.432, 'train_phase_s': 72.737, 'job_s': 95.801}
+{'cores': 6, 'rep': 4, 'pod': 'eurosat-train-6fvq7-dl4gx', 'job_ok': 1, 'threads': 6, 'qos': 'Guaranteed', 'images_per_s': 15.037, 'train_phase_s': 64.441, 'job_s': 86.896}
+{'cores': 8, 'rep': 4, 'pod': 'eurosat-train-4sq87-r7x7m', 'job_ok': 1, 'threads': 8, 'qos': 'Guaranteed', 'images_per_s': 18.027, 'train_phase_s': 54.18, 'job_s': 75.913}
+/home/mateusz/Enigneering_thesis/experiments/results/x5-20261107-234541
