@@ -7,5 +7,5 @@ RUN pip install --no-cache-dir prometheus-client==0.26.0
 ENV TORCH_HOME=/opt/torch
 RUN python -c "from torchvision.models import resnet50, ResNet50_Weights as W; resnet50(weights=W.IMAGENET1K_V2)"
 WORKDIR /app
-COPY train.py compare_and_deploy.py telemetry.py ./
+COPY train.py compare_and_deploy.py telemetry.py cgroup.py ./
 ENTRYPOINT ["python", "train.py"]

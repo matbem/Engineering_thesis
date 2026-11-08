@@ -11,7 +11,7 @@ import os
 import time
 from contextlib import contextmanager
 
-from prometheus_client import Gauge, start_http_server
+from prometheus_client import Counter, Gauge, start_http_server
 
 PORT = int(os.getenv("METRICS_PORT", "8000"))
 # Keep /metrics up after the last update: the last phase ends in the Job's final seconds, so without
@@ -31,6 +31,11 @@ _loss = Gauge("eurosat_train_loss", "Running mean loss of the current epoch", ["
 _accuracy = Gauge("eurosat_train_accuracy", "Running accuracy of the current epoch, on training batches", ["block"])
 _speed = Gauge("eurosat_train_images_per_second", "Training speed in the current epoch", ["block"])
 _test_accuracy = Gauge("eurosat_test_accuracy", "Candidate accuracy on the static test set (reporting only)", ["block"])
+# The speed gauge above is an epoch-cumulative mean and lags minutes behind a resize. Controllers use
+# rate(eurosat_train_images_total[1m]) instead (plan-vertical-resize VR2.4).
+_images = Counter("eurosat_train_images", "Training images processed", ["block"])
+_threads = Gauge("eurosat_train_threads", "torch intra-op threads in use", ["block"])
+_quota = Gauge("eurosat_cpu_quota_cores", "Whole cores allowed by the cgroup CPU quota", ["block"])
 
 _block = None
 _epochs = None
@@ -77,11 +82,26 @@ def epoch(number):
     _epoch.labels(_block, str(_epochs)).set(number)
 
 
-def batch(progress, loss, accuracy, images_per_second):
+def batch(progress, loss, accuracy, images_per_second, images):
+    _images.labels(_block).inc(images)
     _progress.labels(_block).set(progress)
     _loss.labels(_block).set(loss)
     _accuracy.labels(_block).set(accuracy)
     _speed.labels(_block).set(images_per_second)
+
+
+def threads(old, new, quota, step):
+    """old is None for the initial setting at the start of training."""
+    _threads.labels(_block).set(new)
+    _quota.labels(_block).set(quota)
+    if old is not None:
+        _log("threads", block=_block, old=old, new=new, quota=quota, step=step, ts=round(time.time(), 3))
+
+
+def bench(t_start, step_ends, batch_size, threads_at_end):
+    """Bench mode only: start of training and end time of every step, for images/s over a step window."""
+    _log("bench", block=_block, t_start=round(t_start, 3), step_ends=[round(t, 3) for t in step_ends],
+         batch_size=batch_size, threads=threads_at_end)
 
 
 def test_result(accuracy):

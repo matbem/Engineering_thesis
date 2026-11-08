@@ -2,7 +2,8 @@
 """Logs every pipeline pod transition with a local ms timestamp (Kubernetes' own are 1 s).
 
 Watches pods, Kubernetes events (image pulls) and Knative revisions in models + pipeline until killed.
-Writes <out>/podevents.csv, and keeps the JSON telemetry of finished training pods in
+In-place resizes show up as spec_cpu (the patch landed), allocated_cpu (kubelet granted it), resize_pending /
+resize_in_progress conditions and the kubelet's Resize* events. Writes <out>/podevents.csv, and keeps the JSON telemetry of finished training pods in
 <out>/telemetry.jsonl, because the Job history limits delete old pods with their logs.
 """
 import argparse
@@ -32,6 +33,17 @@ def transitions(pod):
             yield "scheduled", ""
         if c.status == "True" and c.type == "Ready":
             yield "ready", ""
+        if c.status == "True" and c.type in ("PodResizePending", "PodResizeInProgress"):  # detail changes per attempt
+            yield ("resize_pending" if c.type == "PodResizePending" else "resize_in_progress"), \
+                f"{c.reason or ''}: {c.message or ''} @{c.last_transition_time}"
+    # In-place resize (vertical-resize X6). status.resources is never updated under cri-dockerd, so it is not watched.
+    for ctr in pod.spec.containers:
+        limits = (ctr.resources and ctr.resources.limits) or {}
+        if "cpu" in limits:
+            yield "spec_cpu", f"{ctr.name}={limits['cpu']}"
+    for c in status.container_statuses or []:
+        if c.allocated_resources and "cpu" in c.allocated_resources:
+            yield "allocated_cpu", f"{c.name}={c.allocated_resources['cpu']}"
     for kind, statuses in (("init", status.init_container_statuses), ("container", status.container_statuses)):
         for c in statuses or []:
             if c.state.running or c.state.terminated:
@@ -105,7 +117,8 @@ def main():
 
     def on_event(ev):
         e = ev["object"]
-        if e.involved_object.kind == "Pod" and e.reason in ("Pulling", "Pulled", "Failed", "BackOff"):
+        if e.involved_object.kind == "Pod" and (e.reason in ("Pulling", "Pulled", "Failed", "BackOff")
+                                                or (e.reason or "").startswith("Resize")):
             emit(e.metadata.namespace, e.involved_object.name, "", e.reason.lower(), e.message)
 
     def on_revision(ev):

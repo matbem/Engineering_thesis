@@ -31,6 +31,7 @@ from torchvision.models import ResNet50_Weights, resnet50
 
 import compare_and_deploy
 import telemetry
+from cgroup import cpu_quota_cores
 
 T_IMPORTS_DONE = time.time()
 
@@ -50,9 +51,17 @@ EVAL_STATIC = os.getenv("EVAL_STATIC", "1") == "1"
 # Startup benchmark: stop after N training batches, nothing is evaluated, uploaded or deployed.
 BENCH_MAX_STEPS = int(os.getenv("BENCH_MAX_STEPS", "0"))
 MLFLOW_EXPERIMENT = os.getenv("MLFLOW_EXPERIMENT_NAME", "eurosat-resnet50")
+# Train and evaluate, but upload, register and deploy nothing: repeated runs leave the lineage and the
+# InferenceService untouched (vertical-resize experiment X7).
+SKIP_DEPLOY = os.getenv("SKIP_DEPLOY", "0") == "1"
+# "auto": threads = whole cores of the cgroup CPU quota, re-read every THREAD_CHECK_EVERY batches so an
+# in-place resize (PATCH pods/<p>/resize) is used without a restart. A number: fixed, never re-read (X5).
+TORCH_THREADS = os.getenv("TORCH_THREADS", "auto")
+AUTO_THREADS = TORCH_THREADS == "auto"
+THREAD_CHECK_EVERY = int(os.getenv("THREAD_CHECK_EVERY", "10"))
 
 torch.manual_seed(int(os.getenv("SEED", "0")))
-torch.set_num_threads(int(os.getenv("TORCH_THREADS", "2")))  # match the pod CPU limit
+torch.set_num_threads(cpu_quota_cores() if AUTO_THREADS else int(TORCH_THREADS))  # match the pod CPU limit
 
 s3 = boto3.client("s3", endpoint_url=os.environ["S3_ENDPOINT"],
                   config=Config(s3={"addressing_style": "path"}))
@@ -89,7 +98,19 @@ def load_npz(bucket, key):
     return d["x"], d["y"]
 
 
+def follow_cpu_quota(step):
+    """Matches the intra-op pool to the cgroup quota; a no-op unless the quota changed."""
+    quota = cpu_quota_cores()
+    old = torch.get_num_threads()
+    if quota != old:
+        torch.set_num_threads(quota)
+        telemetry.threads(old, quota, quota, step)
+        print(f"threads {old} -> {quota} at step {step}", flush=True)
+
+
 def train(model, x, y):
+    telemetry.threads(None, torch.get_num_threads(), cpu_quota_cores(), 0)
+    t_start, step_ends = time.time(), []
     if FREEZE_BACKBONE:
         for name, p in model.net.named_parameters():
             p.requires_grad = name.startswith("fc.")
@@ -103,6 +124,8 @@ def train(model, x, y):
             model.net.eval()  # frozen weights alone don't stop BatchNorm stat drift
         perm, total, correct, t0 = torch.randperm(len(X)), 0.0, 0, time.time()
         for i in range(0, len(X), BATCH):
+            if AUTO_THREADS and steps % THREAD_CHECK_EVERY == 0:
+                follow_cpu_quota(steps)
             idx = perm[i:i + BATCH]
             xb = X[idx]
             if torch.rand(1) < 0.5:
@@ -118,9 +141,12 @@ def train(model, x, y):
             correct += (logits.argmax(1) == Y[idx]).sum().item()
             seen = i + len(idx)
             telemetry.batch((epoch * len(X) + seen) / (EPOCHS * len(X)), total / seen, correct / seen,
-                            seen / (time.time() - t0))
+                            seen / (time.time() - t0), len(idx))
             steps += 1
+            if BENCH_MAX_STEPS:
+                step_ends.append(time.time())
             if steps == BENCH_MAX_STEPS:
+                telemetry.bench(t_start, step_ends, BATCH, torch.get_num_threads())
                 return
         print(f"epoch {epoch}: loss {total / len(X):.4f}", flush=True)
 
@@ -209,6 +235,11 @@ def process(key, message=None):
         with telemetry.phase("evaluate"):
             acc = evaluate(out / "model.onnx", x_test, y_test)
         telemetry.test_result(acc)
+    if SKIP_DEPLOY:
+        print(json.dumps({"skip_deploy": True, "block": block, "static_test_accuracy": acc,
+                          "train_seconds": round(train_s, 2)}), flush=True)
+        print("SKIP_DEPLOY=1: nothing uploaded, registered or deployed", flush=True)
+        return
 
     # Immutable prefix per candidate; serve/ holds ONLY what storage-initializer should download.
     prefix = f"{MODEL_PREFIX}/candidates/{block}-{int(time.time())}"
