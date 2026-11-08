@@ -1,0 +1,98 @@
+{
+  "pods": 6,
+  "samples": 279,
+  "cpu_limit_observed": 2.0,
+  "cpu": {
+    "p50": 1.985,
+    "p90": 1.995,
+    "p95": 1.995,
+    "max": 1.996,
+    "target": 2.294,
+    "lower_bound": 2.283,
+    "upper_bound": 2.295,
+    "target_over_limit": 1.147,
+    "s_vpa_cores": 2
+  },
+  "memory": {
+    "peak_bytes": 3508191232,
+    "target_bytes": 4034419916,
+    "target_gib": 3.76
+  },
+  "method": {
+    "margin": 1.15,
+    "weighting": "equal (VPA: exponentially decaying, CPU half-life 24 h)",
+    "window": "train phase of each pod, first 60 s skipped",
+    "step": "10s",
+    "lookback": "14d",
+    "min_train_s": 300
+  },
+  "promql": {
+    "windows": "max by (pod) (max_over_time(eurosat_phase_start_timestamp{phase=\"train\"}[%s])) and on (pod) max by (pod) (max_over_time(eurosat_phase_end_timestamp{phase=\"train\"}[%s]))",
+    "end": "max by (pod) (max_over_time(eurosat_phase_end_timestamp{phase=\"train\"}[%s]))",
+    "limit": "max by (pod) (max_over_time(kube_pod_container_resource_limits{namespace=\"pipeline\",container=\"train\",resource=\"cpu\"}[%s]))",
+    "cpu": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"pipeline\",pod=~\"eurosat-train-.*\",container=\"\",pod=\"%s\"}[1m]))",
+    "memory": "sum by (pod) (container_memory_working_set_bytes{namespace=\"pipeline\",pod=~\"eurosat-train-.*\",container=\"\",pod=\"%s\"})"
+  },
+  "per_pod": [
+    {
+      "pod": "eurosat-train-gtbq4-5s6lh",
+      "train_start": 1793640407.8081498,
+      "train_s": 726.9,
+      "n_samples": 67,
+      "cpu_p50": 1.839,
+      "cpu_p90": 1.89,
+      "cpu_max": 1.984,
+      "mem_peak_bytes": 2546221056
+    },
+    {
+      "pod": "eurosat-train-r259x-6qvfr",
+      "train_start": 1793642203.0428371,
+      "train_s": 465.2,
+      "n_samples": 41,
+      "cpu_p50": 1.994,
+      "cpu_p90": 1.996,
+      "cpu_max": 1.996,
+      "mem_peak_bytes": 2597195776
+    },
+    {
+      "pod": "eurosat-train-tphfd-9hx6w",
+      "train_start": 1793645478.230418,
+      "train_s": 497.4,
+      "n_samples": 44,
+      "cpu_p50": 1.985,
+      "cpu_p90": 1.991,
+      "cpu_max": 1.995,
+      "mem_peak_bytes": 2548658176
+    },
+    {
+      "pod": "eurosat-train-hn59m-knss4",
+      "train_start": 1793647888.8994498,
+      "train_s": 489.6,
+      "n_samples": 43,
+      "cpu_p50": 1.987,
+      "cpu_p90": 1.991,
+      "cpu_max": 1.994,
+      "mem_peak_bytes": 3450511360
+    },
+    {
+      "pod": "eurosat-train-b49mt-wsdpq",
+      "train_start": 1793648874.0162742,
+      "train_s": 490.8,
+      "n_samples": 44,
+      "cpu_p50": 1.985,
+      "cpu_p90": 1.989,
+      "cpu_max": 1.991,
+      "mem_peak_bytes": 3508191232
+    },
+    {
+      "pod": "eurosat-train-t24sk-k6r6b",
+      "train_start": 1793650323.1153808,
+      "train_s": 454.3,
+      "n_samples": 40,
+      "cpu_p50": 1.994,
+      "cpu_p90": 1.995,
+      "cpu_max": 1.996,
+      "mem_peak_bytes": 3380563968
+    }
+  ]
+}

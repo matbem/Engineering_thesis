@@ -101,3 +101,108 @@ first block after a promotion, so it sets the baseline and the `DELTA` rule cann
 The same forgetting applies to the revert at `block_18`, which removes both drifts at once. It is not
 calibrated: it needs a champion trained on the new blocks 13-17. It was 78.3% in the first run, and is
 expected to be lower now.
+
+---
+
+# VR0 verification spikes (`plan-vertical-resize.md`)
+
+Run on 2026-11-07 against the live `thesis` cluster (Kubernetes v1.34.9, Docker 29.2.1 via cri-dockerd,
+kernel 7.0.0) with throwaway pods `vr0-resize` and `vr0-threads` in `pipeline` (label `spike=vr0`), removed
+afterwards.
+
+## VR0.1 In-place resize: works, but `status.resources` is never updated
+
+- `kubernetes_feature_enabled{name="InPlacePodVerticalScaling",stage="BETA"} 1`; node cgroup fs is `cgroup2fs`.
+- Busybox pod, `restartPolicy: Never`, `resizePolicy` NotRequired for cpu and memory, requests = limits
+  cpu 1 / memory 256Mi → QoS `Guaranteed`, `cpu.max` = `100000 100000`.
+- **The plan's `--type merge` patch is rejected.** A JSON merge patch replaces the whole `containers` list, so
+  the memory request and limit disappear ("resource requests cannot be removed", "Pod QOS Class may not
+  change"). A **strategic merge patch** (kubectl's default, `application/strategic-merge-patch+json`) merges
+  by container name and works:
+  `kubectl patch pod <p> --subresource resize -p '{"spec":{"containers":[{"name":"c","resources":{"requests":{"cpu":"2"},"limits":{"cpu":"2"}}}]}}'`.
+  The other option is a merge patch that repeats every resource of the container.
+- After the patch (API round trip 67 ms) `cpu.max` inside the container read `200000 100000` on the first
+  `exec`, 10 ms after the patch returned. `docker inspect` shows `CpuQuota=200000 CpuShares=2048`.
+  `allocatedResources.cpu` = 2, `restartCount` 0, `metadata.generation` = `status.observedGeneration` = 2, no
+  `PodResize*` condition left over, and kubelet emits a `ResizeCompleted` event with the new resources.
+- **`status.containerStatuses[0].resources` stayed at cpu 1 for the pod's whole life (> 3 min).** cri-dockerd
+  does not report container resources in the CRI `ContainerStatus`, so kubelet keeps the value it had at start.
+  The resize itself is enforced (cgroup, Docker config, allocated status).
+
+✅ with one deviation: the "`status.resources` shows cpu 2" check cannot pass on this runtime. Signals to use
+instead: `allocatedResources`, absence of `PodResizePending`/`PodResizeInProgress`, the `ResizeCompleted`
+event and `cpu.max` as read by the trainer (VR2 `threads` log).
+
+## VR0.2 Infeasible and deferred: both reasons observed
+
+Node `allocatable.cpu` = **20** (the Docker driver exposes the host's cores, not `MINIKUBE_CPUS=12`); 3.3
+CPU requested by other pods.
+
+| Requested | Condition | Reason | Message |
+|---|---|---|---|
+| 24 | `PodResizePending` | `Infeasible` | `Node didn't have enough capacity: cpu, requested: 24000, capacity: 20000` |
+| 18 | `PodResizePending` | `Deferred` | `Node didn't have enough resource: cpu, requested: 18000, used: 3300, capacity: 20000` |
+
+In both cases `allocatedResources` and `cpu.max` stayed at 2. Patching back to 2 cleared the condition. The
+`used` figure excludes the resized pod's own request.
+
+## VR0.3 Throttling metrics: scraped every 10 s, but only per pod
+
+- kube-prometheus-stack ServiceMonitor `monitoring-kube-prometheus-kubelet`, endpoint `/metrics/cadvisor`:
+  `interval: 10s` (= `PROM_SCRAPE_INTERVAL`). No change to `cAdvisorInterval` is needed.
+- The chart's metricRelabelings drop `container_cpu_cfs_throttled_seconds_total` but keep
+  `container_cpu_cfs_periods_total` and `container_cpu_cfs_throttled_periods_total`.
+- **No series in this cluster carries a `container` label.** cAdvisor under cri-dockerd + cgroup v2 + systemd
+  sees only the pod cgroups (`id=/kubepods.slice/kubepods[-burstable]-pod<uid>.slice`). The selector
+  `{namespace="pipeline",container="train"}` used in VR4 matches nothing, either now or for the past trainer
+  pods (`container_cpu_usage_seconds_total{pod=~"eurosat-train.*"}` exists only with an empty `container`).
+  The existing `experiments/queries/*.promql` already use `container=""` for this reason.
+- Both cfs series exist per pod with `namespace` and `pod` labels (checked on `vr0-resize`). For a
+  single-container Guaranteed trainer pod the pod cgroup quota equals the container limit, so the pod-level
+  throttle ratio is the container's.
+- PodMonitor-scraped `eurosat_train_phase` carries `namespace`, `pod`, `container="train"`, `block`, `phase`.
+  The `on (namespace, pod)` join in VR4 works.
+
+✅ series present and interval recorded, after a selector change (below).
+
+## VR0.4 Changing torch threads at runtime: 1.54× from 2 → 4
+
+`experiments/spikes/vr0_threads.py` in a one-off pod from `eurosat-trainer:0.5` (torch 2.15.0+cpu),
+requests = limits = 4 CPU / 4Gi (`cpu.max` `400000 100000`). Same step as `train.py` on random data:
+
+| Segment | Threads | Steps | Steps/s | Median step |
+|---|---|---|---|---|
+| warm-up | 2 | 5 | 0.516 | 1.89 s |
+| A | 2 | 20 | 0.533 | 1.88 s |
+| B | 4 | 20 | 0.821 | 1.19 s |
+| C | 2 | 10 | 0.512 | 1.91 s |
+
+Speed-up 2 → 4 threads: **1.54×** (efficiency 0.77). Switching back to 2 gives 0.96× of segment A. No crash,
+no deadlock, `restartCount` 0. This is above the plan's 20% go/no-go mark, but X5 (VR1) is still the
+formal check: it measures with full images and a separate pod per core count.
+
+## VR0.5 ScaledJob has no `/scale` subresource
+
+`kubectl get --raw /apis/keda.sh/v1alpha1 | jq -r '.resources[].name'`:
+`clustertriggerauthentications(/status)`, `scaledobjects(/status)`, `scaledjobs(/status)`,
+`triggerauthentications(/status)`. There is no `scaledjobs/scale` (and no `scaledobjects/scale`). This is the
+evidence that VPA cannot `targetRef` the ScaledJob. Its Jobs get a new name per trigger, so they cannot be
+targeted either.
+
+## Consequences for later workstreams
+
+- **VR4 rules**: replace `container="train"` with pod-level series, e.g.
+  `container_cpu_cfs_throttled_periods_total{namespace="pipeline",pod=~"eurosat-train-.*",container=""}` (same for
+  `cfs_periods_total` and `container_memory_working_set_bytes`). `kube_pod_container_resource_limits` comes from
+  kube-state-metrics and does have `container="train"`; aggregate it `by (namespace, pod)` as written.
+- **VR5 patch**: send `application/strategic-merge-patch+json` (or a merge patch repeating memory) to
+  `pods/<p>/resize`. "Current CPU" = `allocatedResources.cpu`, never `status.resources`.
+- **VR5 node_free**: compute from the 20-CPU allocatable reported by the node, not from `MINIKUBE_CPUS`. Other
+  resized pods' requests must come from `allocatedResources`, because `status.resources` is stale.
+- **X6 latency chain**: the "`status.resources` updated" step does not exist on cri-dockerd. Use
+  `allocatedResources` → `ResizeCompleted` event → trainer `threads` log.
+- **VR1 / X5**: the 8-core cap was argued from the 12-CPU Minikube setting. The node actually has 20 allocatable
+  CPU, so the limit can be decided from the measured curve. Leave headroom for the stack and inference.
+- **To verify in X6**: whether kube-state-metrics' `kube_pod_container_resource_requests` (used by
+  `reserved_cpu_core_seconds.promql`) follows `spec` after a resize. It should, because spec is the desired
+  value. That determines whether reserved core-seconds for C* conditions can use the existing query.

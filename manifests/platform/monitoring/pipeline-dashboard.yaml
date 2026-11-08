@@ -264,6 +264,63 @@ data:
            "expr": "sum by (revision) (label_replace(kube_pod_status_phase{namespace=\"models\",pod=~\"eurosat-predictor-.*\",phase=\"Running\"}, \"revision\", \"$1\", \"pod\", \"eurosat-predictor-([0-9]+)-deployment-.*\"))"}],
          "fieldConfig": {"defaults": {"unit": "none", "decimals": 0, "min": 0,
            "custom": {"lineInterpolation": "stepAfter", "lineWidth": 2, "fillOpacity": 0, "showPoints": "never"}}, "overrides": []},
+         "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}},
+
+        {"type": "row", "title": "Vertical resize - in-place CPU of the running trainer (vresizer)",
+         "gridPos": {"x": 0, "y": 66, "w": 24, "h": 1}, "collapsed": false, "panels": []},
+
+        {"type": "timeseries", "title": "CPU saturation and throttling",
+         "description": "Saturation = usage / CPU limit; the TrainerCpuStarved alert fires above 0.9 for 30 s in the train phase. The throttle ratio stays low because the trainer runs as many threads as it has cores.",
+         "gridPos": {"x": 0, "y": 67, "w": 8, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [
+           {"refId": "A", "legendFormat": "saturation {{pod}}", "expr": "trainer:cpu_saturation:rate2m"},
+           {"refId": "B", "legendFormat": "throttle ratio {{pod}}", "expr": "trainer:cpu_throttle_ratio:rate1m"}
+         ],
+         "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "custom": {"lineInterpolation": "stepAfter", "lineWidth": 2, "fillOpacity": 0, "showPoints": "never"}}, "overrides": []},
+         "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}},
+
+        {"type": "timeseries", "title": "Trainer CPU: limit, cgroup quota, threads",
+         "description": "Limit from kube-state-metrics (pod spec, set by the resize patch); quota and threads as seen by the trainer after it re-read the cgroup.",
+         "gridPos": {"x": 8, "y": 67, "w": 8, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [
+           {"refId": "A", "legendFormat": "limit {{pod}}", "expr": "sum by (pod) (kube_pod_container_resource_limits{namespace=\"pipeline\",container=\"train\",resource=\"cpu\"})"},
+           {"refId": "B", "legendFormat": "cgroup quota {{pod}}", "expr": "max by (pod) (eurosat_cpu_quota_cores)"},
+           {"refId": "C", "legendFormat": "torch threads {{pod}}", "expr": "max by (pod) (eurosat_train_threads)"},
+           {"refId": "D", "legendFormat": "used {{pod}}", "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"pipeline\",pod=~\"eurosat-train-.*\",container=\"\"}[1m]))"}
+         ],
+         "fieldConfig": {"defaults": {"unit": "none", "min": 0, "custom": {"lineInterpolation": "stepAfter", "lineWidth": 2, "fillOpacity": 0, "showPoints": "never"}}, "overrides": []},
+         "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}},
+
+        {"type": "timeseries", "title": "Training throughput (1 m rate)",
+         "description": "rate(eurosat_train_images_total[1m]): what vresizer compares across steps (hill climbing, MIN_GAIN 10%).",
+         "gridPos": {"x": 16, "y": 67, "w": 8, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [
+           {"refId": "A", "legendFormat": "{{pod}}", "expr": "trainer:images_per_second:rate1m"}
+         ],
+         "fieldConfig": {"defaults": {"unit": "none", "min": 0, "custom": {"lineInterpolation": "stepAfter", "lineWidth": 2, "fillOpacity": 0, "showPoints": "never"}}, "overrides": []},
+         "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}},
+
+        {"type": "timeseries", "title": "vresizer decisions per minute",
+         "description": "One decision per delivered alert. resize/step = a core was added; stop = plateau, max or capacity; skip = cooldown, pending resize, ...",
+         "gridPos": {"x": 0, "y": 75, "w": 12, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [
+           {"refId": "A", "legendFormat": "{{action}} / {{reason}}", "expr": "sum by (action, reason) (increase(vresizer_decisions_total[1m]))"}
+         ],
+         "fieldConfig": {"defaults": {"unit": "none", "min": 0, "custom": {"lineInterpolation": "stepAfter", "lineWidth": 2, "fillOpacity": 0, "showPoints": "never"}}, "overrides": []},
+         "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}},
+
+        {"type": "timeseries", "title": "TrainerCpuStarved alert state",
+         "description": "1 while pending/firing, per pod. Firing alerts are delivered to vresizer every 2 m (repeat_interval).",
+         "gridPos": {"x": 12, "y": 75, "w": 12, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "${datasource}"},
+         "targets": [
+           {"refId": "A", "legendFormat": "{{alertstate}} {{pod}}", "expr": "sum by (pod, alertstate) (ALERTS{alertname=\"TrainerCpuStarved\"})"}
+         ],
+         "fieldConfig": {"defaults": {"unit": "none", "min": 0, "custom": {"lineInterpolation": "stepAfter", "lineWidth": 2, "fillOpacity": 0, "showPoints": "never"}}, "overrides": []},
          "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}}
       ]
     }

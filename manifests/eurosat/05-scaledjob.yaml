@@ -15,10 +15,17 @@ spec:
   failedJobsHistoryLimit: 5
   scalingStrategy:
     strategy: default
+  # gradual: a ScaledJob update only affects Jobs created afterwards. The default (immediate) deletes running
+  # Jobs on every update, and the experiments patch resources/env between conditions (vertical-resize X5/X7).
+  rollout: {strategy: gradual}
   jobTargetRef:
     backoffLimit: 0
     activeDeadlineSeconds: 1800
     template:
+      metadata:
+        labels:
+          # opt-in for the vresizer controller (manifests/eurosat/07-vresizer.yaml); remove = static sizing
+          thesis.agh/vresize: "on"
       spec:
         serviceAccountName: trainer
         restartPolicy: Never
@@ -41,7 +48,12 @@ spec:
               - {name: MLFLOW_HTTP_REQUEST_MAX_RETRIES, value: "1"}
               - {name: MLFLOW_HTTP_REQUEST_TIMEOUT, value: "10"}
               - {name: GIT_PYTHON_REFRESH, value: quiet}   # no git in the image; MLflow warns 3x per run
-              - {name: TORCH_THREADS, value: "2"}
+              # auto = whole cores of the cgroup CPU quota, re-read every THREAD_CHECK_EVERY batches so an
+              # in-place resize takes effect without a restart. A number fixes the threads (X5).
+              - {name: TORCH_THREADS, value: auto}
+              - {name: THREAD_CHECK_EVERY, value: "10"}
+              # 1: train + evaluate only, no upload/MLflow/deploy (repeated experiment runs, X7)
+              - {name: SKIP_DEPLOY, value: "0"}
               - {name: QUEUE, value: eurosat-retrain}
               # Traffic share of the candidate on the plain URL; the shadow evaluation uses the tag URLs
               - {name: CANARY_PERCENT, value: "10"}
@@ -58,9 +70,15 @@ spec:
               - {name: FREEZE_BACKBONE, value: "0"}
               # New architecture = new lineage: its own champion.json, old candidates stay in MinIO
               - {name: MODEL_PREFIX, value: eurosat-resnet50}
+            # In-place resize (KEP-1287) without restart; NotRequired for memory too, because restartPolicy is
+            # Never. vresizer grows CPU only, requests and limits together.
+            resizePolicy:
+              - {resourceName: cpu, restartPolicy: NotRequired}
+              - {resourceName: memory, restartPolicy: NotRequired}
+            # Guaranteed QoS (requests = limits): QoS cannot change on resize, so both move together.
+            # Memory: training (~2.2 GiB) + evaluation (~0.8 GiB) share one process; 3Gi leaves no margin.
             resources:
-              requests: {cpu: "2", memory: 2Gi}
-              # training (~2.2 GiB) + evaluation (~0.8 GiB) share one process: 3Gi leaves no margin
+              requests: {cpu: "2", memory: 4Gi}
               limits: {cpu: "2", memory: 4Gi}
   triggers:
     - type: rabbitmq
