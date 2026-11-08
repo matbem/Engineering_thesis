@@ -1,0 +1,154 @@
+panel_id,ref,legend,series,t,value
+3,A,activator,{},1794179349.127,0
+3,A,activator,{},1794179359.127,0
+3,A,activator,{},1794179369.127,0
+3,A,activator,{},1794179379.127,0
+3,A,activator,{},1794179389.127,0
+3,A,activator,{},1794179399.127,0
+3,A,activator,{},1794179409.127,0
+3,A,activator,{},1794179419.127,0
+3,A,activator,{},1794179429.127,0
+3,A,activator,{},1794179439.127,0
+3,A,activator,{},1794179449.127,0
+3,A,activator,{},1794179459.127,0
+3,A,activator,{},1794179469.127,0
+3,A,activator,{},1794179479.127,0
+3,A,activator,{},1794179489.127,0
+3,A,activator,{},1794179499.127,0
+3,A,activator,{},1794179509.127,0
+3,A,activator,{},1794179519.127,0
+3,A,activator,{},1794179529.127,0
+3,A,activator,{},1794179539.127,0
+3,A,activator,{},1794179549.127,0
+3,A,activator,{},1794179559.127,0
+3,A,activator,{},1794179569.127,0
+3,A,activator,{},1794179579.127,0
+3,A,activator,{},1794179589.127,0
+3,A,activator,{},1794179599.127,0
+3,A,activator,{},1794179609.127,0
+3,A,activator,{},1794179619.127,0
+3,A,activator,{},1794179629.127,0
+3,A,activator,{},1794179639.127,0
+3,A,activator,{},1794179649.127,0
+3,A,activator,{},1794179659.127,0
+3,A,activator,{},1794179669.127,0
+3,A,activator,{},1794179679.127,0
+3,A,activator,{},1794179689.127,0
+3,A,activator,{},1794179699.127,0
+3,A,activator,{},1794179709.127,0.23228999999999997
+3,A,activator,{},1794179719.127,0.166145
+3,A,activator,{},1794179729.127,0.13333333333333333
+3,A,activator,{},1794179739.127,0
+3,A,activator,{},1794179749.127,0
+3,A,activator,{},1794179759.127,0
+3,A,activator,{},1794179769.127,0
+3,A,activator,{},1794179779.127,0
+3,A,activator,{},1794179789.127,0
+3,A,activator,{},1794179799.127,0
+3,A,activator,{},1794179809.127,0
+3,A,activator,{},1794179819.127,0
+3,A,activator,{},1794179829.127,0
+3,A,activator,{},1794179839.127,0
+3,A,activator,{},1794179849.127,0
+3,A,activator,{},1794179859.127,0
+3,A,activator,{},1794179869.127,0
+3,A,activator,{},1794179879.127,0
+3,A,activator,{},1794179889.127,0
+3,A,activator,{},1794179899.127,0
+3,A,activator,{},1794179909.127,0
+3,A,activator,{},1794179919.127,0
+3,A,activator,{},1794179929.127,0
+3,A,activator,{},1794179939.127,0
+3,A,activator,{},1794179949.127,0
+3,A,activator,{},1794179959.127,0
+3,A,activator,{},1794179969.127,0
+3,A,activator,{},1794179979.127,0
+3,A,activator,{},1794179989.127,0
+3,A,activator,{},1794179999.127,0
+3,A,activator,{},1794180009.127,0
+3,A,activator,{},1794180019.127,0
+3,A,activator,{},1794180029.127,0
+3,A,activator,{},1794180039.127,0
+3,A,activator,{},1794180049.127,0
+3,A,activator,{},1794180059.127,0
+3,A,activator,{},1794180069.127,0
+3,A,activator,{},1794180079.127,0
+3,A,activator,{},1794180089.127,0
+3,A,activator,{},1794180099.127,0
+3,A,activator,{},1794180109.127,0
+3,A,activator,{},1794180119.127,0
+3,A,activator,{},1794180129.127,0
+3,A,activator,{},1794180139.127,0
+3,A,activator,{},1794180149.127,0
+3,B,queue-proxy (all pods),{},1794179349.127,0
+3,B,queue-proxy (all pods),{},1794179359.127,0
+3,B,queue-proxy (all pods),{},1794179369.127,0
+3,B,queue-proxy (all pods),{},1794179439.127,0
+3,B,queue-proxy (all pods),{},1794179449.127,0
+3,B,queue-proxy (all pods),{},1794179459.127,0
+3,B,queue-proxy (all pods),{},1794179469.127,0
+3,B,queue-proxy (all pods),{},1794179479.127,0
+3,B,queue-proxy (all pods),{},1794179489.127,0
+3,B,queue-proxy (all pods),{},1794179499.127,0
+3,B,queue-proxy (all pods),{},1794179509.127,0
+3,B,queue-proxy (all pods),{},1794179519.127,0
+3,B,queue-proxy (all pods),{},1794179529.127,0
+3,B,queue-proxy (all pods),{},1794179539.127,0
+3,B,queue-proxy (all pods),{},1794179549.127,0
+3,B,queue-proxy (all pods),{},1794179559.127,0
+3,B,queue-proxy (all pods),{},1794179569.127,0
+3,B,queue-proxy (all pods),{},1794179579.127,0
+3,B,queue-proxy (all pods),{},1794179589.127,0
+3,B,queue-proxy (all pods),{},1794179599.127,0
+3,B,queue-proxy (all pods),{},1794179609.127,0
+3,B,queue-proxy (all pods),{},1794179619.127,0
+3,B,queue-proxy (all pods),{},1794179629.127,0
+3,B,queue-proxy (all pods),{},1794179639.127,0
+3,B,queue-proxy (all pods),{},1794179649.127,0
+3,B,queue-proxy (all pods),{},1794179659.127,0
+3,B,queue-proxy (all pods),{},1794179669.127,0
+3,B,queue-proxy (all pods),{},1794179679.127,0
+3,B,queue-proxy (all pods),{},1794179689.127,0
+3,B,queue-proxy (all pods),{},1794179699.127,0
+3,B,queue-proxy (all pods),{},1794179709.127,0
+3,B,queue-proxy (all pods),{},1794179719.127,0
+3,B,queue-proxy (all pods),{},1794179729.127,0
+3,B,queue-proxy (all pods),{},1794179739.127,0
+3,B,queue-proxy (all pods),{},1794179749.127,0
+3,B,queue-proxy (all pods),{},1794179759.127,0
+3,B,queue-proxy (all pods),{},1794179769.127,0
+3,B,queue-proxy (all pods),{},1794179779.127,0
+3,B,queue-proxy (all pods),{},1794179789.127,0
+3,B,queue-proxy (all pods),{},1794179799.127,0
+3,B,queue-proxy (all pods),{},1794179809.127,0
+3,B,queue-proxy (all pods),{},1794179819.127,0
+3,B,queue-proxy (all pods),{},1794179829.127,0
+3,B,queue-proxy (all pods),{},1794179839.127,0
+3,B,queue-proxy (all pods),{},1794179849.127,0
+3,B,queue-proxy (all pods),{},1794179859.127,0
+3,B,queue-proxy (all pods),{},1794179869.127,0
+3,B,queue-proxy (all pods),{},1794179879.127,0
+3,B,queue-proxy (all pods),{},1794179889.127,0
+3,B,queue-proxy (all pods),{},1794179899.127,0
+3,B,queue-proxy (all pods),{},1794179909.127,0
+3,B,queue-proxy (all pods),{},1794179919.127,0
+3,B,queue-proxy (all pods),{},1794179929.127,0
+3,B,queue-proxy (all pods),{},1794179939.127,0
+3,B,queue-proxy (all pods),{},1794179949.127,0
+3,B,queue-proxy (all pods),{},1794179959.127,0
+3,B,queue-proxy (all pods),{},1794179969.127,0
+3,B,queue-proxy (all pods),{},1794179979.127,0
+3,B,queue-proxy (all pods),{},1794179989.127,0
+3,B,queue-proxy (all pods),{},1794179999.127,0
+3,B,queue-proxy (all pods),{},1794180009.127,0
+3,B,queue-proxy (all pods),{},1794180019.127,0
+3,B,queue-proxy (all pods),{},1794180029.127,0
+3,B,queue-proxy (all pods),{},1794180039.127,0
+3,B,queue-proxy (all pods),{},1794180049.127,0
+3,B,queue-proxy (all pods),{},1794180059.127,0
+3,B,queue-proxy (all pods),{},1794180069.127,0
+3,B,queue-proxy (all pods),{},1794180079.127,0
+3,B,queue-proxy (all pods),{},1794180089.127,0
+3,B,queue-proxy (all pods),{},1794180099.127,0
+3,B,queue-proxy (all pods),{},1794180109.127,0
+3,B,queue-proxy (all pods),{},1794180119.127,0
