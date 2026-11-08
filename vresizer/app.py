@@ -244,7 +244,7 @@ def healthz():
     return {"ok": True, "mode": MODE}
 
 
-@app.post("/alert")Architektura. Czysta funkcja decide(State, Config) -> Decision bez żadnego I/O, testowana jednostkowo. Wokół niej jest cienka warstwa, która czyta poda, węzeł i Prometheusa, a potem patchuje. Cały stan kontrolera trzymam w adnotacjach poda, więc
+@app.post("/alert")
 def alert(payload: dict):
     """Alertmanager webhook (payload version 4). Errors are logged per alert, never returned as 5xx:
     Alertmanager would retry the whole group, and the next repeat_interval is the retry anyway.
