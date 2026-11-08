@@ -1,0 +1,5 @@
+condition,rep,pod,start_cores,controller,job_ok,job_s,train_s,train_phase_s,reserved_core_s,reserved_core_s_train,used_core_s,resizes,stop_reason,final_cores,cpu_timeline,static_test_accuracy
+S2,0,eurosat-train-nkhpp-dfll8,2,0,1,506.6,502.0,483.4,1004.0,966.7,948.0,0,,2.0,3s:2,
+Smax,0,eurosat-train-gnk4c-tqf69,4,0,1,304.8,297.0,277.3,1188.0,1109.1,1059.6,0,,4.0,4s:4,
+C1,0,eurosat-train-tv957-88scf,1,1,1,503.2,495.0,475.3,1081.5,1011.9,960.4,3,not_starved,4.0,4s:1 156s:2 306s:3 436s:4,
+C2,0,eurosat-train-hfdgm-wg27d,2,1,1,394.9,386.0,366.8,1107.3,1035.5,983.4,2,not_starved,4.0,3s:2 153s:3 283s:4,
