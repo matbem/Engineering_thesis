@@ -1,3 +1,0 @@
-level,rep,pod,ok,t_send,process_start,imports_done,load_data_start,load_data_end,train_start,t_end,send_to_process_s,imports_s,to_load_data_s,load_data_s,to_train_s,send_to_train_s
-L2,0,eurosat-train-zgbcx-dzkgf,1,1794163228.687,1794163234.33,1794163236.59,1794163236.693,1794163237.097,1794163237.098,1794163259.014,5.643,2.26,0.103,0.404,0.001,8.411
-L2,1,eurosat-train-zbzhg-v9t92,1,1794163259.014,1794163264.309,1794163266.293,1794163266.369,1794163266.623,1794163266.623,1794163288.241,5.295,1.984,0.076,0.254,0.0,7.609

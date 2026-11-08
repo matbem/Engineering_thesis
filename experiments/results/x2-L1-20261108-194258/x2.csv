@@ -1,3 +1,0 @@
-level,rep,pod,ok,t_send,process_start,imports_done,load_data_start,load_data_end,train_start,t_end,send_to_process_s,imports_s,to_load_data_s,load_data_s,to_train_s,send_to_train_s
-L1,0,eurosat-train-mctxn-q8wnl,1,1794163378.414,1794163383.873,1794163386.049,1794163386.122,1794163386.382,1794163386.382,1794163407.714,5.459,2.176,0.073,0.26,0.0,7.968
-L1,1,eurosat-train-kw9q8-ff85t,1,1794163407.96,1794163408.85,1794163410.774,1794163410.846,1794163411.099,1794163411.1,1794163433.171,0.89,1.924,0.072,0.253,0.001,3.14
