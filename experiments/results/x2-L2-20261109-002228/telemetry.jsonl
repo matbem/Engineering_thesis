@@ -1,0 +1,100 @@
+{"pod": "eurosat-train-55ndg-bvr77", "telemetry": "process", "process_start": 1794180149.311, "imports_done": 1794180151.142}
+{"pod": "eurosat-train-55ndg-bvr77", "telemetry": "begin", "block": "block_00", "t": 1794180151.223, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180148.649}}
+{"pod": "eurosat-train-55ndg-bvr77", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180151.223, "end": 1794180151.481}
+{"pod": "eurosat-train-55ndg-bvr77", "telemetry": "bench", "block": "block_00", "t_start": 1794180151.482, "step_ends": [1794180153.606], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-55ndg-bvr77", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180151.481, "end": 1794180153.61}
+{"pod": "eurosat-train-wkpq7-m98k9", "telemetry": "process", "process_start": 1794180174.273, "imports_done": 1794180176.113}
+{"pod": "eurosat-train-wkpq7-m98k9", "telemetry": "begin", "block": "block_00", "t": 1794180176.193, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180172.913}}
+{"pod": "eurosat-train-wkpq7-m98k9", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180176.193, "end": 1794180176.446}
+{"pod": "eurosat-train-wkpq7-m98k9", "telemetry": "bench", "block": "block_00", "t_start": 1794180176.447, "step_ends": [1794180178.601], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-wkpq7-m98k9", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180176.446, "end": 1794180178.605}
+{"pod": "eurosat-train-lsvdj-wsrgk", "telemetry": "process", "process_start": 1794180199.291, "imports_done": 1794180201.138}
+{"pod": "eurosat-train-lsvdj-wsrgk", "telemetry": "begin", "block": "block_00", "t": 1794180201.208, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180198.101}}
+{"pod": "eurosat-train-lsvdj-wsrgk", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180201.208, "end": 1794180201.475}
+{"pod": "eurosat-train-lsvdj-wsrgk", "telemetry": "bench", "block": "block_00", "t_start": 1794180201.475, "step_ends": [1794180203.596], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-lsvdj-wsrgk", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180201.475, "end": 1794180203.6}
+{"pod": "eurosat-train-h7l28-2gwbx", "telemetry": "process", "process_start": 1794180224.287, "imports_done": 1794180226.147}
+{"pod": "eurosat-train-h7l28-2gwbx", "telemetry": "begin", "block": "block_00", "t": 1794180226.222, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180222.295}}
+{"pod": "eurosat-train-h7l28-2gwbx", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180226.222, "end": 1794180226.479}
+{"pod": "eurosat-train-h7l28-2gwbx", "telemetry": "bench", "block": "block_00", "t_start": 1794180226.479, "step_ends": [1794180228.622], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-h7l28-2gwbx", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180226.479, "end": 1794180228.626}
+{"pod": "eurosat-train-992gs-nnw7p", "telemetry": "process", "process_start": 1794180249.299, "imports_done": 1794180251.113}
+{"pod": "eurosat-train-992gs-nnw7p", "telemetry": "begin", "block": "block_00", "t": 1794180251.19, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180248.631}}
+{"pod": "eurosat-train-992gs-nnw7p", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180251.19, "end": 1794180251.443}
+{"pod": "eurosat-train-992gs-nnw7p", "telemetry": "bench", "block": "block_00", "t_start": 1794180251.444, "step_ends": [1794180253.6], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-992gs-nnw7p", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180251.444, "end": 1794180253.604}
+{"pod": "eurosat-train-8vk6l-kfhlf", "telemetry": "process", "process_start": 1794180279.3, "imports_done": 1794180281.139}
+{"pod": "eurosat-train-8vk6l-kfhlf", "telemetry": "begin", "block": "block_00", "t": 1794180281.215, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180273.828}}
+{"pod": "eurosat-train-8vk6l-kfhlf", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180281.215, "end": 1794180281.473}
+{"pod": "eurosat-train-8vk6l-kfhlf", "telemetry": "bench", "block": "block_00", "t_start": 1794180281.473, "step_ends": [1794180283.634], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-8vk6l-kfhlf", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180281.473, "end": 1794180283.638}
+{"pod": "eurosat-train-pskkl-jzjst", "telemetry": "process", "process_start": 1794180304.271, "imports_done": 1794180306.124}
+{"pod": "eurosat-train-pskkl-jzjst", "telemetry": "begin", "block": "block_00", "t": 1794180306.187, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180303.057}}
+{"pod": "eurosat-train-pskkl-jzjst", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180306.187, "end": 1794180306.45}
+{"pod": "eurosat-train-pskkl-jzjst", "telemetry": "bench", "block": "block_00", "t_start": 1794180306.45, "step_ends": [1794180308.605], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-pskkl-jzjst", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180306.45, "end": 1794180308.609}
+{"pod": "eurosat-train-5pv8l-k4w6h", "telemetry": "process", "process_start": 1794180329.3, "imports_done": 1794180331.21}
+{"pod": "eurosat-train-5pv8l-k4w6h", "telemetry": "begin", "block": "block_00", "t": 1794180331.274, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180328.254}}
+{"pod": "eurosat-train-5pv8l-k4w6h", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180331.274, "end": 1794180331.529}
+{"pod": "eurosat-train-5pv8l-k4w6h", "telemetry": "bench", "block": "block_00", "t_start": 1794180331.529, "step_ends": [1794180333.656], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-5pv8l-k4w6h", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180331.529, "end": 1794180333.661}
+{"pod": "eurosat-train-5tvvl-kqqgg", "telemetry": "process", "process_start": 1794180354.286, "imports_done": 1794180356.185}
+{"pod": "eurosat-train-5tvvl-kqqgg", "telemetry": "begin", "block": "block_00", "t": 1794180356.261, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180353.452}}
+{"pod": "eurosat-train-5tvvl-kqqgg", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180356.261, "end": 1794180356.515}
+{"pod": "eurosat-train-5tvvl-kqqgg", "telemetry": "bench", "block": "block_00", "t_start": 1794180356.515, "step_ends": [1794180358.696], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-5tvvl-kqqgg", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180356.515, "end": 1794180358.701}
+{"pod": "eurosat-train-2pxsv-bl6js", "telemetry": "process", "process_start": 1794180379.302, "imports_done": 1794180381.121}
+{"pod": "eurosat-train-2pxsv-bl6js", "telemetry": "begin", "block": "block_00", "t": 1794180381.204, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180377.699}}
+{"pod": "eurosat-train-2pxsv-bl6js", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180381.204, "end": 1794180381.478}
+{"pod": "eurosat-train-2pxsv-bl6js", "telemetry": "bench", "block": "block_00", "t_start": 1794180381.478, "step_ends": [1794180383.677], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-2pxsv-bl6js", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180381.478, "end": 1794180383.681}
+{"pod": "eurosat-train-dwc56-d5g6z", "telemetry": "process", "process_start": 1794180404.311, "imports_done": 1794180406.136}
+{"pod": "eurosat-train-dwc56-d5g6z", "telemetry": "begin", "block": "block_00", "t": 1794180406.21, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180402.903}}
+{"pod": "eurosat-train-dwc56-d5g6z", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180406.21, "end": 1794180406.466}
+{"pod": "eurosat-train-dwc56-d5g6z", "telemetry": "bench", "block": "block_00", "t_start": 1794180406.466, "step_ends": [1794180408.6], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-dwc56-d5g6z", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180406.466, "end": 1794180408.605}
+{"pod": "eurosat-train-vk7xg-tbhw8", "telemetry": "process", "process_start": 1794180429.327, "imports_done": 1794180431.224}
+{"pod": "eurosat-train-vk7xg-tbhw8", "telemetry": "begin", "block": "block_00", "t": 1794180431.305, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180428.097}}
+{"pod": "eurosat-train-vk7xg-tbhw8", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180431.305, "end": 1794180431.557}
+{"pod": "eurosat-train-vk7xg-tbhw8", "telemetry": "bench", "block": "block_00", "t_start": 1794180431.558, "step_ends": [1794180433.708], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-vk7xg-tbhw8", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180431.557, "end": 1794180433.712}
+{"pod": "eurosat-train-qqjk6-xpzvl", "telemetry": "process", "process_start": 1794180454.314, "imports_done": 1794180456.121}
+{"pod": "eurosat-train-qqjk6-xpzvl", "telemetry": "begin", "block": "block_00", "t": 1794180456.192, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180453.298}}
+{"pod": "eurosat-train-qqjk6-xpzvl", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180456.192, "end": 1794180456.45}
+{"pod": "eurosat-train-qqjk6-xpzvl", "telemetry": "bench", "block": "block_00", "t_start": 1794180456.451, "step_ends": [1794180458.643], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-qqjk6-xpzvl", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180456.45, "end": 1794180458.647}
+{"pod": "eurosat-train-pp8pk-wmxx6", "telemetry": "process", "process_start": 1794180479.322, "imports_done": 1794180481.164}
+{"pod": "eurosat-train-pp8pk-wmxx6", "telemetry": "begin", "block": "block_00", "t": 1794180481.24, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180478.552}}
+{"pod": "eurosat-train-pp8pk-wmxx6", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180481.241, "end": 1794180481.494}
+{"pod": "eurosat-train-pp8pk-wmxx6", "telemetry": "bench", "block": "block_00", "t_start": 1794180481.495, "step_ends": [1794180483.647], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-pp8pk-wmxx6", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180481.495, "end": 1794180483.651}
+{"pod": "eurosat-train-gwdl7-k5jx8", "telemetry": "process", "process_start": 1794180509.32, "imports_done": 1794180511.174}
+{"pod": "eurosat-train-gwdl7-k5jx8", "telemetry": "begin", "block": "block_00", "t": 1794180511.247, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180503.75}}
+{"pod": "eurosat-train-gwdl7-k5jx8", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180511.247, "end": 1794180511.497}
+{"pod": "eurosat-train-gwdl7-k5jx8", "telemetry": "bench", "block": "block_00", "t_start": 1794180511.497, "step_ends": [1794180513.647], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-gwdl7-k5jx8", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180511.497, "end": 1794180513.651}
+{"pod": "eurosat-train-22r6p-wrf7t", "telemetry": "process", "process_start": 1794180534.308, "imports_done": 1794180536.2}
+{"pod": "eurosat-train-22r6p-wrf7t", "telemetry": "begin", "block": "block_00", "t": 1794180536.273, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180533.036}}
+{"pod": "eurosat-train-22r6p-wrf7t", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180536.273, "end": 1794180536.526}
+{"pod": "eurosat-train-22r6p-wrf7t", "telemetry": "bench", "block": "block_00", "t_start": 1794180536.526, "step_ends": [1794180538.715], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-22r6p-wrf7t", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180536.526, "end": 1794180538.719}
+{"pod": "eurosat-train-zjkm7-nnp45", "telemetry": "process", "process_start": 1794180559.33, "imports_done": 1794180561.185}
+{"pod": "eurosat-train-zjkm7-nnp45", "telemetry": "begin", "block": "block_00", "t": 1794180561.307, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180558.227}}
+{"pod": "eurosat-train-zjkm7-nnp45", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180561.307, "end": 1794180561.575}
+{"pod": "eurosat-train-zjkm7-nnp45", "telemetry": "bench", "block": "block_00", "t_start": 1794180561.575, "step_ends": [1794180563.736], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-zjkm7-nnp45", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180561.575, "end": 1794180563.74}
+{"pod": "eurosat-train-s46hv-t8rdg", "telemetry": "process", "process_start": 1794180584.33, "imports_done": 1794180586.134}
+{"pod": "eurosat-train-s46hv-t8rdg", "telemetry": "begin", "block": "block_00", "t": 1794180586.211, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180583.424}}
+{"pod": "eurosat-train-s46hv-t8rdg", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180586.211, "end": 1794180586.473}
+{"pod": "eurosat-train-s46hv-t8rdg", "telemetry": "bench", "block": "block_00", "t_start": 1794180586.473, "step_ends": [1794180588.641], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-s46hv-t8rdg", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180586.473, "end": 1794180588.645}
+{"pod": "eurosat-train-zb4cv-tvmhd", "telemetry": "process", "process_start": 1794180609.355, "imports_done": 1794180611.258}
+{"pod": "eurosat-train-zb4cv-tvmhd", "telemetry": "begin", "block": "block_00", "t": 1794180611.335, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180607.616}}
+{"pod": "eurosat-train-zb4cv-tvmhd", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180611.335, "end": 1794180611.612}
+{"pod": "eurosat-train-zb4cv-tvmhd", "telemetry": "bench", "block": "block_00", "t_start": 1794180611.612, "step_ends": [1794180613.76], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-zb4cv-tvmhd", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180611.612, "end": 1794180613.764}
+{"pod": "eurosat-train-7wsgd-rbzfd", "telemetry": "process", "process_start": 1794180634.342, "imports_done": 1794180636.224}
+{"pod": "eurosat-train-7wsgd-rbzfd", "telemetry": "begin", "block": "block_00", "t": 1794180636.299, "message": {"block_key": "eurosat/blocks/block_00.npz", "reason": "bench", "t_published": 1794180632.808}}
+{"pod": "eurosat-train-7wsgd-rbzfd", "telemetry": "phase", "block": "block_00", "phase": "load_data", "start": 1794180636.299, "end": 1794180636.567}
+{"pod": "eurosat-train-7wsgd-rbzfd", "telemetry": "bench", "block": "block_00", "t_start": 1794180636.567, "step_ends": [1794180638.736], "batch_size": 16, "threads": 2}
+{"pod": "eurosat-train-7wsgd-rbzfd", "telemetry": "phase", "block": "block_00", "phase": "train", "start": 1794180636.567, "end": 1794180638.741}
