@@ -1,0 +1,78 @@
+2026-11-08 21:20:48 preflight (retry-dry)
+2026-11-08 21:20:48 WARN: uncommitted changes (allowed in --dry)
+2026-11-08 21:20:48 WARN: HEAD is not tag measure-v1 (allowed in --dry)
+2026-11-08 21:20:49 node memory: 5024 MiB used of 16384 MiB, need 8848 MiB free
+2026-11-08 21:20:49 WARN: host swap in use (4.4G): close other applications
+throwaway request: 200
+throwaway bench Job: True
+warm-up gate passed: all pods at zero
+2026-11-08 21:21:35 preflight ok, git 56b8c0b
+2026-11-08 21:21:35 START l1_setup: experiments/l1_image.sh setup
+e853427e34477302cb838b9ac96efede40fb84f760de5a9fa2a5ca2dda88ec68
+localhost:5000/thesis/eurosat-trainer:0.7
+localhost:5000/thesis/eurosat-predictor:0.4
+configmap/config-deployment patched
+predictor revision eurosat-predictor-00053 uses localhost:5000/thesis/eurosat-predictor:0.4; trainer uses localhost:5000/thesis/eurosat-trainer:0.7
+2026-11-08 21:22:20 DONE l1_setup in 45 s
+idle: zero predictor pods, no training Job, empty retrain queue
+2026-11-08 21:23:18 finished: all steps ok
+2026-11-08 21:23:18 preflight (retry-dry)
+2026-11-08 21:23:18 WARN: uncommitted changes (allowed in --dry)
+2026-11-08 21:23:18 WARN: HEAD is not tag measure-v1 (allowed in --dry)
+2026-11-08 21:23:19 node memory: 5073 MiB used of 16384 MiB, need 8848 MiB free
+2026-11-08 21:23:19 WARN: host swap in use (4.5G): close other applications
+throwaway request: 200
+throwaway bench Job: True
+warm-up gate passed: all pods at zero
+2026-11-08 21:24:05 preflight ok, git 56b8c0b
+idle: zero predictor pods, no training Job, empty retrain queue
+2026-11-08 21:24:06 START e1: .venv/bin/python experiments/run_x.py x1 --levels L2,L1,L3 --batch 16 --reps 2 --warm 2
+/home/mateusz/Enigneering_thesis/experiments/results/x1-L2-L1-L3-b16-20261108-212407
+2026-11-08 21:28:22 DONE e1 in 256 s
+x1-L2-L1-L3-b16-20261108-212407
+  serving_cold_start_table: 52 series
+  serving_pods_by_phase: 5 series
+  serving_desired_actual: 4 series
+  serving_request_rate: 2 series
+  serving_latency_p50_p95: 2 series
+  serving_activator_p95: 2 series
+  resources_cpu: 4 series
+  resources_reserved_core_s: 2 series
+  resources_used_core_s: 2 series
+  resources_utilisation: 2 series
+experiments/results/x1-L2-L1-L3-b16-20261108-212407/quickcheck.png  non-200: 0; L1 pull med 2.43 s; L2 pull med 0.00 s
+2026-11-08 21:29:05 committed experiments/results/x1-L2-L1-L3-b16-20261108-212407
+idle: zero predictor pods, no training Job, empty retrain queue
+2026-11-08 21:29:06 finished: all steps ok
+2026-11-08 21:29:06 preflight (retry-dry)
+2026-11-08 21:29:06 WARN: uncommitted changes (allowed in --dry)
+2026-11-08 21:29:06 WARN: HEAD is not tag measure-v1 (allowed in --dry)
+2026-11-08 21:29:07 node memory: 5891 MiB used of 16384 MiB, need 8848 MiB free
+2026-11-08 21:29:07 WARN: host swap in use (4.4G): close other applications
+ssh: Process exited with status 1
+missing on node: dev.local/thesis/eurosat-predictor:0.4
+2026-11-08 21:29:08 ABORT: warm-up gate failed
+2026-11-08 21:29:08 preflight (retry-dry)
+2026-11-08 21:29:08 WARN: uncommitted changes (allowed in --dry)
+2026-11-08 21:29:08 WARN: HEAD is not tag measure-v1 (allowed in --dry)
+2026-11-08 21:29:09 node memory: 5888 MiB used of 16384 MiB, need 8848 MiB free
+2026-11-08 21:29:09 WARN: host swap in use (4.4G): close other applications
+ssh: Process exited with status 1
+missing on node: dev.local/thesis/eurosat-predictor:0.4
+2026-11-08 21:29:10 ABORT: warm-up gate failed
+2026-11-08 21:29:10 preflight (retry-dry)
+2026-11-08 21:29:10 WARN: uncommitted changes (allowed in --dry)
+2026-11-08 21:29:10 WARN: HEAD is not tag measure-v1 (allowed in --dry)
+2026-11-08 21:29:11 node memory: 5889 MiB used of 16384 MiB, need 8848 MiB free
+2026-11-08 21:29:11 WARN: host swap in use (4.4G): close other applications
+ssh: Process exited with status 1
+missing on node: dev.local/thesis/eurosat-predictor:0.4
+2026-11-08 21:29:12 ABORT: warm-up gate failed
+2026-11-08 21:29:12 preflight (retry-dry)
+2026-11-08 21:29:12 WARN: uncommitted changes (allowed in --dry)
+2026-11-08 21:29:12 WARN: HEAD is not tag measure-v1 (allowed in --dry)
+2026-11-08 21:29:13 node memory: 5892 MiB used of 16384 MiB, need 8848 MiB free
+2026-11-08 21:29:13 WARN: host swap in use (4.4G): close other applications
+ssh: Process exited with status 1
+missing on node: dev.local/thesis/eurosat-predictor:0.4
+2026-11-08 21:29:14 ABORT: warm-up gate failed
