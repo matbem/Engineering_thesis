@@ -1,0 +1,3 @@
+level,rep,pod,ok,t_send,process_start,imports_done,load_data_start,load_data_end,train_start,t_end,send_to_process_s,imports_s,to_load_data_s,load_data_s,to_train_s,send_to_train_s
+WARMPOD,0,eurosat-warmpod,1,1794163313.183,1794163313.29,1794163315.292,1794163315.346,1794163315.65,1794163315.65,1794163318.57,0.107,2.002,0.054,0.304,0.0,2.467
+WARMPOD,1,eurosat-warmpod,1,1794163318.57,1794163318.666,1794163320.643,1794163320.727,1794163321.025,1794163321.025,1794163323.877,0.096,1.977,0.084,0.298,0.0,2.455

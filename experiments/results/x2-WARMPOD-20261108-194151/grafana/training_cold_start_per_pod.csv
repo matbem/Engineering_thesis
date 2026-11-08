@@ -1,0 +1,18 @@
+panel_id,ref,legend,series,t,value
+101,A,,"{""pod"": ""eurosat-train-zbzhg-v9t92""}",1794163417.701,3.9809999465942383
+101,B,,"{""pod"": ""eurosat-train-r259x-6qvfr""}",1794163417.701,0
+101,B,,"{""pod"": ""eurosat-train-plf4r-6xqm7""}",1794163417.701,0
+101,B,,"{""pod"": ""eurosat-train-29p69-rf959""}",1794163417.701,0
+101,B,,"{""pod"": ""eurosat-train-kh6d2-mw8vz""}",1794163417.701,0
+101,B,,"{""pod"": ""eurosat-train-8627g-4z8pm""}",1794163417.701,0
+101,B,,"{""pod"": ""eurosat-train-bg7rk-tvjvz""}",1794163417.701,0
+101,B,,"{""pod"": ""eurosat-train-l4z5x-5xdlv""}",1794163417.701,0
+101,B,,"{""pod"": ""eurosat-train-p4h72-zwtqs""}",1794163417.701,0
+101,B,,"{""pod"": ""eurosat-train-6fvq7-dl4gx""}",1794163417.701,0
+101,B,,"{""pod"": ""eurosat-train-4sq87-r7x7m""}",1794163417.701,0
+101,B,,"{""pod"": ""eurosat-train-l8mw2-nxvd7""}",1794163417.701,0
+101,B,,"{""pod"": ""eurosat-train-zgbcx-dzkgf""}",1794163417.701,0
+101,B,,"{""pod"": ""eurosat-train-zbzhg-v9t92""}",1794163417.701,0
+101,C,,"{""pod"": ""eurosat-train-zbzhg-v9t92""}",1794163417.701,1.3085782527923584
+101,D,,"{""pod"": ""eurosat-train-zbzhg-v9t92""}",1794163417.701,1.9843697547912598
+101,E,,"{""pod"": ""eurosat-train-zbzhg-v9t92""}",1794163417.701,0.25345754623413086
