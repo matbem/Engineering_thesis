@@ -1,0 +1,91 @@
+panel_id,ref,legend,series,t,value
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163574.811,0.181476765585388
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163584.811,0.30128857336183035
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163594.811,0.28446753750000003
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163604.811,0.3910288416666666
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163614.811,0.5703791408218031
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163624.811,0.5423191614583335
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163634.811,0.6512987300000002
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163644.811,0.8442734830919667
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163654.811,0.7881439632984857
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163664.811,0.902451739025502
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163674.811,0.9892566965137125
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163684.811,0.8886135050223919
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163694.811,0.8956534924778237
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163704.811,0.755953317007003
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163714.811,0.6627252130490612
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163724.811,0.5739644875705959
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163734.811,0.503436200774198
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163744.811,0.40055243912244093
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163754.811,0.2980455875958756
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163764.811,0.24006401287900309
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163774.811,0.08619148267069328
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163744.811,0.03187323837422816
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163754.811,0.03742418781412986
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163764.811,0.04443712210198445
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163774.811,0.04342644722222223
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163784.811,0.058551251049479086
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163794.811,0.05685430164930555
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163804.811,0.07250301676508969
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163814.811,0.07303039711366606
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163824.811,0.0831638813290242
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163834.811,0.08316378239929477
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163844.811,0.0831662218995172
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163854.811,0.0741922077559249
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163864.811,0.08316732536021768
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163874.811,0.07325222078992921
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163884.811,0.07590496871836469
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163894.811,0.07669187568296812
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163904.811,0.07422158868979074
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163914.811,0.08317275603381688
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163924.811,0.07962426150387523
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163934.811,0.07088393050879498
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163944.811,0.07088393050879498
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163954.811,0.07088393050879498
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163964.811,0.07088393050879498
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163974.811,0.07088393050879498
+26,A,saturation {{pod}},"{""__name__"": ""trainer:cpu_saturation:rate2m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163984.811,0.07088393050879498
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163554.811,0.26842105263157895
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163564.811,0.26842105263157895
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163574.811,0.23607427055702918
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163584.811,0.229607250755287
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163594.811,0.229607250755287
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163604.811,0.30223880597014924
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163614.811,0.3157894736842105
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163624.811,0.341296928327645
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163634.811,0.3333333333333333
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163644.811,0.3242105263157895
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163654.811,0.31699346405228757
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163664.811,0.30868167202572344
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163674.811,0.3243243243243243
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163684.811,0.3333333333333333
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163694.811,0.3230088495575221
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163704.811,0.3230088495575221
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-l7zkh-557lx""}",1794163714.811,0.23214285714285715
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163724.811,0.18343195266272186
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163734.811,0.1834319526627219
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163744.811,0.23691460055096417
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163754.811,0.25879768069039916
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163764.811,0.2702127659574468
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163774.811,0.2608695652173913
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163784.811,0.24190064794816418
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163794.811,0.24137931034482757
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163804.811,0.2445054945054945
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163814.811,0.24450549450549453
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163824.811,0.2565597667638484
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163834.811,0.26804123711340205
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163844.811,0.25415676959619954
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163854.811,0.26666666666666666
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163864.811,0.25512528473804097
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163874.811,0.23248407643312102
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163884.811,0.22699386503067487
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163894.811,0.2075471698113208
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163904.811,0.20754716981132074
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163914.811,0.1923076923076923
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163924.811,0.20091324200913244
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163934.811,0.1984732824427481
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163944.811,0.1984732824427481
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163954.811,0.1984732824427481
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163964.811,0.1984732824427481
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163974.811,0.1984732824427481
+26,B,throttle ratio {{pod}},"{""__name__"": ""trainer:cpu_throttle_ratio:rate1m"", ""namespace"": ""pipeline"", ""pod"": ""eurosat-train-q7zbh-rmjhf""}",1794163984.811,0.1984732824427481
