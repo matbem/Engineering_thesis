@@ -1,0 +1,4 @@
+panel_id,ref,legend,series,t,value
+3,A,{{kind}},"{""block"": ""block_00"", ""kind"": ""clean""}",1794216048.249,0
+3,A,{{kind}},"{""block"": ""block_01"", ""kind"": ""clean""}",1794216048.249,0
+3,A,{{kind}},"{""block"": ""block_02"", ""kind"": ""clean""}",1794216048.249,0

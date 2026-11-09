@@ -1,0 +1,196 @@
+panel_id,ref,legend,series,t,value
+1,A,{{phase}},"{""phase"": ""Running""}",1794215264.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215274.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215284.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215294.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215774.448,1
+1,A,{{phase}},"{""phase"": ""Running""}",1794215784.448,1
+1,A,{{phase}},"{""phase"": ""Running""}",1794215794.448,1
+1,A,{{phase}},"{""phase"": ""Running""}",1794215804.448,1
+1,A,{{phase}},"{""phase"": ""Running""}",1794215814.448,1
+1,A,{{phase}},"{""phase"": ""Running""}",1794215824.448,1
+1,A,{{phase}},"{""phase"": ""Running""}",1794215834.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215844.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215854.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215864.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215874.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215884.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215894.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215904.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215914.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215924.448,1
+1,A,{{phase}},"{""phase"": ""Running""}",1794215934.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215944.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215954.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215964.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215974.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215984.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794215994.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794216004.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794216014.448,2
+1,A,{{phase}},"{""phase"": ""Running""}",1794216024.448,2
+1,A,{{phase}},"{""phase"": ""Succeeded""}",1794215924.448,1
+1,B,Ready,{},1794215234.448,0
+1,B,Ready,{},1794215244.448,0
+1,B,Ready,{},1794215254.448,0
+1,B,Ready,{},1794215264.448,2
+1,B,Ready,{},1794215274.448,2
+1,B,Ready,{},1794215284.448,2
+1,B,Ready,{},1794215294.448,0
+1,B,Ready,{},1794215304.448,0
+1,B,Ready,{},1794215314.448,0
+1,B,Ready,{},1794215324.448,0
+1,B,Ready,{},1794215334.448,0
+1,B,Ready,{},1794215344.448,0
+1,B,Ready,{},1794215354.448,0
+1,B,Ready,{},1794215364.448,0
+1,B,Ready,{},1794215374.448,0
+1,B,Ready,{},1794215384.448,0
+1,B,Ready,{},1794215394.448,0
+1,B,Ready,{},1794215404.448,0
+1,B,Ready,{},1794215414.448,0
+1,B,Ready,{},1794215424.448,0
+1,B,Ready,{},1794215434.448,0
+1,B,Ready,{},1794215444.448,0
+1,B,Ready,{},1794215454.448,0
+1,B,Ready,{},1794215464.448,0
+1,B,Ready,{},1794215474.448,0
+1,B,Ready,{},1794215484.448,0
+1,B,Ready,{},1794215494.448,0
+1,B,Ready,{},1794215504.448,0
+1,B,Ready,{},1794215514.448,0
+1,B,Ready,{},1794215524.448,0
+1,B,Ready,{},1794215534.448,0
+1,B,Ready,{},1794215544.448,0
+1,B,Ready,{},1794215554.448,0
+1,B,Ready,{},1794215564.448,0
+1,B,Ready,{},1794215574.448,0
+1,B,Ready,{},1794215584.448,0
+1,B,Ready,{},1794215594.448,0
+1,B,Ready,{},1794215604.448,0
+1,B,Ready,{},1794215614.448,0
+1,B,Ready,{},1794215624.448,0
+1,B,Ready,{},1794215634.448,0
+1,B,Ready,{},1794215644.448,0
+1,B,Ready,{},1794215654.448,0
+1,B,Ready,{},1794215664.448,0
+1,B,Ready,{},1794215674.448,0
+1,B,Ready,{},1794215684.448,0
+1,B,Ready,{},1794215694.448,0
+1,B,Ready,{},1794215704.448,0
+1,B,Ready,{},1794215714.448,0
+1,B,Ready,{},1794215724.448,0
+1,B,Ready,{},1794215734.448,0
+1,B,Ready,{},1794215744.448,0
+1,B,Ready,{},1794215754.448,0
+1,B,Ready,{},1794215764.448,0
+1,B,Ready,{},1794215774.448,1
+1,B,Ready,{},1794215784.448,1
+1,B,Ready,{},1794215794.448,1
+1,B,Ready,{},1794215804.448,1
+1,B,Ready,{},1794215814.448,1
+1,B,Ready,{},1794215824.448,0
+1,B,Ready,{},1794215834.448,2
+1,B,Ready,{},1794215844.448,2
+1,B,Ready,{},1794215854.448,2
+1,B,Ready,{},1794215864.448,2
+1,B,Ready,{},1794215874.448,2
+1,B,Ready,{},1794215884.448,2
+1,B,Ready,{},1794215894.448,2
+1,B,Ready,{},1794215904.448,2
+1,B,Ready,{},1794215914.448,2
+1,B,Ready,{},1794215924.448,0
+1,B,Ready,{},1794215934.448,2
+1,B,Ready,{},1794215944.448,2
+1,B,Ready,{},1794215954.448,2
+1,B,Ready,{},1794215964.448,2
+1,B,Ready,{},1794215974.448,2
+1,B,Ready,{},1794215984.448,2
+1,B,Ready,{},1794215994.448,2
+1,B,Ready,{},1794216004.448,2
+1,B,Ready,{},1794216014.448,2
+1,B,Ready,{},1794216024.448,0
+1,B,Ready,{},1794216034.448,0
+1,B,Ready,{},1794216044.448,0
+1,C,Terminating (not serving),{},1794215234.448,0
+1,C,Terminating (not serving),{},1794215244.448,0
+1,C,Terminating (not serving),{},1794215254.448,0
+1,C,Terminating (not serving),{},1794215264.448,1
+1,C,Terminating (not serving),{},1794215274.448,2
+1,C,Terminating (not serving),{},1794215284.448,2
+1,C,Terminating (not serving),{},1794215294.448,2
+1,C,Terminating (not serving),{},1794215304.448,0
+1,C,Terminating (not serving),{},1794215314.448,0
+1,C,Terminating (not serving),{},1794215324.448,0
+1,C,Terminating (not serving),{},1794215334.448,0
+1,C,Terminating (not serving),{},1794215344.448,0
+1,C,Terminating (not serving),{},1794215354.448,0
+1,C,Terminating (not serving),{},1794215364.448,0
+1,C,Terminating (not serving),{},1794215374.448,0
+1,C,Terminating (not serving),{},1794215384.448,0
+1,C,Terminating (not serving),{},1794215394.448,0
+1,C,Terminating (not serving),{},1794215404.448,0
+1,C,Terminating (not serving),{},1794215414.448,0
+1,C,Terminating (not serving),{},1794215424.448,0
+1,C,Terminating (not serving),{},1794215434.448,0
+1,C,Terminating (not serving),{},1794215444.448,0
+1,C,Terminating (not serving),{},1794215454.448,0
+1,C,Terminating (not serving),{},1794215464.448,0
+1,C,Terminating (not serving),{},1794215474.448,0
+1,C,Terminating (not serving),{},1794215484.448,0
+1,C,Terminating (not serving),{},1794215494.448,0
+1,C,Terminating (not serving),{},1794215504.448,0
+1,C,Terminating (not serving),{},1794215514.448,0
+1,C,Terminating (not serving),{},1794215524.448,0
+1,C,Terminating (not serving),{},1794215534.448,0
+1,C,Terminating (not serving),{},1794215544.448,0
+1,C,Terminating (not serving),{},1794215554.448,0
+1,C,Terminating (not serving),{},1794215564.448,0
+1,C,Terminating (not serving),{},1794215574.448,0
+1,C,Terminating (not serving),{},1794215584.448,0
+1,C,Terminating (not serving),{},1794215594.448,0
+1,C,Terminating (not serving),{},1794215604.448,0
+1,C,Terminating (not serving),{},1794215614.448,0
+1,C,Terminating (not serving),{},1794215624.448,0
+1,C,Terminating (not serving),{},1794215634.448,0
+1,C,Terminating (not serving),{},1794215644.448,0
+1,C,Terminating (not serving),{},1794215654.448,0
+1,C,Terminating (not serving),{},1794215664.448,0
+1,C,Terminating (not serving),{},1794215674.448,0
+1,C,Terminating (not serving),{},1794215684.448,0
+1,C,Terminating (not serving),{},1794215694.448,0
+1,C,Terminating (not serving),{},1794215704.448,0
+1,C,Terminating (not serving),{},1794215714.448,0
+1,C,Terminating (not serving),{},1794215724.448,0
+1,C,Terminating (not serving),{},1794215734.448,0
+1,C,Terminating (not serving),{},1794215744.448,0
+1,C,Terminating (not serving),{},1794215754.448,0
+1,C,Terminating (not serving),{},1794215764.448,0
+1,C,Terminating (not serving),{},1794215774.448,0
+1,C,Terminating (not serving),{},1794215784.448,0
+1,C,Terminating (not serving),{},1794215794.448,1
+1,C,Terminating (not serving),{},1794215804.448,1
+1,C,Terminating (not serving),{},1794215814.448,1
+1,C,Terminating (not serving),{},1794215824.448,1
+1,C,Terminating (not serving),{},1794215834.448,0
+1,C,Terminating (not serving),{},1794215844.448,0
+1,C,Terminating (not serving),{},1794215854.448,0
+1,C,Terminating (not serving),{},1794215864.448,0
+1,C,Terminating (not serving),{},1794215874.448,0
+1,C,Terminating (not serving),{},1794215884.448,0
+1,C,Terminating (not serving),{},1794215894.448,1
+1,C,Terminating (not serving),{},1794215904.448,2
+1,C,Terminating (not serving),{},1794215914.448,2
+1,C,Terminating (not serving),{},1794215924.448,2
+1,C,Terminating (not serving),{},1794215934.448,0
+1,C,Terminating (not serving),{},1794215944.448,0
+1,C,Terminating (not serving),{},1794215954.448,0
+1,C,Terminating (not serving),{},1794215964.448,0
+1,C,Terminating (not serving),{},1794215974.448,0
+1,C,Terminating (not serving),{},1794215984.448,0
+1,C,Terminating (not serving),{},1794215994.448,0
+1,C,Terminating (not serving),{},1794216004.448,2
+1,C,Terminating (not serving),{},1794216014.448,2
+1,C,Terminating (not serving),{},1794216024.448,2
+1,C,Terminating (not serving),{},1794216034.448,0
+1,C,Terminating (not serving),{},1794216044.448,0
