@@ -1,0 +1,4 @@
+block,t_block_done,t_job_start,t_job_end,t_candidate_revision_created,t_candidate_deploy_pod_ready,t_all_pods_zero,t_first_request,gap_s,quiescence_wait_s,block_s,warning
+block_00,1794215295.072,,,,,1794215294.936,1794215294.941,0,0.038,0.528,
+block_01,1794215883.817,1794215296.0,1794215778.0,,,1794215818.353,1794215818.369,0,523.281,588.745,
+block_02,1794215988.249,,,,,1794215923.531,1794215923.545,0,39.714,104.432,
