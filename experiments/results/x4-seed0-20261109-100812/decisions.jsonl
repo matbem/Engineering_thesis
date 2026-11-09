@@ -1,3 +1,0 @@
-{"t": 1794215295.072094, "block": "block_00", "decision": null, "retrain": "bootstrap", "drift": {"kind": "clean", "t": 0.0}}
-{"t": 1794215883.8171754, "block": "block_01", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9455782312925171, "p95_ms": 956.984, "mean_confidence": 0.9188095851646568}}
-{"t": 1794215988.2487493, "block": "block_02", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9455782312925171, "p95_ms": 955.998, "mean_confidence": 0.9129985992310694}}
