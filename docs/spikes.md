@@ -312,3 +312,87 @@ as long as it stayed in the Job history. Both queries now multiply by `kube_pod_
   `kubectl cp` cannot work (distroless image, no tar): the snapshot is read from the PVC hostPath through `docker exec thesis`.
 - Not run here (left for the rehearsal `campaign.sh day1|day2 --dry`): CP6 vresizer full-Job acceptance, E7/E8 Jobs,
   E5 two-seed dry run, L1 with evict.
+
+---
+
+# MLflow registry spikes (`docs/plan-mlflow-registry.md` ML0)
+
+Run on 2026-11-14 against the live `thesis` cluster from a throwaway pod `mlflow-spike` (trainer image `0.7`,
+`mlflow-skinny==3.17.2`, `minio-creds` + `MLFLOW_S3_ENDPOINT_URL`). Leftovers kept as evidence: experiment
+`spike-registry` (id 7, one run), registered model `eurosat-spike` (v1, alias `champion`).
+
+## ML0.1 Server flags: direct S3 artifacts work
+
+Server upgraded to `v3.17.2` (one version for server and clients, see ML8) with `--default-artifact-root=s3://mlflow
+--no-serve-artifacts`. The 3.16 → 3.17 upgrade carries one schema migration (`b7e2c1a4d9f3` → `75868b020152`), so
+`mlflow.yaml` got an initContainer `mlflow db upgrade` (a no-op when the schema is current). The 7 old experiments
+and their runs are still listed (22 runs in `eurosat-resnet50`; they keep `mlflow-artifacts:/N`). A new experiment
+gets `s3://mlflow/7`; `log_artifact(model.onnx, "serve")` lands at `mlflow/7/<run>/artifacts/serve/model.onnx`
+written by the client's boto3 (`run.info.artifact_uri` = `s3://mlflow/7/<run>/artifacts`); the server does not
+proxy (no artifact routes are served with `--no-serve-artifacts`).
+
+## ML0.2 Registry API: works; the two "not found" codes differ
+
+`create_model_version(name, source="s3://mlflow/7/<run>/artifacts/serve", run_id, tags, await_creation_for=0)`
+→ v1, status `READY`, `mv.source` is the unchanged `s3://` URI. Set / read / delete alias work.
+
+| Case | Exception | `error_code` | HTTP | Message |
+|---|---|---|---|---|
+| (a) alias missing on an existing model | `RestException` | `INVALID_PARAMETER_VALUE` | 400 | `Registered model alias champion not found.` |
+| (b) registered model missing (`get_model_version_by_alias`, `get_registered_model`) | `RestException` | `RESOURCE_DOES_NOT_EXIST` | 404 | `Registered Model with name=… not found` |
+| server unreachable | `MlflowException` | `INTERNAL_ERROR` | – | `API request to … failed` |
+
+(a) uses a generic code, so `registry.py` maps it to `None` only together with the message
+`Registered model alias <alias> not found`; any other `INVALID_PARAMETER_VALUE` propagates. Other facts used by the
+code: `delete_registered_model_alias` on a missing alias does not raise (clearing the candidate is idempotent);
+`create_registered_model` on an existing name raises `RESOURCE_ALREADY_EXISTS`; `search_model_versions` returns
+`aliases=[]` for every version, only `get_model_version*` / `get_registered_model` fill them.
+
+## ML0.3 KServe pulls from the MLflow bucket: works
+
+The block_18 `model.onnx` copied into the spike run's `serve/`, then `run_x.py serving-config --storage-uri
+s3://mlflow/7/<run>/artifacts/serve`: revision `eurosat-predictor-00142` Ready, storage-initializer
+"Successfully copied … in 1.06 s", `/mnt/models` contains exactly `model.onnx`, predict → 200. SA `kserve-minio`
+needed no change.
+
+## ML0.4 Rename: works
+
+`rename_registered_model("eurosat-spike0", "eurosat-spike")`: version 1, its tags (incl. `decision.p`) and alias
+`champion` follow the new name. The old name can be created again and starts at version 1, without aliases.
+
+## ML0.5 Cost on the measured path, `log_input` in skinny
+
+Trainer image, 5 reps, page cache dropped before each (`minikube ssh` → `drop_caches`; docker driver = host kernel):
+
+| | median | range |
+|---|---|---|
+| `import mlflow` after the trainer's own imports (torch, torchvision, onnxruntime, boto3, pika, kubernetes) | 0.62 s | 0.59–0.64 s |
+| `import mlflow` alone | 0.85 s | 0.83–0.97 s |
+| first `get_model_version_by_alias` in a fresh process (in-cluster) | 15 ms | 13–92 ms |
+
+Warm-cache reps were not faster (0.9–1.4 s, noisier): the cost is CPU (module execution), not disk. In measure-v1 the
+trainer imported mlflow lazily after `deploy`, so it was outside every measured phase; from measure-v2 it is part of
+the `imports` phase of every Job (bench and full).
+
+`mlflow.data.from_numpy` does not exist in skinny (`mlflow.data.numpy_dataset` needs pandas). The entity API works
+without pandas: `MlflowClient().log_inputs(run_id, [DatasetInput(Dataset(name, digest, source_type="s3",
+source='{"uri": …}', profile='{"num_rows": …}'), tags=[InputTag("mlflow.data.context", "training")])])`. The trainer
+uses that instead of falling back to tags.
+
+## ML0.6 Monitor memory
+
+`metrics-server` is not running on the cluster (`v1beta1.metrics.k8s.io` missing, cluster drift), so measured
+from the cgroup instead: monitor `0.4` `memory.peak` 121 MiB (process VmHWM 93 MiB). Importing mlflow + one registry
+call adds 36 MiB RSS (77 → 113 MiB for the monitor's import set). New limit 512Mi (request 192Mi); re-checked on the
+`0.5` image in ML4.
+
+## ML0.7 SQLite backup: works
+
+`sqlite3.Connection.backup` inside the pod, then `kubectl exec … cat` → 1.0 MB copy that opens locally (7 experiments,
+37 runs, alembic `b7e2c1a4d9f3`). Taken before the upgrade: `experiments/snapshots/pre-mlflow-registry/mlflow.db`.
+
+## Cluster drift found on the way (not fixed, outside this plan)
+
+`99-verify.sh` fails on: cert-manager v1.21.1 installed (pin v1.21.2); `config-autoscaler` has no explicit
+`enable-scale-to-zero` / `scale-to-zero-grace-period` / `stable-window` keys (only `_example`; the effective defaults
+equal the pinned values); the metrics-server addon is missing.
