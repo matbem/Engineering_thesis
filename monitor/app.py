@@ -4,7 +4,10 @@ The driver replays each block against the URLs from GET /targets and posts per-i
 POST /block_done the monitor compares champion and candidate on that same block (paired McNemar exact
 test + p95 latency SLO), then publishes a retrain message if the serving model has fallen behind.
 
-All state is in MinIO (monitor_state.json, monitor/records/), so a restart loses nothing.
+Which model is champion / candidate comes from the MLflow Model Registry (registry.py); a registry error fails the
+request, it never reads as "no champion". Each promote / rollback is tagged on the candidate's model version and
+logged as a run in the eurosat-decisions experiment. The monitor's own working state is in MinIO, bucket
+STATE_BUCKET: <REGISTERED_MODEL>/monitor_state.json and <REGISTERED_MODEL>/records/, so a restart loses nothing.
 """
 import json
 import math
@@ -22,16 +25,16 @@ from fastapi import FastAPI
 from prometheus_client import Gauge, make_asgi_app
 
 import compare_and_deploy as cd
+import registry
 
-MODEL_BUCKET = os.getenv("MODEL_BUCKET", "models")
-MODEL_PREFIX = os.getenv("MODEL_PREFIX", "eurosat")
+STATE_BUCKET = os.getenv("STATE_BUCKET", "monitor")
 RETRAIN_QUEUE = os.getenv("RETRAIN_QUEUE", "eurosat-retrain")
 TAU = float(os.getenv("TAU", "0.85"))  # retrain below this live accuracy
 DELTA = float(os.getenv("DELTA", "0.05"))  # ... or this far below the baseline
 ALPHA = float(os.getenv("ALPHA", "0.05"))
 SLO_P95_MS = float(os.getenv("SLO_P95_MS", "2000"))    #consider if nor get rid of it
-STATE_KEY = f"{MODEL_PREFIX}/monitor_state.json"
-RECORDS_PREFIX = f"{MODEL_PREFIX}/monitor/records"
+STATE_KEY = f"{registry.NAME}/monitor_state.json"
+RECORDS_PREFIX = f"{registry.NAME}/records"
 
 s3 = boto3.client("s3", endpoint_url=os.getenv("S3_ENDPOINT"), config=Config(s3={"addressing_style": "path"}))
 lock = threading.Lock()
@@ -96,18 +99,18 @@ def load_state():
     """baseline: live accuracy of the champion on the first block after its promotion.
     retrain_pending: block of a published message whose model has not been deployed yet."""
     try:
-        return json.loads(s3.get_object(Bucket=MODEL_BUCKET, Key=STATE_KEY)["Body"].read())
+        return json.loads(s3.get_object(Bucket=STATE_BUCKET, Key=STATE_KEY)["Body"].read())
     except s3.exceptions.NoSuchKey:
         return {"baseline": None, "retrain_pending": None, "blocks": {}}
 
 
 def save_state(state):
-    s3.put_object(Bucket=MODEL_BUCKET, Key=STATE_KEY, Body=json.dumps(state).encode())
+    s3.put_object(Bucket=STATE_BUCKET, Key=STATE_KEY, Body=json.dumps(state).encode())
 
 
 def read_models(state):
-    champ = cd.read_champion(s3, MODEL_BUCKET, MODEL_PREFIX)
-    cand = cd.read_candidate(s3, MODEL_BUCKET, MODEL_PREFIX)
+    champ = registry.read_champion()
+    cand = registry.read_candidate()
     if state["retrain_pending"] in [m["block"] for m in (champ, cand) if m]:
         state["retrain_pending"] = None
     return champ, cand
@@ -125,10 +128,10 @@ def mcnemar_exact(b, c):
 def load_records(block):
     """{role: {idx: record}}. Keyed by idx, so a retried batch cannot count twice."""
     out = {}
-    pages = s3.get_paginator("list_objects_v2").paginate(Bucket=MODEL_BUCKET, Prefix=f"{RECORDS_PREFIX}/{block}/")
+    pages = s3.get_paginator("list_objects_v2").paginate(Bucket=STATE_BUCKET, Prefix=f"{RECORDS_PREFIX}/{block}/")
     for page in pages:
         for obj in page.get("Contents", []):
-            for r in json.loads(s3.get_object(Bucket=MODEL_BUCKET, Key=obj["Key"])["Body"].read()):
+            for r in json.loads(s3.get_object(Bucket=STATE_BUCKET, Key=obj["Key"])["Body"].read()):
                 out.setdefault(r["role"], {})[r["idx"]] = r
     return out
 
@@ -209,11 +212,11 @@ def targets():
 def records(batch: dict):
     """{"block": ..., "seq": ..., "records": [...]}: one object per batch, so a retry overwrites it."""
     key = f"{RECORDS_PREFIX}/{batch['block']}/{batch['seq']}.json"
-    s3.put_object(Bucket=MODEL_BUCKET, Key=key, Body=json.dumps(batch["records"]).encode())
+    s3.put_object(Bucket=STATE_BUCKET, Key=key, Body=json.dumps(batch["records"]).encode())
     return {"stored": len(batch["records"])}
 
 
-def decide(state, block, cand, champ_stats, champ_rows, cand_rows):
+def decide(state, block, champ, cand, champ_stats, champ_rows, cand_rows):
     """Paired comparison of the candidate trained on an earlier block, on this block."""
     stats = summarize(cand_rows)
     pair = compare(champ_rows, cand_rows)
@@ -222,12 +225,14 @@ def decide(state, block, cand, champ_stats, champ_rows, cand_rows):
     details = dict(evaluated_on=block, candidate_acc=stats["accuracy"], champion_acc=champ_stats["accuracy"],
                    candidate_p95_ms=stats["p95_ms"], candidate_mean_confidence=stats["mean_confidence"], **pair)
     if promoted:
-        cd.promote(s3, MODEL_BUCKET, MODEL_PREFIX, cand, **details)
+        cd.promote(cand, **details)
         state["baseline"] = None  # re-measured on the first block the new champion serves
     else:
-        cd.rollback(s3, MODEL_BUCKET, MODEL_PREFIX, cand, **details)
+        cd.rollback(cand, **details)
+    registry.log_decision(cand, champ, promoted, **details)
     export_stats("candidate", block, stats)
-    return {**details, "promoted": promoted, "candidate": cand["block"]}
+    return {**details, "promoted": promoted, "candidate": cand["block"], "candidate_version": cand["version"],
+            "champion_version": champ["version"]}
 
 
 def retrain_reason(acc, baseline):
@@ -267,7 +272,7 @@ def block_done(req: dict):
                 state["baseline"] = stats["accuracy"]
             evaluated = cand is not None and cand["block"] != block and bool(cand_rows)
             if evaluated:
-                result["decision"] = decide(state, block, cand, stats, champ_rows, cand_rows)
+                result["decision"] = decide(state, block, champ, cand, stats, champ_rows, cand_rows)
                 cand = None
                 if result["decision"]["promoted"]:  # the old champion's score says nothing any more
                     serving_acc = result["decision"]["candidate_acc"]
