@@ -47,7 +47,8 @@ spec:
               - {name: MLFLOW_TRACKING_URI, value: "http://mlflow.pipeline.svc.cluster.local:5000"}
               - {name: MLFLOW_EXPERIMENT_NAME, value: eurosat-training}
               # MLflow is required (champion lookup, run, registration): a registry error fails the Job and the
-              # message is redelivered. 3 retries x 30 s bound an outage to ~1-2 min instead of MLflow's default 7 x 120 s.
+              # message is redelivered. 3 retries x 30 s: with MLflow scaled to 0 a Job failed ~40 s after pod start
+              # (docs/spikes.md ML7.3) instead of hanging in the default 7 retries x 120 s.
               - {name: MLFLOW_HTTP_REQUEST_MAX_RETRIES, value: "3"}
               - {name: MLFLOW_HTTP_REQUEST_TIMEOUT, value: "30"}
               - {name: GIT_PYTHON_REFRESH, value: quiet}   # no git in the image; MLflow warns 3x per run
