@@ -1,50 +1,122 @@
 #!/usr/bin/env python3
-"""Start a lineage from scratch: empties the retrain queue, drops the monitor and lineage state.
+"""Start a lineage from scratch: empties the retrain queue, moves the registered model out of the way, drops the
+monitor state.
 
-Candidates stay in MinIO (immutable), and history.jsonl + monitor_state.json are first saved to
---archive. The next block sent by the driver bootstraps a new champion on the existing ISVC.
+The registered model (REGISTERED_MODEL, versions.env) is renamed, never deleted: with --archive to --name (x4/run.py
+passes eurosat-<run id>), without it to <name>-discarded-<timestamp> if it has versions. Versions, tags, aliases and
+the runs stay browsable in MLflow under the new name. Trainer and monitor keep using the fixed name, so the next block
+the driver sends bootstraps a new champion (version 1 of a recreated model) on the existing ISVC.
+
+--archive DIR also writes versions.json (every version with tags + aliases), training_runs.csv (the runs behind
+those versions), decisions.csv (eurosat-decisions runs about those versions) and monitor_state.json into DIR.
+
+Needs the port-forwards of scripts/dev-env.sh (MLflow :5000, MinIO :9000) and AWS_* credentials.
 """
 import argparse
+import csv
+import json
 import os
 import subprocess
+import time
 from pathlib import Path
 
 import boto3
+from mlflow import MlflowClient
+from mlflow.exceptions import MlflowException
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-BUCKET = "models"
+STATE_BUCKET = "monitor"
+DECISIONS_EXPERIMENT = "eurosat-decisions"
 
 
-def model_prefix():
+def registered_model():
+    if os.getenv("REGISTERED_MODEL"):
+        return os.environ["REGISTERED_MODEL"]
     for line in (ROOT / "versions.env").read_text().splitlines():
-        if line.startswith("MODEL_PREFIX="):
+        if line.startswith("REGISTERED_MODEL="):
             return line.split("=", 1)[1]
+    raise SystemExit("REGISTERED_MODEL missing in versions.env")
+
+
+def get_model(client, name):
+    try:
+        return client.get_registered_model(name)
+    except MlflowException as e:
+        if e.error_code == "RESOURCE_DOES_NOT_EXIST":
+            return None
+        raise
+
+
+def write_csv(path, rows):
+    keys = list(dict.fromkeys(k for r in rows for k in r))
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=keys)
+        w.writeheader()
+        w.writerows(rows)
+
+
+def run_row(run, **extra):
+    return {**extra, "run_id": run.info.run_id, "run_name": run.info.run_name, "status": run.info.status,
+            "start_time": run.info.start_time, "end_time": run.info.end_time,
+            **{f"params.{k}": v for k, v in run.data.params.items()},
+            **{f"metrics.{k}": v for k, v in run.data.metrics.items()},
+            **{f"tags.{k}": v for k, v in run.data.tags.items() if not k.startswith("mlflow.")}}
+
+
+def archive(client, s3, name, model, out):
+    out.mkdir(parents=True, exist_ok=True)
+    aliases = {v: [a for a, av in model.aliases.items() if av == v] for v in model.aliases.values()} if model else {}
+    versions = sorted(client.search_model_versions(f"name='{name}'"), key=lambda v: int(v.version)) if model else []
+    (out / "versions.json").write_text(json.dumps({"name": name, "aliases": dict(model.aliases) if model else {},
+        "versions": [{"version": v.version, "run_id": v.run_id, "source": v.source, "created": v.creation_timestamp,
+                      "aliases": aliases.get(v.version, []), "tags": v.tags} for v in versions]}, indent=1))
+    runs = [run_row(client.get_run(v.run_id), version=v.version) for v in versions if v.run_id]
+    write_csv(out / "training_runs.csv", runs)
+    run_ids = {v.run_id for v in versions}
+    exp = client.get_experiment_by_name(DECISIONS_EXPERIMENT)
+    decisions = []
+    if exp and run_ids:
+        found = client.search_runs([exp.experiment_id], max_results=5000, order_by=["attributes.start_time ASC"])
+        decisions = [run_row(r) for r in found if r.data.tags.get("candidate_run_id") in run_ids]
+    write_csv(out / "decisions.csv", decisions)
+    try:
+        s3.download_file(STATE_BUCKET, f"{name}/monitor_state.json", str(out / "monitor_state.json"))
+    except s3.exceptions.ClientError:
+        pass
+    print(f"archived {name}: {len(versions)} versions, {len(runs)} training runs, {len(decisions)} decisions -> {out}")
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--archive", help="directory for the old state; default <run>/lineage")
+    ap.add_argument("--archive", help="directory for the archived lineage (versions, runs, decisions, monitor state)")
+    ap.add_argument("--name", help="new name of the registered model; with --archive (default <name>-archived-<ts>)")
     ap.add_argument("--s3-endpoint", default=os.getenv("S3_ENDPOINT", "http://localhost:9000"))
+    ap.add_argument("--tracking-uri", default=os.getenv("MLFLOW_TRACKING_URI", "http://localhost:5000"))
     a = ap.parse_args()
-    prefix = model_prefix()
+    name = registered_model()
+    client = MlflowClient(a.tracking_uri)
     s3 = boto3.client("s3", endpoint_url=a.s3_endpoint, region_name="us-east-1")
-
-    if a.archive:
-        Path(a.archive).mkdir(parents=True, exist_ok=True)
-        for name in ("history.jsonl", "monitor_state.json", "champion.json"):
-            try:
-                s3.download_file(BUCKET, f"{prefix}/{name}", str(Path(a.archive) / name))
-            except s3.exceptions.ClientError:
-                pass
 
     subprocess.run(["kubectl", "exec", "-n", "pipeline", "rabbitmq-server-0", "-c", "rabbitmq", "--",
                     "rabbitmqctl", "purge_queue", "eurosat-retrain"], check=True, capture_output=True)
-    keys = [f"{prefix}/{n}" for n in ("champion.json", "candidate.json", "history.jsonl", "monitor_state.json")]
-    for page in s3.get_paginator("list_objects_v2").paginate(Bucket=BUCKET, Prefix=f"{prefix}/monitor/"):
+
+    model = get_model(client, name)
+    if a.archive:
+        archive(client, s3, name, model, Path(a.archive))
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    if model and client.search_model_versions(f"name='{name}'", max_results=1):
+        new = (a.name or f"{name}-archived-{stamp}") if a.archive else f"{name}-discarded-{stamp}"
+        client.rename_registered_model(name, new)
+        print(f"registered model {name} -> {new}")
+    elif model:  # created but never got a version (a Job failed between create and register)
+        client.delete_registered_model(name)
+
+    keys = []
+    for page in s3.get_paginator("list_objects_v2").paginate(Bucket=STATE_BUCKET, Prefix=f"{name}/"):
         keys += [o["Key"] for o in page.get("Contents", [])]
-    for key in keys:
-        s3.delete_object(Bucket=BUCKET, Key=key)
-    print(f"reset {prefix}: {len(keys)} objects removed, queue purged")
+    for i in range(0, len(keys), 1000):
+        s3.delete_objects(Bucket=STATE_BUCKET, Delete={"Objects": [{"Key": k} for k in keys[i:i + 1000]]})
+    print(f"reset {name}: {len(keys)} monitor objects removed, queue purged")
 
 
 if __name__ == "__main__":

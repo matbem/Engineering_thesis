@@ -34,7 +34,9 @@ def x4_seed(seed, blocks):
     finally:
         time.sleep(3)
         watcher.terminate()
-    subprocess.run([PY, str(ROOT / "experiments/x4/reset_pipeline.py"), "--archive", str(out / "lineage")], check=True)
+    # the seed's lineage stays browsable in MLflow as registered model eurosat-<run id>
+    subprocess.run([PY, str(ROOT / "experiments/x4/reset_pipeline.py"), "--archive", str(out / "lineage"),
+                    "--name", f"eurosat-{run_id}"], check=True)
     subprocess.run([PY, str(ROOT / "experiments/phases.py"), str(out)], check=True)
 
 

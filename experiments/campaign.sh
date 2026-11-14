@@ -17,6 +17,8 @@ cd "$(dirname "$0")/.."
 source versions.env
 PY=.venv/bin/python
 RUN_X="$PY experiments/run_x.py"
+# Code tag of the campaign: set after the rehearsal (git tag $CODE_TAG); a code change needs a new tag.
+CODE_TAG=measure-v2
 
 DAY1_STEPS="l1_setup e1 e1_b1 e2_l2 e2_warmpod e2_l1 l1_teardown quickcheck e7 e8 e3b snapshot e3a"
 DAY2_STEPS="e5 snapshot"
@@ -84,18 +86,21 @@ preflight() {
   [ "$(kubectl config current-context)" = thesis ] || die "kubectl context is not thesis"
   (echo >/dev/tcp/127.0.0.1/9090) 2>/dev/null || die "no Prometheus port-forward: source scripts/dev-env.sh"
   (echo >/dev/tcp/127.0.0.1/3000) 2>/dev/null || die "no Grafana port-forward: source scripts/dev-env.sh"
+  # MLflow is on the training and promotion path (registry: champion / candidate aliases, decision log)
+  (echo >/dev/tcp/127.0.0.1/5000) 2>/dev/null || die "no MLflow port-forward: source scripts/dev-env.sh"
+  curl -sf --max-time 5 http://localhost:5000/health >/dev/null || die "MLflow /health failed"
   [ -n "${AWS_ACCESS_KEY_ID:-}" ] || die "AWS_ACCESS_KEY_ID unset: source scripts/dev-env.sh"
   [ -s secrets/grafana-token ] || die "no Grafana token: $PY experiments/grafana.py token"
   if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     [ $DRY = 1 ] && log "WARN: uncommitted changes (allowed in --dry)" || die "git status not clean"
   fi
-  # The code must be what measure-v1 tagged: HEAD = the tag plus result commits only (each step commits its
+  # The code must be what $CODE_TAG tagged: HEAD = the tag plus result commits only (each step commits its
   # results, so HEAD moves past the tag after the first step; retry and day2 must still pass).
-  if ! git rev-parse -q --verify refs/tags/measure-v1 >/dev/null \
-     || ! git merge-base --is-ancestor measure-v1 HEAD \
-     || ! git diff --quiet measure-v1 HEAD -- . ':(exclude,glob)experiments/**/results/**'; then
-    [ $DRY = 1 ] && log "WARN: code is not tag measure-v1 (allowed in --dry)" \
-      || die "code differs from tag measure-v1 (git tag measure-v1 after the rehearsal; code change -> measure-v2)"
+  if ! git rev-parse -q --verify "refs/tags/$CODE_TAG" >/dev/null \
+     || ! git merge-base --is-ancestor "$CODE_TAG" HEAD \
+     || ! git diff --quiet "$CODE_TAG" HEAD -- . ':(exclude,glob)experiments/**/results/**'; then
+    [ $DRY = 1 ] && log "WARN: code is not tag $CODE_TAG (allowed in --dry)" \
+      || die "code differs from tag $CODE_TAG (git tag $CODE_TAG after the rehearsal; a code change needs a new tag)"
   fi
   kubectl -n monitoring scale deploy monitoring-grafana-image-renderer --replicas=0 >/dev/null
   # Node memory: the minikube container's cgroup limit is the real ceiling (node allocatable shows the host).
