@@ -20,6 +20,9 @@ for image in "$trainer" "$predictor"; do
   fi
 done
 
+# MLflow holds the registry (champion / candidate aliases): every training Job and every monitor decision needs it.
+kubectl -n pipeline rollout status deploy/mlflow --timeout=60s >/dev/null || { echo "deploy/mlflow is not rolled out"; exit 1; }
+
 .venv/bin/python experiments/run_x.py warmup
 
 for _ in $(seq 300); do

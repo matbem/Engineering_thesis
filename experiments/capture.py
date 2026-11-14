@@ -2,7 +2,7 @@
 """Captures the Grafana panels of a finished run (plan-campaign CP9.5) and optionally a TSDB snapshot.
 
   capture.py --run-dir experiments/x3b/results/x3b-...      PNG + CSV of every panel listed for the run's experiment
-  capture.py --snapshot                                  Prometheus TSDB snapshot -> experiments/snapshots/<date>/
+  capture.py --snapshot                                  Prometheus TSDB snapshot + MLflow DB -> experiments/snapshots/<date>/
                                                          (gitignored; ~1.3 GB, copied from the PVC on the node)
   capture.py --check --from-s 3600                       run every panel query once, report errors / no data
 
@@ -149,6 +149,18 @@ def prometheus_host_path():
     return kubectl("get", "pv", pv, "-o", "jsonpath={.spec.hostPath.path}") + "/prometheus-db"
 
 
+def mlflow_backup(dest):
+    """Online SQLite backup of the MLflow backend store (runs, registered models, aliases, decision log).
+    minikube delete destroys the PVC, so this copy is the only one (docs/spikes.md ML0.7)."""
+    kubectl("-n", "pipeline", "exec", "deploy/mlflow", "-c", "mlflow", "--", "python", "-c",
+            "import sqlite3; s=sqlite3.connect('/data/mlflow.db'); d=sqlite3.connect('/tmp/backup.db'); s.backup(d); d.close()")
+    with open(dest, "wb") as f:
+        subprocess.run(["kubectl", "-n", "pipeline", "exec", "deploy/mlflow", "-c", "mlflow", "--", "cat", "/tmp/backup.db"],
+                       stdout=f, check=True)
+    kubectl("-n", "pipeline", "exec", "deploy/mlflow", "-c", "mlflow", "--", "rm", "-f", "/tmp/backup.db")
+    print(f"mlflow: {dest} ({dest.stat().st_size / 1e6:.1f} MB)")
+
+
 def snapshot():
     name = json.load(urllib.request.urlopen(urllib.request.Request(
         f"{PROMETHEUS}/api/v1/admin/tsdb/snapshot", method="POST"), timeout=300))["data"]["name"]
@@ -162,6 +174,7 @@ def snapshot():
     subprocess.run(["docker", "exec", NODE, "rm", "-rf", f"{src}/{name}"], check=True)
     size = sum(f.stat().st_size for f in (dest / name).rglob("*") if f.is_file()) / 1e6
     print(f"snapshot: {dest / name} ({size:.0f} MB)")
+    mlflow_backup(dest / f"{name}-mlflow.db")
     print(f"  check: docker run --rm --user $(id -u) -p 9091:9090 -v {dest / name}:/prometheus quay.io/prometheus/prometheus:v3.14.0-distroless "
           "--storage.tsdb.path=/prometheus --config.file=/etc/prometheus/prometheus.yml")
 
