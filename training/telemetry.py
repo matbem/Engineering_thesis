@@ -1,7 +1,6 @@
 """Live training metrics for Prometheus, shown on the Grafana dashboard.
 
-Scraped every 10 s via manifests/platform/monitoring/trainer-podmonitor.yaml. Best-effort, like
-MLflow: if the port cannot be opened the Job still trains, just without live metrics.
+Scraped every 10 s via manifests/platform/monitoring/trainer-podmonitor.yaml. Best-effort: if the port cannot be opened the Job still trains, just without live metrics.
 
 Cold-start timestamps are absolute epoch seconds, so the 10 s scrape does not limit their precision.
 They are also logged as one-line JSON, which experiments/podwatch.py keeps after the pod is gone.
@@ -41,6 +40,7 @@ _quota = Gauge("eurosat_cpu_quota_cores", "Whole cores allowed by the cgroup CPU
 
 _block = None
 _epochs = None
+_durations = {}
 
 
 def _log(event, **fields):
@@ -79,7 +79,13 @@ def phase(name):
         _phase.labels(_block, name).set(0)
         _phase_seconds.labels(_block, name).set(t1 - t0)
         _phase_end.labels(_block, name).set(t1)
+        _durations[name] = t1 - t0
         _log("phase", block=_block, phase=name, start=round(t0, 3), end=round(t1, 3))
+
+
+def durations():
+    """{phase: seconds} of the finished phases of this Job (logged to the MLflow run at the end)."""
+    return dict(_durations)
 
 
 def epoch(number):
