@@ -427,3 +427,12 @@ champion lookup + run start), upload 0.8–0.9 s (two artifacts to S3 + version)
   `method.redelivered and already_deployed()` ("redelivered but already deployed, acking", Job 15 s), no
   retraining, no new version. (Killing the pod between deploy and ack is a ~1 s window.)
 - **ML7.5** `pytest`: 109 passed. `ruff`: no new findings in the changed files (the repo was not clean before).
+- **ML5** `campaign.sh day2 --dry`: preflight passed with the new MLflow `/health` and `deploy/mlflow` gates; the
+  `snapshot` step wrote `<snapshot>-mlflow.db` (1.2 MB) next to the TSDB snapshot. The first try found a bug
+  (`reset_pipeline.py` used `DeleteObjects`, which MinIO 2024-12 rejects with `MissingContentMD5` because boto3 1.43
+  sends CRC32; fixed: one `delete_object` per key). The retry failed outside this plan: the driver's default
+  `--quiescence-timeout-s 900` expired while the seed-0 bootstrap Job was still training (~25 min on the swapping
+  host, ~11 min normally). The rest was checked directly on real lineages: `reset_pipeline.py --archive DIR --name
+  eurosat-x4-seed0-…` wrote `versions.json`, `training_runs.csv`, `decisions.csv` (3 decision runs for the ML7
+  lineage, none for seed 0), `monitor_state.json` and renamed the model; `eurosat` was recreated at v1 by the next
+  bootstrap (after ML3 and after ML7.3). **Re-run `campaign.sh day2 --dry` on a host without swap pressure.**
