@@ -29,6 +29,7 @@ unset _forwards _svc _local _remote fw
 # --- env + mc ------------------------------------------------------------------------------
 export AWS_ACCESS_KEY_ID=$(kubectl get secret minio-creds -n pipeline -o jsonpath='{.data.AWS_ACCESS_KEY_ID}' | base64 -d)
 export AWS_SECRET_ACCESS_KEY=$(kubectl get secret minio-creds -n pipeline -o jsonpath='{.data.AWS_SECRET_ACCESS_KEY}' | base64 -d)
+# host-side MLflow clients (experiments/x4/reset_pipeline.py, the champion helper below)
 export MLFLOW_S3_ENDPOINT_URL=http://localhost:9000
 export MLFLOW_TRACKING_URI=http://localhost:5000
 mc alias set local http://localhost:9000 "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY" >/dev/null
@@ -40,7 +41,7 @@ mc alias set local http://localhost:9000 "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCES
   docker image inspect "$PREDICTOR_IMAGE" >/dev/null 2>&1 || docker build -q -t "$PREDICTOR_IMAGE" predictor/
   # Context = just the files it copies: the repo root also holds data/ and .venv/
   docker image inspect "$MONITOR_IMAGE" >/dev/null 2>&1 \
-    || tar -c monitor/Dockerfile monitor/app.py training/compare_and_deploy.py \
+    || tar -c monitor/Dockerfile monitor/app.py training/compare_and_deploy.py training/registry.py \
        | docker build -q -t "$MONITOR_IMAGE" -f monitor/Dockerfile -
   docker image inspect "$VRESIZER_IMAGE" >/dev/null 2>&1 || docker build -q -t "$VRESIZER_IMAGE" vresizer/
 )
@@ -80,7 +81,16 @@ predict() {   # predict [request.json]  -> prediction + total time (Content-Type
 }
 lastjob() { kubectl -n pipeline get jobs -l scaledjob.keda.sh/name=eurosat-train --sort-by=.metadata.creationTimestamp -o name | tail -1; }
 trainlog() { kubectl -n pipeline logs -f "$(lastjob)" | grep -vE 'git|GIT|Deprecation|torch.onnx|^$|^ +-|^Example|^All git|^This initial|\$GIT'; }
-champion() { mc cat "local/models/$MODEL_PREFIX/champion.json"; echo; }
+# champion [alias]  -> "<block> v<version> acc <static test accuracy> <storageUri>" from the MLflow Model Registry
+champion() {
+  curl -s "$MLFLOW_TRACKING_URI/api/2.0/mlflow/registered-models/alias?name=$REGISTERED_MODEL&alias=${1:-champion}" | python3 -c '
+import json, sys
+r = json.load(sys.stdin)
+if "model_version" not in r:
+    sys.exit("none (" + str(r.get("error_code")) + "); the first block sent by the driver bootstraps a champion")
+v = r["model_version"]; t = {x["key"]: x["value"] for x in v.get("tags", [])}
+print(t.get("block"), "v" + v["version"], "acc", t.get("static_test_accuracy"), t.get("storage_uri", v.get("source")))'
+}
 
 # --- summary -------------------------------------------------------------------------------
 _sec() { kubectl -n "${3:-pipeline}" get secret "$1" -o jsonpath="{.data.$2}" | base64 -d; }
@@ -94,12 +104,10 @@ MinIO       http://localhost:9001    $(_sec minio rootUser) / $(_sec minio rootP
 Monitor     http://$IP:30081/targets  (no login)
 Predict     http://$IP:$PORT  Host: $HOST
 
-helpers:  block 02 [03 ...] | trainlog | champion | predict [file] | lastjob
+helpers:  block 02 [03 ...] | trainlog | champion [candidate] | predict [file] | lastjob
 EOF
 _ready='{.status.conditions[?(@.type=="Ready")].status}'
 echo "ScaledJob ready=$(kubectl -n pipeline get scaledjob eurosat-train -o jsonpath="$_ready" 2>/dev/null)"
 echo "ISVC      ready=$(kubectl -n models get isvc eurosat -o jsonpath="$_ready" 2>/dev/null || echo absent)"
-mc stat -q "local/models/$MODEL_PREFIX/champion.json" >/dev/null 2>&1 \
-  && echo "champion  $(mc cat "local/models/$MODEL_PREFIX/champion.json" | python3 -c 'import json,sys; c=json.load(sys.stdin); print(c["block"], c.get("static_test_accuracy"))')" \
-  || echo "champion  none yet (the first block sent by the driver will create it)"
+echo "champion  $REGISTERED_MODEL $(champion 2>&1)"
 unset -f _sec; unset _ready
