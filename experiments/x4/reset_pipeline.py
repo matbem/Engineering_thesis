@@ -114,8 +114,8 @@ def main():
     keys = []
     for page in s3.get_paginator("list_objects_v2").paginate(Bucket=STATE_BUCKET, Prefix=f"{name}/"):
         keys += [o["Key"] for o in page.get("Contents", [])]
-    for i in range(0, len(keys), 1000):
-        s3.delete_objects(Bucket=STATE_BUCKET, Delete={"Objects": [{"Key": k} for k in keys[i:i + 1000]]})
+    for key in keys:  # not delete_objects: MinIO 2024-12 wants Content-MD5, boto3 >= 1.36 sends CRC32 instead
+        s3.delete_object(Bucket=STATE_BUCKET, Key=key)
     print(f"reset {name}: {len(keys)} monitor objects removed, queue purged")
 
 
