@@ -280,3 +280,26 @@ an `s3://mlflow/...` model before X1–X3; tag `measure-v2` after the rehearsal.
 
 1. ML0 spikes (half a day) → report. 2. ML1–ML4 with unit tests (one day). 3. ML5–ML6, then ML7 on the cluster.
 4. ML8–ML9. 5. Mateusz: rehearsal (`campaign.sh day1 --dry`, `day2 --dry`), tag `measure-v2`, re-run the campaign.
+
+---
+
+## Status 2026-11-14 (implemented; evidence in `docs/spikes.md` "MLflow registry spikes" and "ML3 / ML7")
+
+Deviations from the plan: MLflow pinned to **3.17.2** everywhere (not 3.16.x): the trainer image already had
+`mlflow-skinny==3.17.2`, so its pip layers stay byte-identical to 0.7; server upgraded with an `mlflow db upgrade`
+initContainer. Run inputs use `MlflowClient.log_inputs` with a `Dataset` entity (`mlflow.data` needs pandas).
+"Alias missing" is the generic `INVALID_PARAMETER_VALUE`, so it is matched on code **and** message.
+Work was committed on `measurement-campaign` (not a new branch), one commit per workstream.
+
+Numbers for the thesis text (9.4):
+
+- Per-Job MLflow overhead on the measured path: `import mlflow` +0.62 s in the `imports` phase of every Job (5 reps,
+  0.59–0.64 s); champion alias lookup ~15 ms; full Jobs only: run start + params + input inside `load_data`, two
+  artifacts + version in `upload` (0.8–0.9 s total phase), alias move in `deploy` (0.44–0.5 s total phase).
+- An MLflow outage fails a training Job in ~40 s and the message is redelivered; the monitor answers 500.
+- Open: promotion was not observed on the cluster during acceptance (only rollbacks; SLO breaches on a swapping host).
+
+Left for Mateusz: rehearsal (`campaign.sh day1 --dry`, `day2 --dry`), bootstrap of a champion before day 1
+(`campaign-runbook.md` §2), tag `measure-v2`, campaign; `Results_analysis/make_analysis.py` run directories;
+`.git/config` submodule `third_party/Kronos` + `.git/modules/third_party` (not removed, needs your decision);
+the stale `minio-creds` secret in namespace `models` (no longer written by `06-minio.sh`, still on the cluster).

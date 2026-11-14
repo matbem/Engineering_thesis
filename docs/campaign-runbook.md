@@ -20,13 +20,24 @@ you want: swap the roles (60 s as the main window, ~7.4 h, too long for day 1), 
 ```bash
 cd ~/Enigneering_thesis
 tmux new -s campaign                      # or: tmux attach -t campaign
-source scripts/dev-env.sh                 # port-forwards (Prometheus 9090, Grafana 3000, RabbitMQ, MinIO), AWS_*
+source scripts/dev-env.sh                 # port-forwards (Prometheus 9090, Grafana 3000, MLflow 5000, RabbitMQ, MinIO), AWS_*
 ```
 
 Close the browser, IDE indexers etc.: the host had 5 GiB of swap in use. `campaign.sh` preflight warns about swap
 and refuses to start with < 8.6 GiB free in the minikube container (`docker stats thesis`).
 
 ## 2. Rehearsal (`--dry`), then freeze the code
+
+**Since measure-v2 (MLflow registry, `docs/plan-mlflow-registry.md`): bootstrap a champion first.** The ISVC must
+serve a model registered in MLflow (`s3://mlflow/...`) before X1–X3, and the old `s3://models/...` state is not read
+any more. Once, before the rehearsal (~12 min):
+
+```bash
+.venv/bin/python experiments/x4/reset_pipeline.py          # renames a leftover "eurosat" model, clears monitor state
+.venv/bin/python experiments/driver.py --run-id bootstrap --blocks 0-0 --results-dir /tmp   # monitor publishes block_00
+trainlog                                                    # dev-env helper: follow the bootstrap Job to the end
+champion                                                    # dev-env helper: block_00 v1 acc … s3://mlflow/…
+```
 
 ```bash
 systemd-inhibit --what=sleep:idle:handle-lid-switch --why=thesis-campaign \
@@ -70,10 +81,11 @@ After a clean rehearsal remove the dry results in one commit, commit the code, t
 git rm -r -q $(git log --format= --name-only --grep='^results: .*-dry ' | cut -d/ -f1-3 | sort -u)
 git commit -m "Remove campaign rehearsal results"
 git add -A && git commit -m "Measurement campaign: open-loop load, capture, campaign runner"   # review git status first
-git tag measure-v1
+git tag measure-v2
 ```
 
-From here on: **no code changes**. Any change → new tag (`measure-v2`) and a note in `docs/versions.md`.
+From here on: **no code changes**. Any change → new tag (`measure-v3`, set `CODE_TAG` in `campaign.sh`) and a note in
+`docs/versions.md`. (`measure-v1` = the first campaign, JSON lineage state in `s3://models/`.)
 
 ## 3. Day 1 (~8 h of measurement)
 
@@ -86,7 +98,7 @@ Steps and rough durations (plan schedule, E3a with W = 4.5 s):
 
 | Step | Command it runs | Time |
 |---|---|---|
-| preflight | clean git, code = tag `measure-v1` (result commits on top are fine), memory, renderer at 0, `warmup_gate.sh` | 5 min |
+| preflight | clean git, code = tag `measure-v2` (result commits on top are fine), MLflow `/health`, memory, renderer at 0, `warmup_gate.sh` (incl. `deploy/mlflow` rolled out) | 5 min |
 | `l1_setup` | `l1_image.sh setup` (registry on the node, workloads → `localhost:5000/…`) | 1 min |
 | `e1` | `x1 --levels L2,L1,L3 --batch 16 --reps 20` (interleaved per rep) | ~1 h |
 | `e1_b1` | `x1 --levels L2,L3 --batch 1 --reps 10` | ~20 min |
@@ -96,7 +108,7 @@ Steps and rough durations (plan schedule, E3a with W = 4.5 s):
 | `e7` | `x6 --reps 1 --infeasible 1` | ~15 min |
 | `e8` | `x7 --conditions S2,Smax,C1,C2 --reps 5` (interleaved) | ~2 h |
 | `e3b` | `x3b --runs 3` (levels 1/60 … 3 req/s, 240 s each, up and down) | ~2.3 h |
-| `snapshot` | `capture.py --snapshot` → `experiments/snapshots/<date>/` (~1.2 GB, gitignored) | 2 min |
+| `snapshot` | `capture.py --snapshot` → `experiments/snapshots/<date>/` (~1.2 GB, gitignored) + `<name>-mlflow.db` (SQLite backup: runs, registry; `minikube delete` destroys the PVC) | 2 min |
 | `e3a` | `x3a --w-s 4.5 --control-point 1 --w-control-s 57.5` | ~1.6 h |
 
 While it runs: Grafana http://localhost:3000 → dashboards "Thesis: serving", "Thesis: reserved vs used
@@ -115,6 +127,9 @@ systemd-inhibit --what=sleep:idle:handle-lid-switch --why=thesis-campaign \
 ```
 
 `e5` = `x4 --seeds 0,1,2` (each seed resets the lineage and runs blocks 0–20 through the driver), then a snapshot.
+After each seed `reset_pipeline.py --archive <run>/lineage --name eurosat-<run id>` writes `versions.json`,
+`training_runs.csv`, `decisions.csv`, `monitor_state.json` and renames the registered model, so every seed's lineage
+stays browsable in the MLflow UI (Models → `eurosat-x4-seed…`); the next seed recreates `eurosat` at version 1.
 A host sleep or a stalled block is written to `blocks.csv` (`warning`) and the log, not aborted: if a seed has
 a warning, re-run that seed in the buffer (`.venv/bin/python experiments/run_x.py x4 --seeds 1`, then
 `capture.py --run-dir …` and commit by hand).
@@ -130,6 +145,9 @@ a warning, re-run that seed in the buffer (`.venv/bin/python experiments/run_x.p
   `run_x.py serving-config` (target/window/maxReplicas, canary off), `minReplicas` 0,
   ScaledJob `BENCH_MAX_STEPS=0`, `SKIP_DEPLOY=0`, `EVAL_STATIC=1`, CPU 2 / 5Gi, label `thesis.agh/vresize: "on"`
   (`kubectl -n pipeline get scaledjob eurosat-train -o yaml`). After an L1 failure: `experiments/l1_image.sh teardown`.
+- MLflow down or unreachable: training Jobs fail and their message is redelivered, `/targets` answers 500 (never
+  `no_champion`). `kubectl -n pipeline rollout status deploy/mlflow`, then `curl localhost:5000/health`. Which model
+  serves: `champion` / `champion candidate` (dev-env helpers), or the MLflow UI → Models → `eurosat`.
 
 ## 6. Useful single commands
 

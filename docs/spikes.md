@@ -396,3 +396,34 @@ call adds 36 MiB RSS (77 → 113 MiB for the monitor's import set). New limit 51
 `99-verify.sh` fails on: cert-manager v1.21.1 installed (pin v1.21.2); `config-autoscaler` has no explicit
 `enable-scale-to-zero` / `scale-to-zero-grace-period` / `stable-window` keys (only `_example`; the effective defaults
 equal the pinned values); the metrics-server addon is missing.
+
+## ML3 / ML7 Acceptance on the cluster (2026-11-14)
+
+Trainer `0.8`, monitor `0.5`, MLflow `v3.17.2`. The host was swapping (7 of 8 GiB swap in use) during all of it:
+train phases took ~1100 s and evaluate ~350–390 s, ~3× the measure-v1 Jobs (block_18: 381 s / 112 s). The
+evaluate phase makes no MLflow call, so this is host memory pressure, not MLflow. Close other applications before
+the campaign (the runbook's swap warning). The MLflow-touching phases of a full Job: load_data 0.9–2.1 s (data +
+champion lookup + run start), upload 0.8–0.9 s (two artifacts to S3 + version), deploy 0.44–0.5 s (ISVC patch + alias).
+
+- **ML3 full Job** (block_00, empty registry): run FINISHED in `eurosat-training` with params, the block as dataset
+  input, `train_loss`/`train_accuracy` per epoch, `static_test_accuracy`, `phase_*_s`, `imports_s`; artifacts
+  `serve/model.onnx`, `train/state_dict.pt`; `eurosat` v1 `status=bootstrap`, alias `champion`; ISVC Ready on
+  `s3://mlflow/8/<run>/artifacts/serve`. **Bench Job** (`BENCH_MAX_STEPS=1`, block_01): load_data 0.5 s incl. loading
+  the champion through the registry; no run, no version.
+- **ML7.1 loop** (`reset_pipeline.py`, then `driver.py --blocks 0-5`): blocks 0–5 are all `clean`, so the monitor
+  never retrained by itself; three candidates were forced with retrain messages (block_01, _02, _03). Decisions:
+  v2 on block_02 (b=54, c=24, p=0.0009) and v3 on block_03 (b=46, c=19, p=0.0011) better but rejected by the SLO
+  (candidate p95 2769 / 2916 ms > 2000 ms, slow host); v4 on block_05 rejected as not significant (p=0.11, SLO
+  temporarily 5000 ms for that block, reverted). `eurosat-decisions` matches the driver's `decisions.jsonl` one to
+  one; every candidate has `parent_version=1`, `status=rejected` and its `decision.*` tags. **Promotion was not
+  observed on the cluster** (unit-tested; the ISVC patch is the unchanged measure-v1 code).
+- **ML7.2** rollback then a new candidate: after v2's rollback (`canaryTrafficPercent: 0`) v3's split was
+  `prev` = revision 00144 = v1's `storage_uri`, `latest` = v3: the canary splits against the champion version.
+- **ML7.3** outage (`scale deploy/mlflow --replicas=0`, retrain for block_00): `/targets` → HTTP 500 (not
+  `no_champion`); Job failed 39 s after start (`MlflowException` on the champion alias), redelivered Job failed too,
+  alias and ISVC unchanged. After scaling back to 1 the next Job succeeded. Note: a host `kubectl port-forward
+  svc/mlflow` dies with the pod; re-source `dev-env.sh`.
+- **ML7.4** redelivery after deploy, done deterministically: the redelivered block_00 message hit
+  `method.redelivered and already_deployed()` ("redelivered but already deployed, acking", Job 15 s), no
+  retraining, no new version. (Killing the pod between deploy and ack is a ~1 s window.)
+- **ML7.5** `pytest`: 109 passed. `ruff`: no new findings in the changed files (the repo was not clean before).

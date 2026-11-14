@@ -35,7 +35,7 @@ cluster/03-knative.sh               # or run one step directly
 | `04-kserve.sh` | KServe CRDs, controller, ClusterServingRuntimes | 01, 03 |
 | `05-keda.sh` | KEDA + its ServiceMonitors | 02 |
 | `06-minio.sh` | MinIO, buckets, `minio-creds` secret | 00 |
-| `07-mlflow.sh` | MLflow image build + deployment | 06 |
+| `07-mlflow.sh` | MLflow image build + deployment (tracking server + model registry, SQLite, artifacts direct to `s3://mlflow`; `mlflow db upgrade` initContainer) | 06 |
 | `08-rabbitmq.sh` | RabbitMQ operator + broker | 00 |
 | `99-verify.sh` | read-only health and version check | all |
 
@@ -68,8 +68,11 @@ kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80
 # Prometheus
 kubectl -n monitoring port-forward svc/monitoring-kube-prometheus-prometheus 9090:9090
 
-# MLflow
+# MLflow (experiments eurosat-training / eurosat-decisions, Models -> eurosat: aliases champion / candidate)
 kubectl -n pipeline port-forward svc/mlflow 5000:5000
+# Backup of the backend store (also part of experiments/capture.py --snapshot)
+kubectl -n pipeline exec deploy/mlflow -c mlflow -- python -c "import sqlite3; s=sqlite3.connect('/data/mlflow.db'); d=sqlite3.connect('/tmp/b.db'); s.backup(d)"
+kubectl -n pipeline exec deploy/mlflow -c mlflow -- cat /tmp/b.db > mlflow.db
 
 # RabbitMQ management UI
 kubectl -n pipeline port-forward svc/rabbitmq 15672:15672
