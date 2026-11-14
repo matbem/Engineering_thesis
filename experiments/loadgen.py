@@ -139,6 +139,11 @@ def ready_intervals(podevents_rows, namespace="models"):
     for p in pods.values():
         if "ready" not in p:
             continue
+        # Knative can delete a pod before it is Ready: kubelet then still reports Ready a moment after the
+        # deletionTimestamp (podwatch stamps terminating first). Such a pod never served; without this check
+        # it would count as Ready until not_ready, ~30 s of drain.
+        if any(e in p and p[e] < p["ready"] for e in ("terminating", "deleted")):
+            continue
         ends = [p[e] for e in ("terminating", "not_ready", "deleted") if e in p and p[e] >= p["ready"]]
         out.append((p["ready"], min(ends) if ends else math.inf))
     return sorted(out)
@@ -163,7 +168,7 @@ def main():
     a = ap.parse_args()
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from run_x import request_body, serving_target
+    from core import request_body, serving_target
     target = serving_target()
     a.out.mkdir(parents=True, exist_ok=True)
     rows = []

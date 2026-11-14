@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One quick figure per result directory, to judge the data before the campaign goes on (plan-campaign CP10.6).
 
-  quickcheck.py experiments/results/x1-... [more dirs]   -> <dir>/quickcheck.png + a few printed numbers
+  quickcheck.py experiments/x1/results/x1-... [more dirs]   -> <dir>/quickcheck.png + a few printed numbers
 
 x1: latency ECDF cold vs warm per level | x2: startup phases per level | x3a: P_cold per point vs exp(-lambda W)
 x3b: Ready pods and offered rate over time | x4: live accuracy per block | x6: resize row | x7: Job time per condition
@@ -134,11 +134,44 @@ def x4(d, ax):
 
 
 def x6(d, ax):
+    """Per-step throughput of each Job against time from its resize patch, with the resize milestones marked."""
     data = rows(d / "x6.csv")
-    ax.axis("off")
-    text = "\n".join(", ".join(f"{k}={v}" for k, v in r.items() if v not in ("", None)) for r in data)
-    ax.text(0, 1, text, va="top", family="monospace", fontsize=7, wrap=True)
-    return ""
+    bench = {}
+    for line in (d / "telemetry.jsonl").read_text().splitlines():
+        t = json.loads(line)
+        if t.get("telemetry") == "bench":
+            bench[t["pod"]] = t
+    marks = [("cgroup_s", "cgroup quota applied", ":"), ("threads_s", "torch threads changed", "--"),
+             ("pending_s", "PodResizePending: Infeasible", "-.")]
+    notes, dropped = [], 0
+    for r in data:
+        b = bench.get(r["pod"])
+        if not b:
+            notes.append(f"{r['kind']}: no bench telemetry")
+            continue
+        t_patch = float(r["t_patch"])
+        ends = np.array(b["step_ends"])
+        dt = np.diff(ends)
+        # The last batch of an epoch is partial (< batch_size images), so batch_size / dt overstates it: drop it.
+        full = dt > 0.6 * np.median(dt)
+        dropped += int((~full).sum())
+        ips = b["batch_size"] / dt[full]
+        line, = ax.plot((ends[1:] - t_patch)[full], ips, marker=".", linewidth=1,
+                        label=f"{r['kind']}: 2 -> {r['cpu_to']} CPU")
+        for key, label, style in marks:
+            if r.get(key):
+                ax.axvline(float(r[key]), color=line.get_color(), linestyle=style, linewidth=1,
+                           label=f"{r['kind']}: {label} ({float(r[key]):.2f} s)")
+        if r["kind"] == "feasible":
+            notes.append(f"{r['ips_before']} -> {r['ips_after']} img/s, threads +{r['threads_s']} s, "
+                         f"t90 {r['t90_s']} s, restarts {r['restarts']}")
+        else:
+            notes.append(f"infeasible: {r['pending_reason']} after {r['pending_s']} s, restarts {r['restarts']}")
+    ax.axvline(0, color="black", linewidth=1, label="resize patch (t = 0)")
+    ax.set_xlabel(f"time from resize patch [s]  ({dropped} partial end-of-epoch steps left out)")
+    ax.set_ylabel("images/s per training step")
+    ax.set_ylim(bottom=0)
+    return "; ".join(notes)
 
 
 def x7(d, ax):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Captures the Grafana panels of a finished run (plan-campaign CP9.5) and optionally a TSDB snapshot.
 
-  capture.py --run-dir experiments/results/x3b-...      PNG + CSV of every panel listed for the run's experiment
+  capture.py --run-dir experiments/x3b/results/x3b-...      PNG + CSV of every panel listed for the run's experiment
   capture.py --snapshot                                  Prometheus TSDB snapshot -> experiments/snapshots/<date>/
                                                          (gitignored; ~1.3 GB, copied from the PVC on the node)
   capture.py --check --from-s 3600                       run every panel query once, report errors / no data

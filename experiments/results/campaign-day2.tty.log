@@ -1,0 +1,235 @@
+2026-11-09 10:59:45 preflight (day2)
+2026-11-09 10:59:46 node memory: 6307 MiB used of 16384 MiB, need 8848 MiB free
+2026-11-09 10:59:46 WARN: host swap in use (2.8G): close other applications
+2026-11-09 11:00:33 preflight ok, git 704342e
+2026-11-09 11:00:34 START e5: .venv/bin/python experiments/run_x.py x4 --seeds 0,1,2
+reset eurosat-resnet50-online: 4 objects removed, queue purged
+block_00: none, 0 records in 0.0 s
+  {"block": "block_00", "decision": null, "retrain": "bootstrap", "drift": {"kind": "clean", "t": 0.0}}
+  waiting: training: monitor has a retrain in flight
+  waiting: predictor pods: 1 left, first eurosat-predictor-00130-deployment-5678c68fb6-bdj68
+block_01: champion, 1029 records in 64.2 s
+  {"block": "block_01", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9455782312925171, "p95_ms": 953.994, "mean_confidence": 0.9167418723493322}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00130-deployment-5678c68fb6-9d4hr
+block_02: champion, 1029 records in 64.8 s
+  {"block": "block_02", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9387755102040817, "p95_ms": 964.398, "mean_confidence": 0.9099598556206687}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00130-deployment-5678c68fb6-7mqmf
+block_03: champion, 1029 records in 64.7 s
+  {"block": "block_03", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9358600583090378, "p95_ms": 964.352, "mean_confidence": 0.9072921248867861}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00130-deployment-5678c68fb6-s784b
+block_04: champion, 1029 records in 64.4 s
+  {"block": "block_04", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9446064139941691, "p95_ms": 966.296, "mean_confidence": 0.9161747672293694}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00130-deployment-5678c68fb6-hn7t6
+block_05: champion, 1029 records in 64.7 s
+  {"block": "block_05", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9397473275024295, "p95_ms": 962.146, "mean_confidence": 0.9176603570739775}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00130-deployment-5678c68fb6-5kgmr
+block_06: champion, 1029 records in 64.5 s
+  {"block": "block_06", "decision": null, "retrain": null, "drift": {"kind": "haze", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9533527696793003, "p95_ms": 961.689, "mean_confidence": 0.9169488787303514}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00130-deployment-5678c68fb6-7wsnf
+block_07: champion, 1029 records in 64.7 s
+  {"block": "block_07", "decision": null, "retrain": null, "drift": {"kind": "haze", "t": 0.1333}, "champion": {"n": 1029, "accuracy": 0.9397473275024295, "p95_ms": 965.501, "mean_confidence": 0.9119321592984788}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00130-deployment-5678c68fb6-h8b6d
+block_08: champion, 1029 records in 64.5 s
+  {"block": "block_08", "decision": null, "retrain": null, "drift": {"kind": "haze", "t": 0.2667}, "champion": {"n": 1029, "accuracy": 0.9271137026239067, "p95_ms": 950.629, "mean_confidence": 0.9005517224239075}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00130-deployment-5678c68fb6-jt2qk
+block_09: champion, 1029 records in 64.7 s
+  {"block": "block_09", "decision": null, "retrain": null, "drift": {"kind": "haze", "t": 0.4}, "champion": {"n": 1029, "accuracy": 0.9115646258503401, "p95_ms": 973.936, "mean_confidence": 0.8807971977254971}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00130-deployment-5678c68fb6-g7fzl
+block_10: champion, 1029 records in 64.5 s
+  {"block": "block_10", "decision": null, "retrain": null, "drift": {"kind": "haze", "t": 0.5333}, "champion": {"n": 1029, "accuracy": 0.923226433430515, "p95_ms": 964.23, "mean_confidence": 0.8810970782654395}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00130-deployment-5678c68fb6-sbpkd
+block_11: champion, 1029 records in 64.6 s
+  {"block": "block_11", "decision": null, "retrain": "accuracy 0.8795 more than 0.05 below baseline 0.9456", "drift": {"kind": "haze", "t": 0.6667}, "champion": {"n": 1029, "accuracy": 0.8794946550048591, "p95_ms": 960.936, "mean_confidence": 0.856707051121227}}
+  waiting: training: monitor has a retrain in flight
+  waiting: predictor pods: 1 left, first eurosat-predictor-00131-deployment-57dd5955b5-67vbv
+block_12: shadow, 2056 records in 67.1 s
+  {"block": "block_12", "decision": {"evaluated_on": "block_12", "candidate_acc": 0.938715953307393, "champion_acc": 0.8404669260700389, "candidate_p95_ms": 985.829, "candidate_mean_confidence": 0.9483084992328042, "pairs": 1028, "b": 119, "c": 18, "p": 1.893231239957207e-19, "promoted": true, "candidate": "block_11"}, "retrain": null, "drift": {"kind": "haze", "t": 0.8}, "champion": {"n": 1028, "accuracy": 0.8404669260700389, "p95_ms": 983.534, "mean_confidence": 0.8332045999308505}}
+  waiting: predictor pods: 4 left, first eurosat-predictor-00130-deployment-5678c68fb6-5zhf2
+block_13: champion, 1028 records in 64.3 s
+  {"block": "block_13", "decision": null, "retrain": "accuracy 0.7383 < tau 0.85", "drift": {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}, "champion": {"n": 1028, "accuracy": 0.7383268482490273, "p95_ms": 963.174, "mean_confidence": 0.8605881465258302}}
+  waiting: training: monitor has a retrain in flight
+  waiting: predictor pods: 1 left, first eurosat-predictor-00132-deployment-57c67cfc45-sbp22
+block_14: shadow, 2056 records in 66.7 s
+  {"block": "block_14", "decision": {"evaluated_on": "block_14", "candidate_acc": 0.9445525291828794, "champion_acc": 0.7558365758754864, "candidate_p95_ms": 977.756, "candidate_mean_confidence": 0.953039921733192, "pairs": 1028, "b": 213, "c": 19, "p": 1.077520441367266e-42, "promoted": true, "candidate": "block_13"}, "retrain": null, "drift": {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}, "champion": {"n": 1028, "accuracy": 0.7558365758754864, "p95_ms": 977.528, "mean_confidence": 0.8663903342610667}}
+  waiting: predictor pods: 4 left, first eurosat-predictor-00131-deployment-57dd5955b5-qwg4h
+block_15: champion, 1028 records in 64.1 s
+  {"block": "block_15", "decision": null, "retrain": null, "drift": {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}, "champion": {"n": 1028, "accuracy": 0.9610894941634242, "p95_ms": 963.138, "mean_confidence": 0.954082648867763}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00132-deployment-57c67cfc45-9gzvq
+block_16: champion, 1028 records in 64.9 s
+  {"block": "block_16", "decision": null, "retrain": null, "drift": {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}, "champion": {"n": 1028, "accuracy": 0.9630350194552529, "p95_ms": 968.979, "mean_confidence": 0.958218860342113}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00132-deployment-57c67cfc45-bnh6z
+block_17: champion, 1028 records in 64.6 s
+  {"block": "block_17", "decision": null, "retrain": null, "drift": {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}, "champion": {"n": 1028, "accuracy": 0.9513618677042801, "p95_ms": 960.735, "mean_confidence": 0.9603677810050171}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00132-deployment-57c67cfc45-r6x9c
+block_18: champion, 1028 records in 64.4 s
+  {"block": "block_18", "decision": null, "retrain": "accuracy 0.3667 < tau 0.85", "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1028, "accuracy": 0.3667315175097276, "p95_ms": 958.19, "mean_confidence": 0.8414599515555665}}
+  waiting: training: monitor has a retrain in flight
+  waiting: predictor pods: 1 left, first eurosat-predictor-00133-deployment-f64556f7f-xg6jq
+block_19: shadow, 2056 records in 67.3 s
+  {"block": "block_19", "decision": {"evaluated_on": "block_19", "candidate_acc": 0.9737354085603113, "champion_acc": 0.3842412451361868, "candidate_p95_ms": 984.71, "candidate_mean_confidence": 0.9692473858304989, "pairs": 1028, "b": 610, "c": 4, "p": 1.736483621261925e-175, "promoted": true, "candidate": "block_18"}, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1028, "accuracy": 0.3842412451361868, "p95_ms": 981.077, "mean_confidence": 0.8368506912388458}}
+  waiting: predictor pods: 4 left, first eurosat-predictor-00132-deployment-57c67cfc45-mz24w
+block_20: champion, 1028 records in 64.8 s
+  {"block": "block_20", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1028, "accuracy": 0.9678988326848249, "p95_ms": 961.483, "mean_confidence": 0.9623841889608463}}
+done: /home/mateusz/Enigneering_thesis/experiments/results/x4-seed0-20261109-110034
+/home/mateusz/Enigneering_thesis/experiments/results/x4-seed0-20261109-110034/resources.csv
+reset eurosat-resnet50-online: 70 objects removed, queue purged
+request   n= 23  median    4.21 s  p95    5.28 s
+deploy    n=  4  median    3.30 s  p95   11.75 s
+training  n=  4  median    8.02 s  p95    8.18 s
+reset eurosat-resnet50-online: 4 objects removed, queue purged
+  waiting: predictor pods: 2 left, first eurosat-predictor-00133-deployment-f64556f7f-72p45
+block_00: none, 0 records in 0.0 s
+  {"block": "block_00", "decision": null, "retrain": "bootstrap", "drift": {"kind": "clean", "t": 0.0}}
+  waiting: training: monitor has a retrain in flight
+  waiting: predictor pods: 1 left, first eurosat-predictor-00134-deployment-75d8f55bb5-lsf9v
+block_01: champion, 1029 records in 65.4 s
+  {"block": "block_01", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9484936831875608, "p95_ms": 960.903, "mean_confidence": 0.9288998413306052}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00134-deployment-75d8f55bb5-ghj6n
+block_02: champion, 1029 records in 64.5 s
+  {"block": "block_02", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9397473275024295, "p95_ms": 967.283, "mean_confidence": 0.9163235926709208}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00134-deployment-75d8f55bb5-4smdz
+block_03: champion, 1029 records in 64.5 s
+  {"block": "block_03", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9329446064139941, "p95_ms": 965.314, "mean_confidence": 0.9194951954979244}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00134-deployment-75d8f55bb5-kv2cc
+block_04: champion, 1029 records in 64.2 s
+  {"block": "block_04", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9514091350826045, "p95_ms": 964.487, "mean_confidence": 0.9202397181439793}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00134-deployment-75d8f55bb5-rc8kv
+block_05: champion, 1029 records in 64.8 s
+  {"block": "block_05", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9358600583090378, "p95_ms": 952.939, "mean_confidence": 0.9216363131420722}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00134-deployment-75d8f55bb5-hsmht
+block_06: champion, 1029 records in 64.4 s
+  {"block": "block_06", "decision": null, "retrain": null, "drift": {"kind": "haze", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9368318756073858, "p95_ms": 958.837, "mean_confidence": 0.923565000295639}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00134-deployment-75d8f55bb5-t5d47
+block_07: champion, 1029 records in 64.8 s
+  {"block": "block_07", "decision": null, "retrain": null, "drift": {"kind": "haze", "t": 0.1333}, "champion": {"n": 1029, "accuracy": 0.9416909620991254, "p95_ms": 965.751, "mean_confidence": 0.9246688792726389}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00134-deployment-75d8f55bb5-2l2c6
+block_08: champion, 1029 records in 64.3 s
+  {"block": "block_08", "decision": null, "retrain": null, "drift": {"kind": "haze", "t": 0.2667}, "champion": {"n": 1029, "accuracy": 0.9290573372206026, "p95_ms": 959.953, "mean_confidence": 0.9098580185943025}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00134-deployment-75d8f55bb5-2rlnz
+block_09: champion, 1029 records in 64.7 s
+  {"block": "block_09", "decision": null, "retrain": null, "drift": {"kind": "haze", "t": 0.4}, "champion": {"n": 1029, "accuracy": 0.9096209912536443, "p95_ms": 953.017, "mean_confidence": 0.8961669028355614}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00134-deployment-75d8f55bb5-7wbh9
+block_10: champion, 1029 records in 64.8 s
+  {"block": "block_10", "decision": null, "retrain": null, "drift": {"kind": "haze", "t": 0.5333}, "champion": {"n": 1029, "accuracy": 0.9096209912536443, "p95_ms": 962.805, "mean_confidence": 0.9052984542181702}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00134-deployment-75d8f55bb5-fbndv
+block_11: champion, 1029 records in 64.7 s
+  {"block": "block_11", "decision": null, "retrain": "accuracy 0.8824 more than 0.05 below baseline 0.9485", "drift": {"kind": "haze", "t": 0.6667}, "champion": {"n": 1029, "accuracy": 0.8824101068999028, "p95_ms": 963.717, "mean_confidence": 0.8813147289412362}}
+  waiting: training: monitor has a retrain in flight
+  waiting: predictor pods: 1 left, first eurosat-predictor-00135-deployment-c88d8dcfc-4gcqh
+block_12: shadow, 2056 records in 66.5 s
+  {"block": "block_12", "decision": {"evaluated_on": "block_12", "candidate_acc": 0.9309338521400778, "champion_acc": 0.8667315175097277, "candidate_p95_ms": 988.042, "candidate_mean_confidence": 0.9435724518932257, "pairs": 1028, "b": 90, "c": 24, "p": 3.5862160099959105e-10, "promoted": true, "candidate": "block_11"}, "retrain": null, "drift": {"kind": "haze", "t": 0.8}, "champion": {"n": 1028, "accuracy": 0.8667315175097277, "p95_ms": 987.3, "mean_confidence": 0.873106618843074}}
+  waiting: predictor pods: 4 left, first eurosat-predictor-00134-deployment-75d8f55bb5-2rclb
+block_13: champion, 1028 records in 64.9 s
+  {"block": "block_13", "decision": null, "retrain": "accuracy 0.6907 < tau 0.85", "drift": {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}, "champion": {"n": 1028, "accuracy": 0.6906614785992218, "p95_ms": 965.969, "mean_confidence": 0.8767327367389712}}
+  waiting: training: monitor has a retrain in flight
+  waiting: predictor pods: 1 left, first eurosat-predictor-00136-deployment-7d9686b64d-jlgdw
+block_14: shadow, 2056 records in 67.2 s
+  {"block": "block_14", "decision": {"evaluated_on": "block_14", "candidate_acc": 0.9494163424124513, "champion_acc": 0.7188715953307393, "candidate_p95_ms": 981.505, "candidate_mean_confidence": 0.9459284936523623, "pairs": 1028, "b": 255, "c": 18, "p": 8.854730807250851e-55, "promoted": true, "candidate": "block_13"}, "retrain": null, "drift": {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}, "champion": {"n": 1028, "accuracy": 0.7188715953307393, "p95_ms": 979.436, "mean_confidence": 0.8775204616066082}}
+  waiting: predictor pods: 4 left, first eurosat-predictor-00135-deployment-c88d8dcfc-k7lgp
+block_15: champion, 1028 records in 64.7 s
+  {"block": "block_15", "decision": null, "retrain": null, "drift": {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}, "champion": {"n": 1028, "accuracy": 0.958171206225681, "p95_ms": 966.536, "mean_confidence": 0.9451278916592728}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00136-deployment-7d9686b64d-g7568
+block_16: champion, 1028 records in 64.6 s
+  {"block": "block_16", "decision": null, "retrain": null, "drift": {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}, "champion": {"n": 1028, "accuracy": 0.9630350194552529, "p95_ms": 959.608, "mean_confidence": 0.9528330345330072}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00136-deployment-7d9686b64d-dndrt
+block_17: champion, 1028 records in 64.6 s
+  {"block": "block_17", "decision": null, "retrain": null, "drift": {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}, "champion": {"n": 1028, "accuracy": 0.9610894941634242, "p95_ms": 957.559, "mean_confidence": 0.949163815535692}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00136-deployment-7d9686b64d-wkplq
+block_18: champion, 1028 records in 65.8 s
+  {"block": "block_18", "decision": null, "retrain": "accuracy 0.4212 < tau 0.85", "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1028, "accuracy": 0.42120622568093385, "p95_ms": 972.629, "mean_confidence": 0.7887483687803207}}
+  waiting: training: monitor has a retrain in flight
+  waiting: predictor pods: 1 left, first eurosat-predictor-00137-deployment-d7b68684d-n5hlm
+block_19: shadow, 2056 records in 67.1 s
+  {"block": "block_19", "decision": {"evaluated_on": "block_19", "candidate_acc": 0.9649805447470817, "champion_acc": 0.4396887159533074, "candidate_p95_ms": 981.975, "candidate_mean_confidence": 0.9622603597749996, "pairs": 1028, "b": 547, "c": 7, "p": 1.0509834069663898e-151, "promoted": true, "candidate": "block_18"}, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1028, "accuracy": 0.4396887159533074, "p95_ms": 980.842, "mean_confidence": 0.7885164906658552}}
+  waiting: predictor pods: 4 left, first eurosat-predictor-00136-deployment-7d9686b64d-f9cks
+block_20: champion, 1028 records in 64.1 s
+  {"block": "block_20", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1028, "accuracy": 0.9649805447470817, "p95_ms": 957.668, "mean_confidence": 0.9611684877410936}}
+done: /home/mateusz/Enigneering_thesis/experiments/results/x4-seed1-20261109-120802
+/home/mateusz/Enigneering_thesis/experiments/results/x4-seed1-20261109-120802/resources.csv
+reset eurosat-resnet50-online: 70 objects removed, queue purged
+request   n= 23  median    4.35 s  p95    5.25 s
+deploy    n=  4  median    3.16 s  p95    3.45 s
+training  n=  4  median    6.03 s  p95    7.82 s
+reset eurosat-resnet50-online: 4 objects removed, queue purged
+  waiting: predictor pods: 2 left, first eurosat-predictor-00137-deployment-d7b68684d-qjt9t
+block_00: none, 0 records in 0.0 s
+  {"block": "block_00", "decision": null, "retrain": "bootstrap", "drift": {"kind": "clean", "t": 0.0}}
+  waiting: training: monitor has a retrain in flight
+  waiting: predictor pods: 1 left, first eurosat-predictor-00138-deployment-6c4676c499-tgcqg
+block_01: champion, 1029 records in 64.0 s
+  {"block": "block_01", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9290573372206026, "p95_ms": 949.692, "mean_confidence": 0.8969273886365492}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00138-deployment-6c4676c499-pd6rj
+block_02: champion, 1029 records in 64.6 s
+  {"block": "block_02", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9319727891156463, "p95_ms": 959.126, "mean_confidence": 0.8970565216650189}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00138-deployment-6c4676c499-86z96
+block_03: champion, 1029 records in 64.5 s
+  {"block": "block_03", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9193391642371235, "p95_ms": 962.583, "mean_confidence": 0.892868178752699}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00138-deployment-6c4676c499-cjtml
+block_04: champion, 1029 records in 64.4 s
+  {"block": "block_04", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9271137026239067, "p95_ms": 963.244, "mean_confidence": 0.8974743755380429}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00138-deployment-6c4676c499-2ccn9
+block_05: champion, 1029 records in 64.7 s
+  {"block": "block_05", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.9436345966958212, "p95_ms": 960.99, "mean_confidence": 0.9006690209472608}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00138-deployment-6c4676c499-bqckd
+block_06: champion, 1029 records in 64.6 s
+  {"block": "block_06", "decision": null, "retrain": null, "drift": {"kind": "haze", "t": 0.0}, "champion": {"n": 1029, "accuracy": 0.923226433430515, "p95_ms": 958.173, "mean_confidence": 0.9000299491270638}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00138-deployment-6c4676c499-4jwbq
+block_07: champion, 1029 records in 66.4 s
+  {"block": "block_07", "decision": null, "retrain": null, "drift": {"kind": "haze", "t": 0.1333}, "champion": {"n": 1029, "accuracy": 0.9310009718172984, "p95_ms": 1069.178, "mean_confidence": 0.8993673324874585}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00138-deployment-6c4676c499-wmtdd
+block_08: champion, 1029 records in 64.8 s
+  {"block": "block_08", "decision": null, "retrain": null, "drift": {"kind": "haze", "t": 0.2667}, "champion": {"n": 1029, "accuracy": 0.9154518950437318, "p95_ms": 960.281, "mean_confidence": 0.884389919807195}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00138-deployment-6c4676c499-5kvp8
+block_09: champion, 1029 records in 64.5 s
+  {"block": "block_09", "decision": null, "retrain": null, "drift": {"kind": "haze", "t": 0.4}, "champion": {"n": 1029, "accuracy": 0.8999028182701652, "p95_ms": 953.544, "mean_confidence": 0.8624469438464579}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00138-deployment-6c4676c499-wfcd6
+block_10: champion, 1029 records in 64.8 s
+  {"block": "block_10", "decision": null, "retrain": "accuracy 0.8707 more than 0.05 below baseline 0.9291", "drift": {"kind": "haze", "t": 0.5333}, "champion": {"n": 1029, "accuracy": 0.8707482993197279, "p95_ms": 961.739, "mean_confidence": 0.8507459154832235}}
+  waiting: training: monitor has a retrain in flight
+  waiting: predictor pods: 1 left, first eurosat-predictor-00139-deployment-bdb6d7cfc-mdxdx
+block_11: shadow, 2058 records in 66.1 s
+  {"block": "block_11", "decision": {"evaluated_on": "block_11", "candidate_acc": 0.9504373177842566, "champion_acc": 0.8377065111758989, "candidate_p95_ms": 969.247, "candidate_mean_confidence": 0.9411603190345134, "pairs": 1029, "b": 138, "c": 22, "p": 9.840112302927012e-22, "promoted": true, "candidate": "block_10"}, "retrain": null, "drift": {"kind": "haze", "t": 0.6667}, "champion": {"n": 1029, "accuracy": 0.8377065111758989, "p95_ms": 973.688, "mean_confidence": 0.8352336146885961}}
+  waiting: predictor pods: 4 left, first eurosat-predictor-00138-deployment-6c4676c499-ndwzb
+block_12: champion, 1028 records in 64.1 s
+  {"block": "block_12", "decision": null, "retrain": null, "drift": {"kind": "haze", "t": 0.8}, "champion": {"n": 1028, "accuracy": 0.9241245136186771, "p95_ms": 966.1, "mean_confidence": 0.9300942037269068}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00139-deployment-bdb6d7cfc-ppksl
+block_13: champion, 1028 records in 64.6 s
+  {"block": "block_13", "decision": null, "retrain": "accuracy 0.7685 < tau 0.85", "drift": {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}, "champion": {"n": 1028, "accuracy": 0.7684824902723736, "p95_ms": 969.634, "mean_confidence": 0.8070037698351455}}
+  waiting: training: monitor has a retrain in flight
+  waiting: predictor pods: 1 left, first eurosat-predictor-00140-deployment-787f9959-frcs4
+block_14: shadow, 2056 records in 67.2 s
+  {"block": "block_14", "decision": {"evaluated_on": "block_14", "candidate_acc": 0.953307392996109, "champion_acc": 0.7675097276264592, "candidate_p95_ms": 979.016, "candidate_mean_confidence": 0.9433880064506012, "pairs": 1028, "b": 210, "c": 19, "p": 6.672370843527585e-42, "promoted": true, "candidate": "block_13"}, "retrain": null, "drift": {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}, "champion": {"n": 1028, "accuracy": 0.7675097276264592, "p95_ms": 980.419, "mean_confidence": 0.8106793572524642}}
+  waiting: predictor pods: 4 left, first eurosat-predictor-00139-deployment-bdb6d7cfc-r4hpb
+block_15: champion, 1028 records in 64.8 s
+  {"block": "block_15", "decision": null, "retrain": null, "drift": {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}, "champion": {"n": 1028, "accuracy": 0.9562256809338522, "p95_ms": 963.978, "mean_confidence": 0.9423473294432989}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00140-deployment-787f9959-6rh7v
+block_16: champion, 1028 records in 64.3 s
+  {"block": "block_16", "decision": null, "retrain": null, "drift": {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}, "champion": {"n": 1028, "accuracy": 0.9601167315175098, "p95_ms": 953.018, "mean_confidence": 0.9451552637008378}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00140-deployment-787f9959-b9g4b
+block_17: champion, 1028 records in 64.8 s
+  {"block": "block_17", "decision": null, "retrain": null, "drift": {"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}}, "champion": {"n": 1028, "accuracy": 0.958171206225681, "p95_ms": 959.49, "mean_confidence": 0.9419201548693245}}
+  waiting: predictor pods: 2 left, first eurosat-predictor-00140-deployment-787f9959-gs8kc
+block_18: champion, 1028 records in 65.4 s
+  {"block": "block_18", "decision": null, "retrain": "accuracy 0.2792 < tau 0.85", "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1028, "accuracy": 0.2791828793774319, "p95_ms": 964.319, "mean_confidence": 0.8584616068562181}}
+  waiting: training: monitor has a retrain in flight
+  waiting: predictor pods: 1 left, first eurosat-predictor-00141-deployment-6759f465db-7bzbd
+block_19: shadow, 2056 records in 67.6 s
+  {"block": "block_19", "decision": {"evaluated_on": "block_19", "candidate_acc": 0.953307392996109, "champion_acc": 0.28599221789883267, "candidate_p95_ms": 984.827, "candidate_mean_confidence": 0.9587328886823432, "pairs": 1028, "b": 698, "c": 12, "p": 1.1787311777884882e-188, "promoted": true, "candidate": "block_18"}, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1028, "accuracy": 0.28599221789883267, "p95_ms": 976.191, "mean_confidence": 0.8545534323741489}}
+  waiting: predictor pods: 4 left, first eurosat-predictor-00140-deployment-787f9959-24d9b
+block_20: champion, 1028 records in 65.1 s
+  {"block": "block_20", "decision": null, "retrain": null, "drift": {"kind": "clean", "t": 0.0}, "champion": {"n": 1028, "accuracy": 0.9610894941634242, "p95_ms": 970.99, "mean_confidence": 0.9639107890803991}}
+done: /home/mateusz/Enigneering_thesis/experiments/results/x4-seed2-20261109-131713
+/home/mateusz/Enigneering_thesis/experiments/results/x4-seed2-20261109-131713/resources.csv
+reset eurosat-resnet50-online: 70 objects removed, queue purged
+request   n= 23  median    4.37 s  p95    5.39 s
+deploy    n=  4  median    3.41 s  p95    4.28 s
+training  n=  4  median    4.36 s  p95    5.15 s
+2026-11-09 14:25:35 DONE e5 in 12301 s
+experiments/results/x4-seed0-20261109-110034/quickcheck.png  blocks 20, clock warnings 0
+2026-11-09 14:26:19 committed experiments/results/x4-seed0-20261109-110034
+experiments/results/x4-seed1-20261109-120802/quickcheck.png  blocks 20, clock warnings 0
+2026-11-09 14:27:02 committed experiments/results/x4-seed1-20261109-120802
+experiments/results/x4-seed2-20261109-131713/quickcheck.png  blocks 20, clock warnings 0
+2026-11-09 14:27:47 committed experiments/results/x4-seed2-20261109-131713
+2026-11-09 14:27:47 snapshot
+2026-11-09 14:27:51 finished: all steps ok

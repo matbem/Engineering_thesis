@@ -9,7 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "experiments"))
 import loadgen  # noqa: E402
-import run_x  # noqa: E402
+import core  # noqa: E402
 
 
 def test_schedule_count_includes_burnin():
@@ -51,18 +51,36 @@ def podevents(tmp_path, rows):
 ])
 def test_pull_seconds(tmp_path, detail, expected):
     podevents(tmp_path, [(100.0, detail), (100.5, 'Container image "kserve/storage-initializer" already present')])
-    assert run_x.pull_seconds(tmp_path, "eurosat-predictor", 99.0, wait_s=0) == expected
+    assert core.pull_seconds(tmp_path, "eurosat-predictor", 99.0, wait_s=0) == expected
 
 
 def test_pull_seconds_ignores_earlier_events(tmp_path):
     podevents(tmp_path, [(50.0, 'Successfully pulled image "x/eurosat-predictor:0.4" in 9s (9s including waiting)')])
-    assert run_x.pull_seconds(tmp_path, "eurosat-predictor", 99.0, wait_s=0) == ""
+    assert core.pull_seconds(tmp_path, "eurosat-predictor", 99.0, wait_s=0) == ""
 
 
 def test_l1_guard():
-    run_x.check_l1_pull("L2", 0, 0.0)
-    run_x.check_l1_pull("L1", 0, 7.5)
+    core.check_l1_pull("L2", 0, 0.0)
+    core.check_l1_pull("L1", 0, 7.5)
     with pytest.raises(SystemExit):
-        run_x.check_l1_pull("L1", 0, 0.068)
+        core.check_l1_pull("L1", 0, 0.068)
     with pytest.raises(SystemExit):
-        run_x.check_l1_pull("L1", 0, "")
+        core.check_l1_pull("L1", 0, "")
+
+
+def _pod_rows(pod, **events):
+    return [{"t": str(t), "namespace": "models", "pod": pod, "owner": "r", "event": e, "detail": ""}
+            for e, t in events.items()]
+
+
+def test_ready_intervals_ends_at_terminating():
+    rows = _pod_rows("a", ready=10.0, terminating=40.0, not_ready=70.0)
+    assert loadgen.ready_intervals(rows) == [(10.0, 40.0)]
+
+
+def test_ready_intervals_skips_pod_deleted_before_ready():
+    rows = _pod_rows("a", ready=10.0, terminating=40.0, not_ready=70.0) + \
+        _pod_rows("b", terminating=20.0, ready=20.05, not_ready=50.0)
+    assert loadgen.ready_intervals(rows) == [(10.0, 40.0)]
+    assert loadgen.cold_flags([30.0], [(10.0, 40.0)]) == [0]
+    assert loadgen.cold_flags([45.0], loadgen.ready_intervals(rows)) == [1]

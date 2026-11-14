@@ -124,7 +124,7 @@ a warning, re-run that seed in the buffer (`.venv/bin/python experiments/run_x.p
 - The log line `FAILED <step>: exit N` names it; the script continues with the next step.
 - Look at the tail of `experiments/results/campaign-<day>.log`, fix the cause, then
   `./experiments/campaign.sh retry <step>` (preflight runs again, including the warm-up gate).
-- A failed run leaves its partial directory uncommitted: delete it (`rm -r experiments/results/<dir>`) before retrying.
+- A failed run leaves its partial directory uncommitted: delete it (`rm -r experiments/<xN>/results/<dir>`) before retrying.
 - If an experiment died mid-way, the cluster may not be in its default state. `retry` checks idleness, but not the
   ISVC / ScaledJob settings. Restore them by hand if needed:
   `run_x.py serving-config` (target/window/maxReplicas, canary off), `minReplicas` 0,

@@ -15,7 +15,7 @@ Structural limit (the argument for a throughput-based controller): on a pod pinn
 is capped by that limit, so p90 x 1.15 can never recommend much more than limit x 1.15, however much faster
 the Job would run with more cores. The output reports target / limit to make this visible.
 
-  python experiments/vpa_baseline.py [--days 14] [--cpu-limit 2] [--min-train-s 300] [--out DIR]
+  python experiments/x7/vpa_baseline.py [--days 14] [--cpu-limit 2] [--min-train-s 300] [--out DIR]
 """
 import argparse
 import json
@@ -26,7 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 MARGIN = 1.15
 SEL = 'namespace="pipeline",pod=~"eurosat-train-.*",container=""'
 Q_WINDOWS = ('max by (pod) (max_over_time(eurosat_phase_start_timestamp{phase="train"}[%s])) '
@@ -64,7 +64,7 @@ def main():
     ap.add_argument("--cpu-limit", type=float, default=2.0, help="only pods that ran with this CPU limit")
     ap.add_argument("--min-train-s", type=float, default=300, help="skip bench Jobs (BENCH_MAX_STEPS)")
     ap.add_argument("--last", type=int, default=20, help="newest N matching pods")
-    ap.add_argument("--out", type=Path, default=ROOT / "experiments/results" / f"vpa-baseline-{time.strftime('%Y%m%d-%H%M%S')}")
+    ap.add_argument("--out", type=Path, default=ROOT / "experiments/x7/results" / f"vpa-baseline-{time.strftime('%Y%m%d-%H%M%S')}")
     a = ap.parse_args()
     PROM = a.prometheus
     rng = f"{a.days}d"

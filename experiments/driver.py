@@ -9,7 +9,7 @@ cold. In a shadow evaluation every batch goes to both targets at the same instan
 starts compete for the node symmetrically and the images are compared pairwise.
 
 Needs AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY and the MinIO + RabbitMQ port-forwards: source
-scripts/dev-env.sh. Writes experiments/results/<run_id>/{requests.csv,blocks.csv,decisions.jsonl,run.json}.
+scripts/dev-env.sh. Writes <--results-dir>/<run_id>/{requests.csv,blocks.csv,decisions.jsonl,run.json}.
 """
 import argparse
 import base64
@@ -246,6 +246,8 @@ def main():
     ap.add_argument("--data", default=str(ROOT / "data/eurosat"))
     ap.add_argument("--blocks", type=block_range, default=None, help="e.g. 0-20; default: all in manifest.json")
     ap.add_argument("--run-id", default=time.strftime("%Y%m%d-%H%M%S"))
+    ap.add_argument("--results-dir", type=Path, default=ROOT / "experiments/results",
+                    help="parent of <run_id>; run_x.py x4 passes experiments/x4/results")
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--rate", type=float, default=0, help="images/s per target; 0 = closed loop")
     ap.add_argument("--wait-for-quiescence", action=argparse.BooleanOptionalAction, default=True)
@@ -268,7 +270,7 @@ def main():
     monitor = f"http://{ip}:30081"
     s3 = boto3.client("s3", endpoint_url=a.s3_endpoint, region_name="us-east-1")
 
-    out = ROOT / "experiments/results" / a.run_id
+    out = a.results_dir / a.run_id
     out.mkdir(parents=True, exist_ok=True)
     experiment = a.run_id.split("-")[0]
     meta = {"run_id": a.run_id, "experiment": experiment, "git_sha": sh("git", "-C", str(ROOT), "rev-parse", "HEAD"),

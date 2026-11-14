@@ -87,7 +87,7 @@ configured by hand: nothing in the repo creates it, so a rebuilt cluster does no
 
 ## Calibration caveat
 
-`experiments/results/drift_calibration.csv` was measured on a champion trained on clean data, and predicted
+`experiments/x4/results/drift_calibration.csv` was measured on a champion trained on clean data, and predicted
 haze correctly (82.1% at t = 0.8). The first end-to-end run then fell to 44.1% on `block_13`, against 13 pp
 predicted for season. Season was not the cause: fine-tuning on one hazy block moves the model onto hazy data.
 The `block_11` model scores 96.6% at haze t = 0.8 but 57.4% on clean images, and the old schedule removed the
@@ -95,7 +95,7 @@ haze at the same moment season started.
 
 Blocks 13-17 now apply season t = 0.75 on top of haze t = 0.8. On the regenerated blocks the `block_11` model
 goes from 93.0% (`block_12`) to 80.0% (`block_13`), a 13.0 pp drop (haze-adapted table:
-`experiments/results/drift_calibration_haze_adapted.csv`). The drop must stay below `TAU`: `block_13` is the
+`experiments/x4/results/drift_calibration_haze_adapted.csv`). The drop must stay below `TAU`: `block_13` is the
 first block after a promotion, so it sets the baseline and the `DELTA` rule cannot fire there.
 
 The same forgetting applies to the revert at `block_18`, which removes both drifts at once. It is not
@@ -236,7 +236,7 @@ the WS0 broken-artifact test, `canaryTrafficPercent: 0`, `Ready=False`). `run_x.
 `target 1`, `window 6s`, `maxReplicas 3` in one patch → revision `eurosat-predictor-00019`;
 `kubectl get revision` shows `autoscaling.knative.dev/target: "1"`, `window: 6s`, `max-scale: "3"`.
 
-`run_x.py measure-w --reps 3` (`experiments/results/w-20261108-182033`, `w-20261108-184623`), last response →:
+`run_x.py measure-w --reps 3` (`experiments/x3a/results/w-20261108-182033`, `w-20261108-184623`), last response →:
 
 | Window | pod gets `deletionTimestamp` (stops serving) | pod object deleted |
 |---|---|---|
