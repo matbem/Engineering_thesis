@@ -93,7 +93,7 @@ preflight() {
   # results, so HEAD moves past the tag after the first step; retry and day2 must still pass).
   if ! git rev-parse -q --verify refs/tags/measure-v1 >/dev/null \
      || ! git merge-base --is-ancestor measure-v1 HEAD \
-     || ! git diff --quiet measure-v1 HEAD -- . ':(exclude)experiments/results'; then
+     || ! git diff --quiet measure-v1 HEAD -- . ':(exclude,glob)experiments/**/results/**'; then
     [ $DRY = 1 ] && log "WARN: code is not tag measure-v1 (allowed in --dry)" \
       || die "code differs from tag measure-v1 (git tag measure-v1 after the rehearsal; code change -> measure-v2)"
   fi
@@ -115,14 +115,15 @@ print(int(f(u)), int(f(l)))')
   log "preflight ok, git $(git rev-parse --short HEAD)"
 }
 
-result_dirs() { find experiments/results -mindepth 1 -maxdepth 1 -type d -newer "$1" | sort; }
+# New run directories of every experiment (experiments/<xN>/results/<run>)
+result_dirs() { find experiments -mindepth 3 -maxdepth 3 -type d -path '*/results/*' -newer "$1" | sort; }
 
 run_step() {
   local step=$1 command
   case $step in
     quickcheck)
       local dirs
-      dirs=$(ls -d experiments/results/x1-* experiments/results/x2-* 2>/dev/null | sort | tail -n 6)
+      dirs=$(ls -d experiments/x1/results/x1-* experiments/x2/results/x2-* 2>/dev/null | sort | tail -n 6)
       log "quickcheck: $dirs"
       $PY experiments/quickcheck.py $dirs 2>&1 | tee -a "$LOG"
       log "quickcheck written; look at the PNGs now (Ctrl-C stops the campaign; continue later with retry <step>)"

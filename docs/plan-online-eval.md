@@ -72,7 +72,7 @@ warm request path (`kubectl get sks -n models`: mode Proxy vs Serve). Decide a f
 
 ## WS1: Drift in the data generator
 
-Files: `data/make_blocks_images.py`, new `experiments/calibrate_drift.py`.
+Files: `data/make_blocks_images.py`, new `experiments/x4/calibrate_drift.py`.
 
 1.1 Add `drift(x, t, kind, rng)` (deterministic, uint8 in/out) with kinds:
 `haze` (blend toward bright grey), `season` (lower G, raise R), `illum` (darker, lower contrast),
@@ -88,7 +88,7 @@ into `manifest.json`. Re-running with the same seed gives byte-identical blocks 
 1.4 `calibrate_drift.py`: load the block-0 champion ONNX (or train one locally), score the clean test set
 under each kind at t ∈ {0.2, 0.4, 0.6, 0.8, 1.0}, print the accuracy table. Tune the default schedule so the
 drift phases cause a **5–15 pp** live-accuracy drop.
-✅ manifest contains drift params; calibration table saved to `experiments/results/drift_calibration.csv`.
+✅ manifest contains drift params; calibration table saved to `experiments/x4/results/drift_calibration.csv`.
 
 ## WS2: Training worker (`training/train.py`, `training/telemetry.py`)
 

@@ -1,4 +1,4 @@
-# Covariate drift per block; intensities are calibrated by experiments/calibrate_drift.py.
+# Covariate drift per block; intensities are calibrated by experiments/x4/calibrate_drift.py.
 # blocks: inclusive range. t: a number, or [from, to] for a linear ramp across the range.
 # base: optional drift applied first.
 - {blocks: [0, 5], kind: clean}

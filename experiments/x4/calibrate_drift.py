@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "data"))
 from make_blocks_images import drift  # noqa: E402
 
@@ -31,7 +31,7 @@ def main():
     ap.add_argument("--base", help="kind:t applied to all images first, e.g. haze:0.8")
     ap.add_argument("--n", type=int, default=1500, help="images per cell, stratified; 0 = whole test set")
     ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--out", default=str(ROOT / "experiments/results/drift_calibration.csv"))
+    ap.add_argument("--out", default=str(ROOT / "experiments/x4/results/drift_calibration.csv"))
     a = ap.parse_args()
     kinds, intensities = a.kinds.split(","), [float(t) for t in a.t.split(",")]
 

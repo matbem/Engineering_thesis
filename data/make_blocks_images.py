@@ -29,7 +29,7 @@ URL = ("https://huggingface.co/datasets/torchgeo/eurosat/resolve/"
        "c877bcd43f099cd0196738f714544e355477f3fd/EuroSAT.zip")
 MD5 = "c8fa014336c82ac7804f0398fcb19387"
 
-# Strength of each drift kind at t = 1, set with experiments/calibrate_drift.py
+# Strength of each drift kind at t = 1, set with experiments/x4/calibrate_drift.py
 HAZE_MAX = 0.34
 SEASON_MAX = 0.2
 ILLUM_DARK_MAX = 0.2

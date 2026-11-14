@@ -11,7 +11,7 @@ from pathlib import Path
 
 import boto3
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 BUCKET = "models"
 
 
@@ -23,7 +23,7 @@ def model_prefix():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--archive", help="directory for the old state; default experiments/results/<run>/lineage")
+    ap.add_argument("--archive", help="directory for the old state; default <run>/lineage")
     ap.add_argument("--s3-endpoint", default=os.getenv("S3_ENDPOINT", "http://localhost:9000"))
     a = ap.parse_args()
     prefix = model_prefix()

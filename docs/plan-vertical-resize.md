@@ -34,7 +34,7 @@ Research question added by this plan:
 | Stop condition | **Hill climbing on throughput**: the next step is taken only if the previous one raised images/s by ≥ `MIN_GAIN` (10%). Plus caps: `CPU_MAX`, node free allocatable minus inference headroom |
 | When | Only during the `train` phase (`eurosat_train_phase{phase="train"} == 1`) |
 | QoS | Trainer becomes **Guaranteed** (requests = limits for CPU and memory); every resize patches requests and limits together |
-| Baseline "VPA" | VPA's formula reproduced from Prometheus history (`experiments/vpa_baseline.py`), not an installed VPA object (ScaledJob creates a new Job name per trigger → no stable `targetRef`) |
+| Baseline "VPA" | VPA's formula reproduced from Prometheus history (`experiments/x7/vpa_baseline.py`), not an installed VPA object (ScaledJob creates a new Job name per trigger → no stable `targetRef`) |
 | Opt-in | Controller only touches pods with label `thesis.agh/vresize: "on"` → static conditions = remove the label |
 
 Superseded / do NOT implement: upstream VPA in any active mode; `InPlaceOrRecreate` (its eviction fallback
@@ -96,7 +96,7 @@ Wait for no running Job before each patch (KEDA rollout gotcha). Respect the nod
 1.2 Output `x5.csv`: cores, rep, images/s computed from steps 11–60 only (skip warm-up), train-phase seconds.
 1.3 `experiments/phases.py` (or a small notebook script): speed-up S(n) = ips(n)/ips(1), efficiency S(n)/n,
 fit Amdahl's serial fraction.
-✅ table + plot in `experiments/results/x5-*/`. Choose `CPU_MAX` = the smallest n where the marginal gain of
+✅ table + plot in `experiments/x5/results/x5-*/`. Choose `CPU_MAX` = the smallest n where the marginal gain of
 the next core < 10%; write it into `versions.env` as `VRESIZE_CPU_MAX`.
 
 ## VR2: Trainer changes (`training/train.py`, `training/telemetry.py`, `training/Dockerfile`)
@@ -231,7 +231,7 @@ pending-resize skip, missing label, wrong phase not reachable (alert-level), int
 ✅ `pytest` green; with `VRESIZE_MODE=off` a real run logs the decisions it *would* take; with `step` a real
 run goes 2→3→4… and stops with a recorded reason; `restartCount` stays 0; the Job completes and deploys.
 
-## VR6: VPA-formula baseline (`experiments/vpa_baseline.py`)
+## VR6: VPA-formula baseline (`experiments/x7/vpa_baseline.py`)
 
 6.1 Query Prometheus over the last N trainer pods (`namespace="pipeline",pod=~"eurosat-train-.*",container=""`, train phase only):
 CPU usage `rate(container_cpu_usage_seconds_total[1m])` samples and memory working-set peaks.
