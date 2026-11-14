@@ -298,6 +298,8 @@ Numbers for the thesis text (9.4):
   artifacts + version in `upload` (0.8–0.9 s total phase), alias move in `deploy` (0.44–0.5 s total phase).
 - An MLflow outage fails a training Job in ~40 s and the message is redelivered; the monitor answers 500.
 - Open: promotion was not observed on the cluster during acceptance (only rollbacks; SLO breaches on a swapping host).
+- Open: `campaign.sh day2 --dry` end to end (failed on the driver's 900 s quiescence timeout while a bootstrap Job
+  trained for ~25 min under swap); its parts were verified separately (spikes.md ML5).
 
 Left for Mateusz: rehearsal (`campaign.sh day1 --dry`, `day2 --dry`), bootstrap of a champion before day 1
 (`campaign-runbook.md` §2), tag `measure-v2`, campaign; `Results_analysis/make_analysis.py` run directories;
