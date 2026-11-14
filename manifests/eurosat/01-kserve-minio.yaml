@@ -1,4 +1,4 @@
-# Credentials for KServe's storage-initializer to read s3://models/... from MinIO.
+# Credentials for KServe's storage-initializer to read model versions (s3://mlflow/<exp>/<run>/artifacts/serve) from MinIO.
 # Keys are NOT stored here: run scripts/sync-minio-secret.sh after applying. It merge-patches
 # only .data, so the annotations below survive and re-applying this file never resets the keys.
 # (Without the annotations KServe injects no S3_ENDPOINT -> boto hits AWS -> 403 on HeadBucket.)
