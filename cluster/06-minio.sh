@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MinIO - S3 API for datasets, MLflow artifacts and comparison reports.
+# MinIO - S3 API for datasets, MLflow artifacts (runs + registered model versions) and the monitor state.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 banner "06 - MinIO (chart ${MINIO_CHART_VERSION}, ${MINIO_IMAGE_TAG})"

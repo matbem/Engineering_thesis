@@ -2,7 +2,7 @@
 # Brings the session to "ready to upload blocks": port-forwards, env, mc alias, idempotent
 # cluster setup, endpoint variables and a few helper functions. Prints UI logins at the end.
 
-source versions.env   # TRAINER_IMAGE, PREDICTOR_IMAGE, MONITOR_IMAGE, VRESIZER_IMAGE, MODEL_PREFIX, VRESIZE_*
+source versions.env   # TRAINER_IMAGE, PREDICTOR_IMAGE, MONITOR_IMAGE, VRESIZER_IMAGE, REGISTERED_MODEL, VRESIZE_*
 DATA_DIR=data/eurosat
 
 # --- context ---------------------------------------------------------------------------
@@ -45,7 +45,7 @@ mc alias set local http://localhost:9000 "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCES
   docker image inspect "$VRESIZER_IMAGE" >/dev/null 2>&1 || docker build -q -t "$VRESIZER_IMAGE" vresizer/
 )
 
-# --- manifests (unchanged objects are no-ops, image tags + MODEL_PREFIX from versions.env) + MinIO keys for KServe
+# --- manifests (unchanged objects are no-ops, image tags + REGISTERED_MODEL from versions.env) + MinIO keys for KServe
 for f in manifests/eurosat/*.yaml; do
   echo ---
   sed -e "s|image: ${TRAINER_IMAGE%:*}:.*|image: ${TRAINER_IMAGE}|" \
@@ -54,7 +54,7 @@ for f in manifests/eurosat/*.yaml; do
       -e "s|image: ${VRESIZER_IMAGE%:*}:.*|image: ${VRESIZER_IMAGE}|" \
       -e "s|{name: VRESIZE_MODE, value: .*}|{name: VRESIZE_MODE, value: \"${VRESIZE_MODE}\"}|" \
       -e "s|{name: CPU_MAX, value: .*}|{name: CPU_MAX, value: \"${VRESIZE_CPU_MAX}\"}|" \
-      -e "s|{name: MODEL_PREFIX, value: .*}|{name: MODEL_PREFIX, value: ${MODEL_PREFIX}}|" "$f"
+      -e "s|{name: REGISTERED_MODEL, value: .*}|{name: REGISTERED_MODEL, value: ${REGISTERED_MODEL}}|" "$f"
 done | kubectl apply -f - >/dev/null && scripts/sync-minio-secret.sh >/dev/null
 
 # --- data: fixed test set in MinIO, sample requests locally --------------------------------
