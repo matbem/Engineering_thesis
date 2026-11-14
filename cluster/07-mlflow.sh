@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# MLflow tracking server. Backend store is SQLite on a PVC; artifacts are
-# proxied to the MinIO 'mlflow' bucket, so training pods only need the tracking
-# URI and never talk to S3 directly.
+# MLflow tracking server + model registry. Backend store is SQLite on a PVC; artifacts live in the MinIO
+# 'mlflow' bucket and clients (trainer, monitor, host scripts) read and write them directly with
+# MLFLOW_S3_ENDPOINT_URL + minio-creds (--no-serve-artifacts). The server only needs S3 for the UI.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 banner "07 - MLflow ${MLFLOW_VERSION}"
@@ -23,6 +23,7 @@ docker build \
 eval "$(minikube -p "${MINIKUBE_PROFILE}" docker-env -u)"
 
 # Inject the pinned tag so versions.env stays the only place it is set.
+# (both the server and the db-upgrade initContainer)
 sed "s|image: ${MLFLOW_IMAGE}:.*|image: ${IMAGE}|" \
   "${MANIFESTS_DIR}/platform/mlflow.yaml" | k apply -f -
 
