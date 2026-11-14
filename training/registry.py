@@ -1,7 +1,7 @@
 """MLflow Model Registry: the only store of model versions, promotion state and the decision log.
 
 One registered model (REGISTERED_MODEL, default "eurosat"). Alias "champion" names the version that serves,
-alias "candidate" the version in canary; they replace champion.json / candidate.json. Every version carries the
+alias "candidate" the version in canary (they replace the JSON state files of measure-v1). Every version carries the
 tags block, storage_uri (= its KServe storageUri), artifact_root, parent_version, seed, static_test_accuracy,
 status (bootstrap / canary / promoted / rejected) and decision.<field> after the monitor's decision.
 
@@ -30,6 +30,9 @@ _client = None
 def client():
     global _client
     if _client is None:
+        # Without a tracking URI MLflow falls back to a local ./mlruns store: an empty registry = "no champion".
+        if not os.getenv("MLFLOW_TRACKING_URI"):
+            raise RuntimeError("MLFLOW_TRACKING_URI is not set")
         _client = MlflowClient()
     return _client
 

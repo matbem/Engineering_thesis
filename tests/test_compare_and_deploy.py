@@ -3,6 +3,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from kubernetes.client.exceptions import ApiException
+from mlflow.exceptions import MlflowException
 
 import compare_and_deploy as cd
 import registry
@@ -87,7 +88,7 @@ def test_failed_bootstrap_patch_moves_no_alias(mlf, api):
 def test_registry_outage_fails_before_patch(mlf, api, champ):
     cand = register("block_03", parent=champ)
     mlf.down = True
-    with pytest.raises(Exception):
+    with pytest.raises(MlflowException):
         cd.deploy_canary(cand)
     api.patch_namespaced_custom_object.assert_not_called()
 

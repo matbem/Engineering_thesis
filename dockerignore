@@ -1,6 +1,0 @@
-# Keep the build context small: only training/ is needed.
-data/
-.venv/
-.git/
-docs/
-**/__pycache__/

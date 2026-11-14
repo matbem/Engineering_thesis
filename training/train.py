@@ -2,11 +2,15 @@
 
 One message = one Job = one pod = one data block. Every run is cold by design (ScaledJob semantics).
   1. take one retrain message from RabbitMQ, unacked (-> block key)
-  2. load the current champion (or ImageNet weights for the first block)
+  2. load the current champion (MLflow alias "champion", or ImageNet weights for the first block)
   3. fine-tune on that block only
   4. export ONNX (preprocessing baked in), evaluate it on the static test set (reporting only)
-  5. upload the candidate and deploy it as a canary; the monitor decides on promotion
+  5. log the artifacts to the MLflow run (directly to s3://mlflow), register a model version and deploy it
+     as a canary; the monitor decides on promotion
   6. ack: a pod killed before this point gets the block redelivered to the next Job
+
+MLflow is required: a registry error fails the Job and the message is redelivered. Bench (BENCH_MAX_STEPS > 0)
+and SKIP_DEPLOY Jobs resolve the champion through the registry too, but create no run and no version.
 """
 import time
 
@@ -16,10 +20,10 @@ import io
 import json
 import os
 import threading
-import urllib.parse
 from pathlib import Path
 
 import boto3
+import mlflow
 import numpy as np
 import onnxruntime as ort
 import pika
@@ -27,18 +31,18 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from botocore.config import Config
+from mlflow.entities import Dataset, DatasetInput, InputTag
 from torchvision.models import ResNet50_Weights, resnet50
 
 import compare_and_deploy
+import registry
 import telemetry
 from cgroup import cpu_quota_cores
 
 T_IMPORTS_DONE = time.time()
 
 DATA_BUCKET = os.getenv("DATA_BUCKET", "datasets")
-MODEL_BUCKET = os.getenv("MODEL_BUCKET", "models")
 TEST_KEY = os.getenv("TEST_KEY", "eurosat/test.npz")
-MODEL_PREFIX = os.getenv("MODEL_PREFIX", "eurosat")
 QUEUE = os.getenv("QUEUE", "eurosat-retrain")
 NUM_CLASSES = 10
 IMG_SIZE = int(os.getenv("IMG_SIZE", "224"))  # 64 native; upsampled for the ImageNet backbone
@@ -50,7 +54,8 @@ FREEZE_BACKBONE = os.getenv("FREEZE_BACKBONE", "0") == "1"
 EVAL_STATIC = os.getenv("EVAL_STATIC", "1") == "1"
 # Startup benchmark: stop after N training batches, nothing is evaluated, uploaded or deployed.
 BENCH_MAX_STEPS = int(os.getenv("BENCH_MAX_STEPS", "0"))
-MLFLOW_EXPERIMENT = os.getenv("MLFLOW_EXPERIMENT_NAME", "eurosat-resnet50")
+MLFLOW_EXPERIMENT = os.getenv("MLFLOW_EXPERIMENT_NAME", "eurosat-training")
+SEED = int(os.getenv("SEED", "0"))
 # Train and evaluate, but upload, register and deploy nothing: repeated runs leave the lineage and the
 # InferenceService untouched (vertical-resize experiment X7).
 SKIP_DEPLOY = os.getenv("SKIP_DEPLOY", "0") == "1"
@@ -60,7 +65,7 @@ TORCH_THREADS = os.getenv("TORCH_THREADS", "auto")
 AUTO_THREADS = TORCH_THREADS == "auto"
 THREAD_CHECK_EVERY = int(os.getenv("THREAD_CHECK_EVERY", "10"))
 
-torch.manual_seed(int(os.getenv("SEED", "0")))
+torch.manual_seed(SEED)
 torch.set_num_threads(cpu_quota_cores() if AUTO_THREADS else int(TORCH_THREADS))  # match the pod CPU limit
 
 s3 = boto3.client("s3", endpoint_url=os.environ["S3_ENDPOINT"],
@@ -86,16 +91,17 @@ class EuroSATNet(nn.Module):
 
 
 def parse_message(body):
-    """Returns (block key, message). Monitor format first, then the old MinIO event format."""
+    """Returns (block key, message). Every publisher (monitor.publish_retrain, experiments/core.rabbit_publish)
+    sends {"block_key": ...}."""
     msg = json.loads(body)
-    if "block_key" in msg:
-        return msg["block_key"], msg
-    return urllib.parse.unquote_plus(msg["Records"][0]["s3"]["object"]["key"]), msg
+    return msg["block_key"], msg
 
 
 def load_npz(bucket, key):
-    d = np.load(io.BytesIO(s3.get_object(Bucket=bucket, Key=key)["Body"].read()))
-    return d["x"], d["y"]
+    """Returns x, y and the object's ETag (the dataset digest of the MLflow run input)."""
+    obj = s3.get_object(Bucket=bucket, Key=key)
+    d = np.load(io.BytesIO(obj["Body"].read()))
+    return d["x"], d["y"], obj.get("ETag", "").strip('"')
 
 
 def follow_cpu_quota(step):
@@ -108,7 +114,7 @@ def follow_cpu_quota(step):
         print(f"threads {old} -> {quota} at step {step}", flush=True)
 
 
-def train(model, x, y):
+def train(model, x, y, log_epochs=False):
     telemetry.threads(None, torch.get_num_threads(), cpu_quota_cores(), 0)
     t_start, step_ends = time.time(), []
     if FREEZE_BACKBONE:
@@ -149,6 +155,8 @@ def train(model, x, y):
                 telemetry.bench(t_start, step_ends, BATCH, torch.get_num_threads())
                 return
         print(f"epoch {epoch}: loss {total / len(X):.4f}", flush=True)
+        if log_epochs:
+            mlflow.log_metrics({"train_loss": total / len(X), "train_accuracy": correct / len(X)}, step=epoch)
 
 
 def export_onnx(model, path):
@@ -172,93 +180,90 @@ def evaluate(path, x, y) -> float:
     return float((preds == y).mean())
 
 
-def log_mlflow(c, role):
-    """role: "candidate" / "champion" (bootstrap) / "error" (deploy raised). The model itself stays
-    in MinIO; MLflow only records the run and links to it via the model_uri tag."""
-    if not os.getenv("MLFLOW_TRACKING_URI"):
-        return
-    import mlflow
-    try:  # tracking is best-effort: an MLflow outage must never block a deployment
-        mlflow.set_experiment(MLFLOW_EXPERIMENT)
-        with mlflow.start_run(run_name=c["block"]):
-            mlflow.set_tags({"role": role, "model_uri": c["uri"], "trained_on_block": c["block"],
-                             "static_test_accuracy": str(c["static_test_accuracy"])})
-            mlflow.log_params({"model": "resnet50", "block": c["block"], "parent": c["parent"],
-                               "n_train": c["n_train"], "img_size": IMG_SIZE, "epochs": EPOCHS,
-                               "batch_size": BATCH, "lr": LR, "freeze_backbone": FREEZE_BACKBONE})
-            metrics = {"train_seconds": c["train_seconds"]}
-            if c["static_test_accuracy"] is not None:
-                metrics["static_test_accuracy"] = c["static_test_accuracy"]
-            mlflow.log_metrics(metrics)
-            mlflow.log_dict(c, "metrics.json")  # same content as candidates/<id>/metrics.json
-    except Exception as e:
-        print(f"mlflow logging skipped: {e!r}", flush=True)
+def start_run(block, key, etag, champion, n_train):
+    """Full Jobs only, inside load_data. Fluent API: process() runs in one thread (the active run is thread-local)."""
+    mlflow.set_experiment(MLFLOW_EXPERIMENT)
+    run = mlflow.start_run(run_name=block)
+    mlflow.log_params({"model": "resnet50", "block": block, "parent_version": champion["version"] if champion else "",
+                       "n_train": n_train, "img_size": IMG_SIZE, "epochs": EPOCHS, "batch_size": BATCH, "lr": LR,
+                       "freeze_backbone": FREEZE_BACKBONE, "seed": SEED, "torch_threads": TORCH_THREADS,
+                       "registered_model": registry.NAME})
+    # mlflow.data needs pandas, which mlflow-skinny lacks; the entity API does not (docs/spikes.md ML0.5)
+    dataset = Dataset(name=block, digest=etag[:36] or block, source_type="s3",
+                      source=json.dumps({"uri": f"s3://{DATA_BUCKET}/{key}"}), profile=json.dumps({"num_rows": n_train}))
+    mlflow.MlflowClient().log_inputs(run.info.run_id, [DatasetInput(dataset, [InputTag("mlflow.data.context", "training")])])
+    return run
 
 
 def already_deployed(block):
     """A redelivered message whose Job died between deploy and ack: the work is already done."""
-    models = (compare_and_deploy.read_champion(s3, MODEL_BUCKET, MODEL_PREFIX),
-              compare_and_deploy.read_candidate(s3, MODEL_BUCKET, MODEL_PREFIX))
-    return any(m and m["block"] == block for m in models)
+    return any(m and m["block"] == block for m in (registry.read_champion(), registry.read_candidate()))
 
 
 def process(key, message=None):
     block = Path(key).stem
     print(f"block: s3://{DATA_BUCKET}/{key}", flush=True)
     telemetry.begin(block, EPOCHS, message)
-
-    with telemetry.phase("load_data"):
-        x, y = load_npz(DATA_BUCKET, key)
-        evaluate_static = EVAL_STATIC and not BENCH_MAX_STEPS
-        if evaluate_static:
-            x_test, y_test = load_npz(DATA_BUCKET, TEST_KEY)
-        champion = compare_and_deploy.read_champion(s3, MODEL_BUCKET, MODEL_PREFIX)
-        model = EuroSATNet(pretrained=champion is None)
-        if champion:
-            raw = s3.get_object(Bucket=MODEL_BUCKET, Key=f"{champion['prefix']}/train/state_dict.pt")
-            model.load_state_dict(torch.load(io.BytesIO(raw["Body"].read()), map_location="cpu"))
-
-    t0 = time.time()
-    with telemetry.phase("train"):
-        train(model, x, y)
-    train_s = time.time() - t0
-    if BENCH_MAX_STEPS:
-        return
-
-    out = Path("/tmp/model")
-    out.mkdir(exist_ok=True)
-    with telemetry.phase("export"):
-        export_onnx(model, out / "model.onnx")
-        torch.save(model.state_dict(), out / "state_dict.pt")
-    acc = None
-    if evaluate_static:
-        with telemetry.phase("evaluate"):
-            acc = evaluate(out / "model.onnx", x_test, y_test)
-        telemetry.test_result(acc)
-    if SKIP_DEPLOY:
-        print(json.dumps({"skip_deploy": True, "block": block, "static_test_accuracy": acc,
-                          "train_seconds": round(train_s, 2)}), flush=True)
-        print("SKIP_DEPLOY=1: nothing uploaded, registered or deployed", flush=True)
-        return
-
-    # Immutable prefix per candidate; serve/ holds ONLY what storage-initializer should download.
-    prefix = f"{MODEL_PREFIX}/candidates/{block}-{int(time.time())}"
-    with telemetry.phase("upload"):
-        s3.upload_file(str(out / "model.onnx"), MODEL_BUCKET, f"{prefix}/serve/model.onnx")
-        s3.upload_file(str(out / "state_dict.pt"), MODEL_BUCKET, f"{prefix}/train/state_dict.pt")
-        cand = {"block": block, "prefix": prefix, "uri": f"s3://{MODEL_BUCKET}/{prefix}/serve",
-                "static_test_accuracy": acc, "train_seconds": round(train_s, 2), "n_train": int(len(y)),
-                "parent": champion["uri"] if champion else None}
-        s3.put_object(Bucket=MODEL_BUCKET, Key=f"{prefix}/metrics.json", Body=json.dumps(cand).encode())
-    print(json.dumps(cand), flush=True)
-
-    role = "error"  # recorded in MLflow even if the deploy itself fails
+    full = not BENCH_MAX_STEPS and not SKIP_DEPLOY  # only a full Job creates an MLflow run and a model version
+    run, status = None, "FAILED"
     try:
+        with telemetry.phase("load_data"):
+            x, y, etag = load_npz(DATA_BUCKET, key)
+            evaluate_static = EVAL_STATIC and not BENCH_MAX_STEPS
+            if evaluate_static:
+                x_test, y_test, _ = load_npz(DATA_BUCKET, TEST_KEY)
+            champion = registry.read_champion()  # every Job, bench or full: one registry call
+            model = EuroSATNet(pretrained=champion is None)
+            if champion:
+                bucket, obj = registry.s3_parts(f"{champion['artifact_root']}/train/state_dict.pt")
+                raw = s3.get_object(Bucket=bucket, Key=obj)
+                model.load_state_dict(torch.load(io.BytesIO(raw["Body"].read()), map_location="cpu"))
+            if full:
+                run = start_run(block, key, etag, champion, len(y))
+
+        t0 = time.time()
+        with telemetry.phase("train"):
+            train(model, x, y, log_epochs=run is not None)
+        train_s = time.time() - t0
+        if BENCH_MAX_STEPS:
+            return
+
+        out = Path("/tmp/model")
+        out.mkdir(exist_ok=True)
+        with telemetry.phase("export"):
+            export_onnx(model, out / "model.onnx")
+            torch.save(model.state_dict(), out / "state_dict.pt")
+        acc = None
+        if evaluate_static:
+            with telemetry.phase("evaluate"):
+                acc = evaluate(out / "model.onnx", x_test, y_test)
+                if run:
+                    mlflow.log_metric("static_test_accuracy", acc)
+            telemetry.test_result(acc)
+        if SKIP_DEPLOY:
+            print(json.dumps({"skip_deploy": True, "block": block, "static_test_accuracy": acc,
+                              "train_seconds": round(train_s, 2)}), flush=True)
+            print("SKIP_DEPLOY=1: nothing uploaded, registered or deployed", flush=True)
+            return
+
+        # serve/ holds ONLY what storage-initializer should download (<artifact_uri>/serve = storageUri).
+        with telemetry.phase("upload"):
+            mlflow.log_artifact(str(out / "model.onnx"), "serve")
+            mlflow.log_artifact(str(out / "state_dict.pt"), "train")
+            cand = registry.register(run, block, champion, seed=SEED, static_test_accuracy=acc)
+        print(json.dumps(cand), flush=True)
+
         with telemetry.phase("deploy"):
-            deployed = compare_and_deploy.deploy_canary(s3, MODEL_BUCKET, MODEL_PREFIX, cand)
-        role = "candidate" if deployed == "canary" else "champion"
+            role = compare_and_deploy.deploy_canary(cand)
+            mlflow.set_tags({"role": role, "model_version": cand["version"], "registered_model": registry.NAME})
+
+        # after the last phase: nothing measured happens here any more
+        mlflow.log_metrics({"train_seconds": train_s, "imports_s": T_IMPORTS_DONE - T_PROCESS_START,
+                            **{f"phase_{name}_s": d for name, d in telemetry.durations().items()}})
+        status = "FINISHED"
     finally:
-        log_mlflow(cand, role)
+        if run:
+            mlflow.end_run(status)
 
 
 def worker():

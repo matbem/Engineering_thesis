@@ -106,3 +106,10 @@ def test_s3_parts():
     assert registry.s3_parts("s3://mlflow/7/abc/artifacts/train/state_dict.pt") == ("mlflow", "7/abc/artifacts/train/state_dict.pt")
     with pytest.raises(ValueError):
         registry.s3_parts("mlflow-artifacts:/7/abc")
+
+
+def test_missing_tracking_uri_raises(monkeypatch):
+    monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
+    monkeypatch.setattr(registry, "_client", None)
+    with pytest.raises(RuntimeError):
+        registry.read_champion()
