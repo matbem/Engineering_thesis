@@ -60,11 +60,11 @@ data:
          "fieldConfig": {"defaults": {"unit": "percentunit", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "text"}}, "overrides": []},
          "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "none", "graphMode": "none"}},
 
-        {"id": 6, "type": "stat", "title": "Blocks waiting in queue",
-         "description": "RabbitMQ queue eurosat-blocks, as read by KEDA every pollingInterval (5 s). The block being trained has already left the queue.",
+        {"id": 6, "type": "stat", "title": "Retrain requests in queue",
+         "description": "RabbitMQ queue eurosat-retrain (retrain requests published by the monitor, bench requests by the experiment scripts), as read by KEDA every pollingInterval (5 s). The request being trained has already left the queue.",
          "gridPos": {"x": 19, "y": 1, "w": 5, "h": 3},
          "datasource": {"type": "prometheus", "uid": "${datasource}"},
-         "targets": [{"refId": "A", "expr": "max(keda_scaler_metrics_value{scaledObject=\"eurosat-train\"}) or vector(0)"}],
+         "targets": [{"refId": "A", "expr": "max(keda_scaler_metrics_value{scaledObject=\"eurosat-train\",metric=\"s0-rabbitmq-eurosat-retrain\"}) or vector(0)"}],
          "fieldConfig": {"defaults": {"unit": "none", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "text"}}, "overrides": []},
          "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "none", "graphMode": "area"}},
 
@@ -211,7 +211,7 @@ data:
          "gridPos": {"x": 0, "y": 41, "w": 24, "h": 8},
          "datasource": {"type": "prometheus", "uid": "${datasource}"},
          "targets": [
-           {"refId": "A", "legendFormat": "blocks waiting (KEDA)", "expr": "max(keda_scaler_metrics_value{scaledObject=\"eurosat-train\"}) or vector(0)"},
+           {"refId": "A", "legendFormat": "retrain requests waiting (KEDA)", "expr": "max(keda_scaler_metrics_value{scaledObject=\"eurosat-train\",metric=\"s0-rabbitmq-eurosat-retrain\"}) or vector(0)"},
            {"refId": "B", "legendFormat": "training Jobs running", "expr": "sum(kube_job_status_active{namespace=\"pipeline\",job_name=~\"eurosat-train-.*\"}) or vector(0)"}
          ],
          "fieldConfig": {"defaults": {"unit": "none", "decimals": 0, "min": 0,
