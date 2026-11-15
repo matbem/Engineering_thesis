@@ -70,7 +70,7 @@ kubectl -n monitoring port-forward svc/monitoring-kube-prometheus-prometheus 909
 
 # MLflow (experiments eurosat-training / eurosat-decisions, Models -> eurosat: aliases champion / candidate)
 kubectl -n pipeline port-forward svc/mlflow 5000:5000
-# Backup of the backend store (also part of experiments/capture.py --snapshot)
+# Backup of the backend store (also part of experiments/lib/capture.py --snapshot)
 kubectl -n pipeline exec deploy/mlflow -c mlflow -- python -c "import sqlite3; s=sqlite3.connect('/data/mlflow.db'); d=sqlite3.connect('/tmp/b.db'); s.backup(d)"
 kubectl -n pipeline exec deploy/mlflow -c mlflow -- cat /tmp/b.db > mlflow.db
 

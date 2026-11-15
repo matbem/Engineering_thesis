@@ -91,7 +91,7 @@ class EuroSATNet(nn.Module):
 
 
 def parse_message(body):
-    """Returns (block key, message). Every publisher (monitor.publish_retrain, experiments/core.rabbit_publish)
+    """Returns (block key, message). Every publisher (monitor.publish_retrain, experiments/lib/core.rabbit_publish)
     sends {"block_key": ...}."""
     msg = json.loads(body)
     return msg["block_key"], msg

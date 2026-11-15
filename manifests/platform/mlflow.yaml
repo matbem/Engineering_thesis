@@ -22,7 +22,7 @@ spec:
     spec:
       initContainers:
         # Schema migration after a version bump; a no-op when the schema is current. Back up the DB first
-        # (experiments/capture.py --snapshot copies it).
+        # (experiments/lib/capture.py --snapshot copies it).
         - name: db-upgrade
           image: thesis/mlflow:v3.17.2
           imagePullPolicy: IfNotPresent

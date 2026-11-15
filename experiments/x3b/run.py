@@ -1,19 +1,26 @@
+#!/usr/bin/env python3
 """E3b: open-loop staircase of rates up and down, 0 -> N -> 0 pods.
+
+  .venv/bin/python experiments/x3b/run.py [--dry]
 """
+import sys
 import time
 from fractions import Fraction
+from pathlib import Path
 
-from core import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import gateway  # noqa: E402
+from core import (  # noqa: E402
     Campaign, LOAD_COLUMNS, kube, load, request_body, serving_target, wait_zero_pods,
 )
-import loadgen
+import loadgen  # noqa: E402
 
 
 def parse_rate(text):
     return float(Fraction(text))
 
 
-def x3b(a):
+def run(a):
     """Staircase of open-loop Poisson rates up and back down, from zero pods, then idle until zero again."""
     core, _, _ = kube()
     run = Campaign("x3b", LOAD_COLUMNS)
@@ -34,10 +41,12 @@ def x3b(a):
         run.close()
 
 
-def add_parser(sub):
-    p = sub.add_parser("x3b")
+def add_args(p):
     p.add_argument("--levels", default="1/60,0.1,0.5,1,2,3", help="req/s, up; the way down repeats them reversed")
     p.add_argument("--hold-s", type=float, default=240)
     p.add_argument("--runs", type=int, default=3)
     p.add_argument("--seed", type=int, default=0)
-    p.set_defaults(fn=x3b)
+
+
+if __name__ == "__main__":
+    gateway.main("x3b", add_args, run, dry={'runs': 1, 'hold_s': 30.0})

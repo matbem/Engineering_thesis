@@ -103,18 +103,18 @@ scripts, so a cluster rebuild reproduces them exactly.
 | `KNATIVE_TARGET` | `1` | `compare_and_deploy.py` ANNOTATIONS (`autoscaling.knative.dev/target` on the eurosat ISVC) | **Since 2026-11-08 (campaign).** With the default (100 at 70%) one CPU pod (~1 req/s) never scales out. With the default 70% utilisation the per-pod target is 0.7: one cold request starts 2 pods (`spikes.md` CP0.2). |
 | `KNATIVE_WINDOW` | `6s` | same (`autoscaling.knative.dev/window`) | **Since 2026-11-08.** Stable window of the eurosat revisions (global `KN_STABLE_WINDOW` 60s unchanged). Measured W (last response → pod stops serving) 4.5 s; 57.5 s at 60s (E3a control point). |
 | `PREDICTOR_MAX_REPLICAS` | `3` | same (`maxReplicas`) | Unchanged value, now a named parameter. Capacity ≈ 3 req/s at batch 16. |
-| `E3A_W_S` / `E3A_W_CONTROL_S` | `4.5` / `57.5` | `experiments/campaign.sh` → `run_x.py x3a` | Measured W for the λW points (`spikes.md` CP0.2). |
+| `E3A_W_S` / `E3A_W_CONTROL_S` | `4.5` / `57.5` | `experiments/x3a/run.py` (defaults of `--w-s` / `--w-control-s`) | Measured W for the λW points (`spikes.md` CP0.2). |
 | `VRESIZE_MODE` | `step` | `scripts/dev-env.sh` → vresizer Deployment | **Since 2026-11-08** (was `off` = dry-run). `CPU_MAX` 4. |
 | `TrainerCpuStarved` | `avg_over_time(trainer:cpu_saturation:rate2m[1m]) > 0.85`, `for: 0s` | `manifests/platform/monitoring/trainer-resize-rules.yaml` | **Since 2026-11-08, after the day-1 rehearsal** (was `rate2m > 0.9` for 30s): dips to ~0.83 reset the hold, steps came ~5 min apart and a Job never reached `max`/`plateau`. Pacing is `COOLDOWN_S` 120 s in vresizer. |
-| L1 image eviction | exited containers removed, image ID checked gone; older trainer/predictor versions removed at `l1_image.sh setup` | `experiments/l1_image.sh` | **Since 2026-11-08, after the rehearsal**: `docker rmi -f` only untagged the image (exited containers keep it), the L1 "pull" took 68 ms. `run_x.py` x1/x2 record `pull_s` and stop on an L1 pull < 1 s. Base layers shared with running images (python base) stay cached. |
+| L1 image eviction | exited containers removed, image ID checked gone; older trainer/predictor versions removed at `l1_image.sh setup` | `experiments/lib/l1_image.sh` | **Since 2026-11-08, after the rehearsal**: `docker rmi -f` only untagged the image (exited containers keep it), the L1 "pull" took 68 ms. `run_x.py` x1/x2 record `pull_s` and stop on an L1 pull < 1 s. Base layers shared with running images (python base) stay cached. |
 | `GRAFANA_RENDERER_TAG` / `_SHA` | `v5.12.8` / `sha256:0c848c98…b66834` | `cluster/02-monitoring.sh` | Grafana Image Renderer for PNG capture; scaled to 0 except while `capture.py` runs. Prometheus `enableAdminAPI: true` (TSDB snapshots). |
 
 **Campaign settings (2026-11-08).** From the measurement campaign on (`docs/plan-campaign.md`) the predictor runs with
 `target 1`, `window 6s`, `maxReplicas 3`, and the trainer with 5Gi Guaranteed. The X4 run of 2026-11-02
-(`x4-seed0-20261102-195108`) ran with the old settings (default target, 60s window, Burstable 4Gi trainer); it is
-dropped from the thesis and its directory stays only as a pilot record. The reserved-resource queries
-(`experiments/queries/reserved_*.promql`) count only Pending/Running pods since 2026-11-08 (`spikes.md` CP0.5).
-E3a (`run_x.py x3a`): the Poisson arrivals of a point start once the burn-in response is back (since the rehearsal of
+(`x4-seed0-20261102-195108`, deleted 2026-11-15) ran with the old settings (default target, 60s window, Burstable 4Gi trainer);
+it was not part of the thesis. The reserved-resource queries
+(`experiments/x4/queries/reserved_*.promql`) count only Pending/Running pods since 2026-11-08 (`spikes.md` CP0.5).
+E3a (`experiments/x3a/run.py`): the Poisson arrivals of a point start once the burn-in response is back (since the rehearsal of
 2026-11-08; before, arrivals during the burn-in's own cold start were counted as cold).
 
 | ScaledJob `rollout.strategy` | `gradual` | `manifests/eurosat/05-scaledjob.yaml` | A ScaledJob update no longer deletes running Jobs (KEDA default `immediate` does). |

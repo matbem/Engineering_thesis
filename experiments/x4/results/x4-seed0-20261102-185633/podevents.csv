@@ -1,6 +1,0 @@
-t,namespace,pod,owner,event,detail
-1793642199.309,pipeline,eurosat-train-r259x-6qvfr,eurosat-train-r259x,created,
-1793642199.315,pipeline,eurosat-train-r259x-6qvfr,eurosat-train-r259x,scheduled,
-1793642199.825,pipeline,eurosat-train-r259x-6qvfr,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.5"" already present on machine"
-1793642200.642,pipeline,eurosat-train-r259x-6qvfr,eurosat-train-r259x,ready,
-1793642200.642,pipeline,eurosat-train-r259x-6qvfr,eurosat-train-r259x,container_start,train

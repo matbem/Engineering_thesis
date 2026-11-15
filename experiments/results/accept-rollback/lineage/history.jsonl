@@ -1,4 +1,0 @@
-{"event": "canary", "t": 1793656137.693, "block": "block_00", "uri": "s3://models/eurosat-resnet50-online/candidates/block_00-1793646148/serve"}
-{"event": "rollback", "t": 1793656301.423, "block": "block_00", "uri": "s3://models/eurosat-resnet50-online/candidates/block_00-1793646148/serve", "evaluated_on": "block_20", "candidate_acc": 0.9503891050583657, "champion_acc": 0.9649805447470817, "candidate_p95_ms": 1010.76, "candidate_mean_confidence": 0.9149585307253242, "pairs": 1028, "b": 21, "c": 36, "p": 0.0627366803558285}
-{"event": "canary", "t": 1793656316.071, "block": "block_broken", "uri": "s3://models/spike-broken/serve"}
-{"event": "rollback", "t": 1793656468.429, "block": "block_broken", "uri": "s3://models/spike-broken/serve", "reason": "forced test cleanup"}

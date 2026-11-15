@@ -17,7 +17,6 @@ This file itself is produced from `results_analysis.template.md`; edit the templ
 | `x1-L2-L1-L3-b16-20261108-232520` | x1, serving | L2, L1, L3 | 16 | 20 | Serving cold start including the image pull |
 | `x2-L1-20261109-003357` | x2, training | L1 | n/a | 20 | Trainer cold start with image pull |
 | `x2-L2-20261109-002228` | x2, training | L2 | n/a | 20 | Trainer cold start, image cached |
-| `x2-WARMPOD-20261109-003119` | x2, training | WARMPOD | n/a | 20 | Trainer started with `kubectl exec` in an already running pod |
 | `x4-seed{0,1,2}-20261109-*` | x4 (E5), CT/CD loop | trainer seed 0, 1, 2 | 16 | 3 runs × 21 blocks | Drift → retrain → shadow → promote, end to end |
 | `x5-20261107-234541` | x5 (E6), training | 1, 2, 3, 4, 6, 8 cores | 16 | 5 per point | Trainer throughput vs CPU, sets `VRESIZE_CPU_MAX` |
 | `x6-20261109-004712` | x6 (E7), training | resize 2 → 4 and 2 → 24 | 16 | 1 + 1 | Mechanics of one in-place resize (illustration) |
@@ -32,7 +31,6 @@ This file itself is produced from `results_analysis.template.md`; edit the templ
 | **L1** | Scaled to zero **and** the image evicted from the node (`l1_image.sh evict`), so the cold start includes an image pull |
 | **L2** | Scaled to zero, image cached on the node: no pull (`pull_s` = 0) |
 | **L3** | Serving only: `minReplicas = 1`, a pod is already Ready. The cost is a standing pod (reserved CPU), not latency |
-| **WARMPOD** | Training only: the process is started inside a pod that is already running |
 
 Serving request kinds in `samples.csv`: `cold` (first request to a scaled-to-zero service), `l3_first` (first request to
 an already Ready L3 pod) and `warm` (5 follow-up requests per level and rep, sent back to back).
@@ -158,10 +156,10 @@ Caveats:
 
 ---
 
-## 3. Training cold start: `x2` (L1, L2, WARMPOD)
+## 3. Training cold start: `x2` (L1, L2)
 
-Each rep publishes a message (KEDA ScaledJob) or execs into a warm pod, and trains **one step** (`BENCH_MAX_STEPS=1`),
-so only startup is measured. Phases come from telemetry timestamps inside the pod (`x2.csv`). All 60 jobs succeeded
+Each rep publishes a message (KEDA ScaledJob) and trains **one step** (`BENCH_MAX_STEPS=1`),
+so only startup is measured. Phases come from telemetry timestamps inside the pod (`x2.csv`). All 40 jobs succeeded
 (`ok` 20/20 per level). `load data → train start` is exactly 0 in every rep.
 
 ### 3.1 Phase tables
@@ -190,17 +188,6 @@ so only startup is measured. Phases come from telemetry timestamps inside the po
 | send → train start (total) | 20 | 3.43 | 3.83 ± 1.37 | 7.66 | 2.82 – 7.75 |
 | image pull (pull_s) | 20 | 0.00 | 0.00 ± 0.00 | 0.00 | 0.00 – 0.00 |
 
-**WARMPOD** (no pod start, no pull; `pull_s` not applicable):
-
-| Phase | n | median [s] | mean ± sd [s] | p95 [s] | range [s] |
-|---|---:|---:|---:|---:|---:|
-| send → process start | 20 | 0.10 | 0.10 ± 0.01 | 0.11 | 0.09 – 0.12 |
-| imports | 20 | 1.77 | 1.78 ± 0.03 | 1.82 | 1.74 – 1.84 |
-| process → load-data start | 20 | 0.05 | 0.05 ± 0.00 | 0.05 | 0.05 – 0.05 |
-| load data | 20 | 0.26 | 0.28 ± 0.04 | 0.37 | 0.25 – 0.39 |
-| load data → train start | 20 | 0.00 | 0.00 ± 0.00 | 0.00 | 0.00 – 0.00 |
-| send → train start (total) | 20 | 2.19 | 2.20 ± 0.05 | 2.28 | 2.14 – 2.32 |
-
 ![Median phase breakdown by level](figures/07_x2_phase_breakdown.png)
 
 *(Totals in this figure are sums of per-phase medians, so they differ by a few hundredths of a second from the median
@@ -214,11 +201,10 @@ Findings:
 |---|---:|---:|
 | **L1** | 10.70 s | **12.96 s** |
 | L2 | 1.23 s | 3.43 s |
-| WARMPOD | 0.10 s | 2.19 s |
 
 - **The pull dominates L1**: 6.48 s of 12.96 s, very stable (sd 0.47 s).
 - **The application's own startup is small and constant**: imports 1.77 to 1.86 s, data load 0.26 s, identical across
-  levels. Even a warm pod pays about 2.2 s per job. Everything variable is platform (KEDA and the pull), not training code.
+  levels. Everything variable is platform (KEDA and the pull), not training code.
 - **L2 has a heavy tail**: two reps took about 7.7 s in total (`send → process start` up to 5.6 s) against a median of
   3.4 s; the median is the right summary.
 
@@ -766,7 +752,6 @@ no CPU limit. `MINIKUBE_CPUS=12` in `versions.env` is not enforced; the node see
 | Serving L3 first request, batch 1 / batch 16 | 69 ms / 983 ms | §1.1, §2.1 |
 | Training cold start with image pull (send → train start) | 12.96 s | §3.1 |
 | Training cold start, image cached | 3.43 s | §3.1 |
-| Training start in a warm pod | 2.19 s | §3.1 |
 | Training image pull (trainer) | 6.48 s | §3.1 |
 | CT/CD loop: drift episodes detected and promoted | 3 of 3 in each of 3 seeds | §4.2 |
 | CT/CD loop: failed requests | 0 of 70,966 | §4.2 |

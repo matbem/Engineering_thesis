@@ -3,7 +3,7 @@
 Scraped every 10 s via manifests/platform/monitoring/trainer-podmonitor.yaml. Best-effort: if the port cannot be opened the Job still trains, just without live metrics.
 
 Cold-start timestamps are absolute epoch seconds, so the 10 s scrape does not limit their precision.
-They are also logged as one-line JSON, which experiments/podwatch.py keeps after the pod is gone.
+They are also logged as one-line JSON, which experiments/lib/podwatch.py keeps after the pod is gone.
 """
 import json
 import os
