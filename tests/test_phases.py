@@ -92,3 +92,10 @@ def test_training_rows_carry_level(tmp_path):
     row = phases.training_rows(tmp_path, pods, phases.pod_tags(tmp_path))[0]
     assert (row["level"], row["rep"]) == ("L2", "3")
     assert row["image_pull"] == 0.0 and row["container_create"] == 6.9
+
+
+def test_transitions_in_one_status_update_are_unresolved():
+    got = phases.steps("serving", {"created": 1.0, "scheduled": 1.01, "init_start": 2.0, "init_end": 2.0,
+                                   "container_start": 3.0, "ready": 3.5})
+    assert got["storage_initializer"] is None and got["unresolved"] == "storage_initializer"
+    assert got["schedule"] == 0.01 and got["model_load_to_ready"] == 0.5
