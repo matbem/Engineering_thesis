@@ -11,8 +11,7 @@ the previous one's checks pass. Record spike results in `docs/spikes.md`, versio
 
 The pipeline, instrumentation and vertical-resize controller exist. Measured so far: one X4 run
 (`x4-seed0-20261102-195108`, before the drift recalibration, `git_dirty: true`, trainer Burstable), the CPU
-scaling curve X5 (`x5-20261107-234541`, `CPU_MAX` = 4) and the VPA-formula baseline
-(`vpa-baseline-20261107-235101`, `s_vpa_cores` = 2). X1, X2, X3, X6, X7 have no results.
+scaling curve X5 (`x5-20261107-234541`, `CPU_MAX` = 4). X1, X2, X3, X6, X7 have no results.
 
 This plan prepares and runs the final measurement campaign. The supervisor confirmed the vertical-resize
 hybrid (E6–E8) as part of the thesis on 2026-11-08.
@@ -38,7 +37,7 @@ Node-level scaling (Cluster Autoscaler) is out of scope; state it in the thesis.
 | E8 | `x7` | Controller vs static sizing: S2, Smax, C1, C2 | 5 per condition | ~2 h |
 
 E4 was merged into E3 (as E3b); renumber to E1–E7 when writing the thesis, not in code.
-`Svpa` is not run: the VPA formula recommends 2 cores, i.e. the S2 configuration (state this in the thesis).
+No VPA condition: VPA is not compared against (reasons in plan-vertical-resize §1).
 
 ## 2. Decisions (locked)
 
@@ -50,7 +49,7 @@ E4 was merged into E3 (as E3b); renumber to E1–E7 when writing the thesis, not
 | `scale-to-zero-grace-period` | stays at the global default (30 s); not changed |
 | Load generator for E3 | **open-loop** (asyncio), exponential inter-arrivals with a fixed seed. Sends never wait for responses. `hey -c` is closed-loop and is not used |
 | E3a `minReplicas: 1` | **not measured**: zero cold starts, reserved = R × duration, warm latency from E1. Computed in analysis |
-| Trainer memory | requests = limits = **5Gi** in every condition (VPA baseline peak 3.51 GB = 82% of 4Gi; more threads may raise it) |
+| Trainer memory | requests = limits = **5Gi** in every condition (peak working set of earlier trainer pods 3.51 GB = 82% of 4Gi; more threads may raise it) |
 | E8 | `EVAL_STATIC=0`, `SKIP_DEPLOY=1`, full epochs, conditions interleaved per repetition (S2, Smax, C1, C2) × 5 |
 | Serving n | 20 per level (95% CI of the mean ≈ ±0.22 s at σ ≈ 0.5 s from X4); batch 1 in E1: 10 per level for now |
 | X4 pilot | The X4 run of 2026-11-02 is **dropped** from the thesis. E5 is a fresh run of the same scenario (3 seeds) under the campaign settings |
@@ -104,8 +103,8 @@ the E3a control point to switch `window` to `60s` and back.
 ## CP2: Trainer configuration (`manifests/eurosat/05-scaledjob.yaml`, `experiments/run_x.py`)
 
 2.1 Memory requests = limits = `5Gi` in the ScaledJob. `set_cpu(cores, memory=...)` default → `"5Gi"`.
-2.2 `x7`: drop `Svpa` from the default conditions (keep the code path), add `EVAL_STATIC=0` to the `set_env`
-call and restore `EVAL_STATIC=1` in `finally`.
+2.2 `x7`: add `EVAL_STATIC=0` to the `set_env`
+call. Since 2026-11-15 `EVAL_STATIC=0` is also the baseline (static eval unused in the analysis), so `finally` keeps it 0.
 2.3 `x6`: make `--reps 1 --infeasible 1` work without errors (E7 is illustrative).
 ✅ trainer pod `qosClass` = `Guaranteed`, memory limit 5Gi; a dry `x7 --reps 1` finishes all four conditions
 and restores the env.
@@ -281,7 +280,7 @@ train phase = 4 epochs × ~1029 images ≈ 4 116 images.
 | static 1 CPU (from E6, not run) | 1 | ~855 s | ~855 |
 
 Hypothesis H3 (thesis): C1 reaches `CPU_MAX` on its own and cuts the train phase by ~50% vs static 1 CPU;
-against Smax it loses the ramp cost ≈ number of steps × cooldown; the VPA formula reproduces S2.
+against Smax it loses the ramp cost ≈ number of steps × cooldown.
 
 ## Schedule
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Training: in-place resize 2 -> 4 during a bench Job (latency chain) plus infeasible requests.
+"""Training: in-place resize 2 -> 8 during a bench Job (latency chain) plus infeasible requests.
 
   .venv/bin/python experiments/x6/run.py [--dry]
 """

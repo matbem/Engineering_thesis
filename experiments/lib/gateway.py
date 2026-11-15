@@ -9,7 +9,7 @@ lifecycle around its measurement:
   .venv/bin/python experiments/x1/run.py --dry      smallest sizes, nothing committed (rehearsal)
   .venv/bin/python experiments/x1/run.py --help     the experiment's own options + the ones below
 
-baseline: ScaledJob env (BENCH_MAX_STEPS 0, SKIP_DEPLOY 0, EVAL_STATIC 1, TORCH_THREADS auto, SEED 0), CPU 2 / 5Gi,
+baseline: ScaledJob env (BENCH_MAX_STEPS 0, SKIP_DEPLOY 0, EVAL_STATIC 0, TORCH_THREADS auto, SEED 0), CPU 2 / 5Gi,
 vresize label on; ISVC minReplicas 0, maxReplicas / target / window from versions.env, no canary; a champion in MLflow
 (not for x4, which starts its own lineage). Whatever it has to restore is logged: that is what a previous run left.
 
@@ -146,7 +146,7 @@ def serving_config(storage_uri=None):
 
 
 # Default state of the ScaledJob (manifests/eurosat/05-scaledjob.yaml) that experiments change and must give back.
-TRAINER_ENV = {"BENCH_MAX_STEPS": "0", "SKIP_DEPLOY": "0", "EVAL_STATIC": "1", "TORCH_THREADS": "auto", "SEED": "0"}
+TRAINER_ENV = {"BENCH_MAX_STEPS": "0", "SKIP_DEPLOY": "0", "EVAL_STATIC": "0", "TORCH_THREADS": "auto", "SEED": "0"}
 TRAINER_CPU, TRAINER_MEMORY = "2", "5Gi"
 
 

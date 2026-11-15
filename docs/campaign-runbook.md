@@ -55,7 +55,7 @@ Every `run.py` does the same things in the same order (`gateway.py`):
 
 1. **Preflight**: kubectl context, port-forwards, MLflow `/health`, `AWS_*`, Grafana token, node memory, renderer at 0.
    A full run needs a clean `git status` (results are committed against that code); `--dry` and `--no-commit` only warn.
-2. **Baseline**: the ScaledJob (`BENCH_MAX_STEPS` 0, `SKIP_DEPLOY` 0, `EVAL_STATIC` 1, `TORCH_THREADS` auto, `SEED` 0,
+2. **Baseline**: the ScaledJob (`BENCH_MAX_STEPS` 0, `SKIP_DEPLOY` 0, `EVAL_STATIC` 0, `TORCH_THREADS` auto, `SEED` 0,
    CPU 2 / 5Gi, vresize label on) and the ISVC (`minReplicas` 0, `maxReplicas` / target / window from `versions.env`,
    no canary) are reset to their defaults, and whatever had to be reset is logged. A champion must exist in MLflow
    (except for x4): **x4 archives its lineage after each seed, so bootstrap a champion (section 2) after x4 and
@@ -110,7 +110,7 @@ End of a measurement day: `.venv/bin/python experiments/lib/capture.py --snapsho
 - If an experiment died mid-way, the next run's baseline resets the ISVC / ScaledJob settings and logs them
   (`experiments/lib/gateway.py baseline` does it alone). By hand, if needed:
   `experiments/lib/gateway.py serving-config` (target/window/maxReplicas, canary off), `minReplicas` 0,
-  ScaledJob `BENCH_MAX_STEPS=0`, `SKIP_DEPLOY=0`, `EVAL_STATIC=1`, CPU 2 / 5Gi, label `thesis.agh/vresize: "on"`
+  ScaledJob `BENCH_MAX_STEPS=0`, `SKIP_DEPLOY=0`, `EVAL_STATIC=0`, CPU 2 / 5Gi, label `thesis.agh/vresize: "on"`
   (`kubectl -n pipeline get scaledjob eurosat-train -o yaml`). If the L1 teardown itself failed: `experiments/lib/l1_image.sh teardown`.
 - MLflow down or unreachable: training Jobs fail and their message is redelivered, `/targets` answers 500 (never
   `no_champion`). `kubectl -n pipeline rollout status deploy/mlflow`, then `curl localhost:5000/health`. Which model

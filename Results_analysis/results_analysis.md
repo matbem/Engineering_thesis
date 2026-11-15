@@ -357,7 +357,7 @@ Repetitions are the outer loop, so a slow drift of the host spreads over all cor
 Findings:
 
 - **Low noise**: CV ≤ 4 %. The slow outliers are rep 0 (1 and 3 cores) and rep 4 (3 and 4 cores); medians absorb them.
-- **Ceiling of the vertical resize**: 2 cores (the VPA recommendation) → 4 cores speeds the training phase up 1.66×,
+- **Ceiling of the vertical resize**: 2 cores (the default) → 4 cores speeds the training phase up 1.66×,
   i.e. to about 60 % of its time. This is the upper bound for E8.
 - **Fixed overhead dilutes it**: about 23 s of startup per Job (`job_s − train_phase_s`) does not scale, so at Job level
   1 → 4 cores is 2.5× instead of 3.0×.
@@ -459,7 +459,7 @@ continues undisturbed (train phase 217 s vs 144 s for the resized Job). A contro
 ## 7. Resize controller vs static sizing (E8): `x7-20261109-005429`
 
 Run command: `run_x.py x7 --conditions S2,Smax,C1,C2 --reps 5`, conditions interleaved per repetition, `EVAL_STATIC=0`,
-`SKIP_DEPLOY=1`, full epochs. S2 = static 2 cores (the VPA-formula recommendation), Smax = static 4 cores (CPU_MAX),
+`SKIP_DEPLOY=1`, full epochs. S2 = static 2 cores (the default), Smax = static 4 cores (CPU_MAX),
 C1 / C2 = controller on, starting at 1 / 2 cores.
 
 ### 7.1 Results
@@ -495,7 +495,7 @@ to 0.011–0.015):
 - **C2 lies between the static sizes**: 20 % faster than S2 for 15 % more core·s; 29 % slower than Smax for 7 % less. It
   is not dominated by either measured static condition.
 - **C1 is dominated by S2**: 2 % slower and 12 % more core·s. It spends ≈ 150 s at 1 core and never catches up;
-  starting undersized costs more than starting at the VPA size.
+  starting undersized costs more than starting at the default size.
 - **A static 3-core Job would probably beat the controller.** Estimating static n cores from S2 by scaling its training
   phase with the E6 throughputs (fixed overheads kept) reproduces Smax almost exactly, and puts S3 below C2 in both
   time and cost:

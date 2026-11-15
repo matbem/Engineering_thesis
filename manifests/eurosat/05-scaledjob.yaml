@@ -62,11 +62,12 @@ spec:
               # Traffic share of the candidate on the plain URL; the shadow evaluation uses the tag URLs
               - {name: CANARY_PERCENT, value: "10"}
               - {name: SEED, value: "0"}
-              # Static test set: reporting only, never a promotion input
-              - {name: EVAL_STATIC, value: "1"}
+              # Static test set: reporting only, never a promotion input. Off since 2026-11-15: no analysis uses it
+              # and it added ~3 min to every retrain Job. Set to 1 to get static_test_accuracy back.
+              - {name: EVAL_STATIC, value: "0"}
               # > 0: stop after N batches, no MLflow run, deploy nothing (cold-start repetitions, see experiments/)
               - {name: BENCH_MAX_STEPS, value: "0"}
-              # ~11 min per Job on 2 CPUs: 4 x ~2 min epochs + ~3 min test-set evaluation
+              # ~8 min train phase per Job on 2 CPUs: 4 x ~2 min epochs (+ ~3 min test-set evaluation with EVAL_STATIC=1)
               - {name: EPOCHS, value: "4"}
               - {name: IMG_SIZE, value: "224"}
               - {name: BATCH_SIZE, value: "16"}
@@ -80,8 +81,8 @@ spec:
               - {resourceName: cpu, restartPolicy: NotRequired}
               - {resourceName: memory, restartPolicy: NotRequired}
             # Guaranteed QoS (requests = limits): QoS cannot change on resize, so both move together.
-            # Memory: training (~2.2 GiB) + evaluation (~0.8 GiB) share one process; the VPA baseline peak was
-            # 3.51 GB = 82% of 4Gi and more threads may raise it, so 5Gi in every condition (plan-campaign §2).
+            # Memory: training (~2.2 GiB) + evaluation (~0.8 GiB, only with EVAL_STATIC=1) share one process; the peak working set of
+            # earlier trainer pods was 3.51 GB = 82% of 4Gi and more threads may raise it, so 5Gi in every condition (plan-campaign §2).
             resources:
               requests: {cpu: "2", memory: 5Gi}
               limits: {cpu: "2", memory: 5Gi}
