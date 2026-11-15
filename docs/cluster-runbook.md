@@ -98,7 +98,7 @@ Generated once, on first install, into `cluster/secrets/` (gitignored, mode
 
 | File | Used by |
 |---|---|
-| `minio-root-password` | MinIO root user, mirrored into the `minio-creds` Secret in `pipeline` and `models` |
+| `minio-root-password` | MinIO root user, mirrored into the `minio-creds` Secret in `pipeline` (KServe gets `models/minio-s3`) |
 | `grafana-admin-password` | Grafana `admin` login |
 
 **Never delete or regenerate these on a live cluster.** MinIO bakes its root

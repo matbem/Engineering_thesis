@@ -303,5 +303,6 @@ Numbers for the thesis text (9.4):
 
 Left for Mateusz: rehearsal (`campaign.sh day1 --dry`, `day2 --dry`), bootstrap of a champion before day 1
 (`campaign-runbook.md` §2), tag `measure-v2`, campaign; `Results_analysis/make_analysis.py` run directories;
-`.git/config` submodule `third_party/Kronos` + `.git/modules/third_party` (not removed, needs your decision);
-the stale `minio-creds` secret in namespace `models` (no longer written by `06-minio.sh`, still on the cluster).
+and the driver's `--quiescence-timeout-s` (900 s) is shorter than the Job's `activeDeadlineSeconds` (1800 s).
+Removed 2026-11-15 on Mateusz's go: Kronos submodule leftovers (`.git/config`, `.git/modules/third_party`, local
+master = origin/master), `models/minio-creds`, the test registered models and the `spike-registry` experiment.
