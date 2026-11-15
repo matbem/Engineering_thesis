@@ -25,14 +25,7 @@ X7_COLUMNS = ["condition", "rep", "pod", "start_cores", "controller", "job_ok", 
 
 
 def x7_conditions(a):
-    smax = a.cpu_max
-    svpa = None
-    if a.vpa_json:
-        svpa = json.loads(Path(a.vpa_json).read_text())["cpu"]["s_vpa_cores"]
-    table = {"S2": (2, False), "Smax": (smax, False), "C1": (1, True), "C2": (2, True)}  # Svpa: only with --vpa-json
-    if svpa:
-        table["Svpa"] = (svpa, False)
-    return table
+    return {"S2": (2, False), "Smax": (a.cpu_max, False), "C1": (1, True), "C2": (2, True)}
 
 
 def used_core_seconds(pod, t_end, duration_s):
@@ -106,12 +99,8 @@ def run(a):
                 writer.writerow(row)
                 out.flush()
                 print(row, flush=True)
-    finally:
+    finally:  # gateway.main's baseline() restores the ScaledJob (env, CPU, vresize label) after the run
         out.close()
-        wait_no_running_job(batch)
-        set_cpu(2)
-        set_vresize_label("on")
-        set_env(custom, {"SKIP_DEPLOY": 0, "EVAL_STATIC": 1})
         run.close()
 
 
@@ -120,7 +109,6 @@ def add_args(p):
     p.add_argument("--reps", type=int, default=5)
     p.add_argument("--cpu-max", type=int, default=int(versions()["VRESIZE_CPU_MAX"]),
                    help="static S-max; default VRESIZE_CPU_MAX from versions.env (X5)")
-    p.add_argument("--vpa-json", help="experiments/x7/results/vpa-baseline-*/vpa_baseline.json (adds condition Svpa)")
 
 
 if __name__ == "__main__":

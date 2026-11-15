@@ -51,7 +51,7 @@ BATCH = int(os.getenv("BATCH_SIZE", "16"))  # same speed as 32 on CPU, 1.4 GB le
 EVAL_BATCH = 32  # 256 peaks at 5.4 GB on ResNet-50; 32 needs 0.8 GB at the same speed
 LR = float(os.getenv("LR", "1e-4"))  # low: the whole pretrained network is fine-tuned
 FREEZE_BACKBONE = os.getenv("FREEZE_BACKBONE", "0") == "1"
-EVAL_STATIC = os.getenv("EVAL_STATIC", "1") == "1"
+EVAL_STATIC = os.getenv("EVAL_STATIC", "0") == "1"
 # Startup benchmark: stop after N training batches, nothing is evaluated, uploaded or deployed.
 BENCH_MAX_STEPS = int(os.getenv("BENCH_MAX_STEPS", "0"))
 MLFLOW_EXPERIMENT = os.getenv("MLFLOW_EXPERIMENT_NAME", "eurosat-training")
