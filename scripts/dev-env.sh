@@ -72,7 +72,7 @@ export HOST=$(kubectl -n models get ksvc eurosat-predictor -o jsonpath='{.status
 [ -n "$HOST" ] || export HOST=eurosat-predictor.models.$IP.sslip.io  # ISVC not created yet (no promotion so far)
 
 # --- helpers ---------------------------------------------------------------------------------
-block() {     # block 02 03 ...  -> upload blocks; only the monitor triggers training (experiments/driver.py)
+block() {     # block 02 03 ...  -> upload blocks; only the monitor triggers training (experiments/x4/driver.py)
   for b in "$@"; do mc cp -q "$DATA_DIR/block_$b.npz" local/datasets/eurosat/blocks/ >/dev/null && echo "uploaded block_$b"; done
 }
 predict() {   # predict [request.json]  -> prediction + total time (Content-Type is required)

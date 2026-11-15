@@ -2,7 +2,7 @@
 
   python scripts/gen_dashboards.py manifests/platform/monitoring
 
-Edit here, regenerate, then kubectl apply -f the YAMLs. Panel ids are fixed: experiments/capture.yaml renders by id.
+Edit here, regenerate, then kubectl apply -f the YAMLs. Panel ids are fixed: experiments/lib/capture.yaml renders by id.
 """
 import json
 import sys
@@ -75,7 +75,7 @@ def table_merge(rename):
 
 def configmap(name, key, comment, dash):
     body = json.dumps(dash, indent=2)
-    return (f"# {comment}\n# Generated for plan-campaign CP8: fixed uid and panel ids (experiments/capture.yaml renders by id).\n"
+    return (f"# {comment}\n# Generated for plan-campaign CP8: fixed uid and panel ids (experiments/lib/capture.yaml renders by id).\n"
             "apiVersion: v1\nkind: ConfigMap\nmetadata:\n"
             f"  name: {name}\n  namespace: monitoring\n  labels:\n    grafana_dashboard: \"1\"\ndata:\n  {key}: |\n"
             + "\n".join("    " + line for line in body.splitlines()) + "\n")

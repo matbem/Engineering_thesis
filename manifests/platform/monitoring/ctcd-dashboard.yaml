@@ -1,5 +1,5 @@
 # Grafana dashboard "Thesis: CT/CD loop per block": live accuracy, drift, decisions (E5).
-# Generated for plan-campaign CP8: fixed uid and panel ids (experiments/capture.yaml renders by id).
+# Generated for plan-campaign CP8: fixed uid and panel ids (experiments/lib/capture.yaml renders by id).
 apiVersion: v1
 kind: ConfigMap
 metadata:

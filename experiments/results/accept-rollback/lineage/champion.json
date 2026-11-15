@@ -1,1 +1,0 @@
-{"block": "block_18", "prefix": "eurosat-resnet50-online/candidates/block_18-1793650936", "uri": "s3://models/eurosat-resnet50-online/candidates/block_18-1793650936/serve", "static_test_accuracy": 0.9583333333333334, "train_seconds": 454.27, "n_train": 1028, "parent": "s3://models/eurosat-resnet50-online/candidates/block_13-1793649531/serve"}

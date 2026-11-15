@@ -28,8 +28,7 @@ EXPERIMENTS = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/home/mateusz/En
 
 RUN_B1 = EXPERIMENTS / "x1/results/x1-L2-L3-b1-20261109-001009"
 RUN_B16 = EXPERIMENTS / "x1/results/x1-L2-L1-L3-b16-20261108-232520"
-RUN_X2 = {"L1": EXPERIMENTS / "x2/results/x2-L1-20261109-003357", "L2": EXPERIMENTS / "x2/results/x2-L2-20261109-002228",
-          "WARMPOD": EXPERIMENTS / "x2/results/x2-WARMPOD-20261109-003119"}
+RUN_X2 = {"L1": EXPERIMENTS / "x2/results/x2-L1-20261109-003357", "L2": EXPERIMENTS / "x2/results/x2-L2-20261109-002228"}
 RUN_X4 = {0: EXPERIMENTS / "x4/results/x4-seed0-20261109-110034", 1: EXPERIMENTS / "x4/results/x4-seed1-20261109-120802",
           2: EXPERIMENTS / "x4/results/x4-seed2-20261109-131713"}
 RUN_X5 = EXPERIMENTS / "x5/results/x5-20261107-234541"
@@ -39,7 +38,7 @@ RUN_X3A = EXPERIMENTS / "x3a/results/x3a-20261109-052916"
 RUN_X3B = EXPERIMENTS / "x3b/results/x3b-20261109-031718"
 
 # Okabe-Ito (colour-blind safe); one colour per level, used everywhere
-COL = {"L1": "#D55E00", "L2": "#0072B2", "L3": "#009E73", "WARMPOD": "#CC79A7"}
+COL = {"L1": "#D55E00", "L2": "#0072B2", "L3": "#009E73", "E3A": "#CC79A7"}
 INK, GRID = "#222222", "#DDDDDD"
 plt.rcParams.update({
     "figure.dpi": 150, "savefig.dpi": 150, "savefig.bbox": "tight", "font.size": 10, "axes.edgecolor": INK,
@@ -266,7 +265,7 @@ def section_x2():
     fig, ax = plt.subplots(figsize=(8.5, 3.6))
     keys = ["send_to_process_s", "imports_s", "to_load_data_s", "load_data_s"]
     names = ["send → process start", "imports", "process → load-data start", "load data"]
-    levels = ["L1", "L2", "WARMPOD"]
+    levels = ["L1", "L2"]
     med = {k: [np.median([float(r[k]) for r in data[lv]]) for lv in levels] for k in keys}
     cols = ["#999999", "#E69F00", "#56B4E9", COL["L2"]]
     tot = stacked_bars(ax, levels, [(n, med[k]) for n, k in zip(names, keys)], cols)
@@ -614,8 +613,8 @@ MAX_REPLICAS, UTILISATION, HOLD_S = 3, 0.7, 240  # maxReplicas, Knative target u
 
 
 def loadgen_module():
-    """Cold flags use the same rule as the experiment code (experiments/loadgen.py), not a copy of it."""
-    sys.path.insert(0, str(HERE.parent / "experiments"))
+    """Cold flags use the same rule as the experiment code (experiments/lib/loadgen.py), not a copy of it."""
+    sys.path.insert(0, str(HERE.parent / "experiments/lib"))
     import loadgen
     return loadgen
 
@@ -927,7 +926,7 @@ def section_x3b(x3a_pts, service_s):
                    facecolor=COL["L2"] if key == "exist_req" else "white", edgecolor=COL["L2"], lw=1.3, zorder=3,
                    label=name)
     a2.scatter([p["rate"] for p in x3a_pts if p["window"] == "6s"], [p["exist"] for p in x3a_pts if p["window"] == "6s"],
-               marker="s", s=42, facecolor=COL["WARMPOD"], edgecolor=COL["WARMPOD"], zorder=3,
+               marker="s", s=42, facecolor=COL["E3A"], edgecolor=COL["E3A"], zorder=3,
                label="scale to zero, existing pods (E3a, 6 s window)")
     a2.set_xscale("log")
     a2.set_yscale("log")

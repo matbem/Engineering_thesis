@@ -1,9 +1,16 @@
+#!/usr/bin/env python3
 """Training: CPU scaling curve, fixed threads = cores, BENCH_MAX_STEPS bench Jobs (plan-vertical-resize VR1).
+
+  .venv/bin/python experiments/x5/run.py [--dry]
 """
 import csv
+import sys
 import time
+from pathlib import Path
 
-from core import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import gateway  # noqa: E402
+from core import (  # noqa: E402
     Campaign, job_telemetry, kube, run_job, set_cpu, set_env, wait_no_running_job,
 )
 
@@ -17,7 +24,7 @@ def window_ips(bench, first, last):
 X5_COLUMNS = ["cores", "rep", "pod", "job_ok", "threads", "images_per_s", "train_phase_s", "job_s", "qos"]
 
 
-def x5(a):
+def run(a):
     """CPU scaling curve (plan-vertical-resize VR1): fixed threads = cores, Guaranteed QoS, BENCH_MAX_STEPS steps.
     Repetitions are the outer loop, so a slow drift of the host spreads over all core counts."""
     core, batch, custom = kube()
@@ -53,10 +60,12 @@ def x5(a):
         run.close()
 
 
-def add_parser(sub):
-    p = sub.add_parser("x5")
+def add_args(p):
     p.add_argument("--cores", default="1,2,3,4,6,8")
     p.add_argument("--reps", type=int, default=5)
     p.add_argument("--steps", type=int, default=60)
     p.add_argument("--skip", type=int, default=10, help="warm-up steps left out of images/s")
-    p.set_defaults(fn=x5)
+
+
+if __name__ == "__main__":
+    gateway.main("x5", add_args, run, dry={'reps': 1, 'cores': '2,4'})

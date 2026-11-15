@@ -1,11 +1,18 @@
+#!/usr/bin/env python3
 """Training: in-place resize 2 -> 4 during a bench Job (latency chain) plus infeasible requests.
+
+  .venv/bin/python experiments/x6/run.py [--dry]
 """
 import csv
 import json
 import subprocess
+import sys
 import time
+from pathlib import Path
 
-from core import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import gateway  # noqa: E402
+from core import (  # noqa: E402
     Campaign, allocated_cpu, kube, set_cpu, set_env, set_vresize_label, start_job, wait_no_running_job,
     wait_pod_done,
 )
@@ -44,7 +51,7 @@ X6_COLUMNS = ["rep", "kind", "pod", "cpu_to", "t_patch", "patch_rtt_s", "allocat
               "restarts", "job_ok"]
 
 
-def x6(a):
+def run(a):
     """Resize mechanics (plan-vertical-resize X6). The controller is kept out: label off on the Job template."""
     core, batch, custom = kube()
     run = Campaign("x6")
@@ -112,12 +119,14 @@ def x6(a):
         run.close()
 
 
-def add_parser(sub):
-    p = sub.add_parser("x6")
-    p.add_argument("--reps", type=int, default=20)
-    p.add_argument("--infeasible", type=int, default=3)
+def add_args(p):
+    p.add_argument("--reps", type=int, default=1, help="feasible resizes")
+    p.add_argument("--infeasible", type=int, default=1)
     p.add_argument("--to", type=int, default=4)
     p.add_argument("--infeasible-cpu", type=int, default=24, help="above node allocatable (20)")
     p.add_argument("--steps", type=int, default=120)
     p.add_argument("--before-s", type=float, default=30, help="training time at 2 CPU before the patch")
-    p.set_defaults(fn=x6)
+
+
+if __name__ == "__main__":
+    gateway.main("x6", add_args, run, dry={'reps': 1, 'infeasible': 1})

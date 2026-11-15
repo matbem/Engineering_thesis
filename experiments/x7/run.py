@@ -1,13 +1,19 @@
+#!/usr/bin/env python3
 """Training: controller vs static sizing on full Jobs with SKIP_DEPLOY=1 (plan-vertical-resize X7).
+
+  .venv/bin/python experiments/x7/run.py [--dry]
 """
 import csv
 import json
+import sys
 import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from core import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import gateway  # noqa: E402
+from core import (  # noqa: E402
     Campaign, allocated_cpu, kube, set_cpu, set_env, set_vresize_label, start_job, versions,
     wait_no_running_job, wait_pod_done,
 )
@@ -37,7 +43,7 @@ def used_core_seconds(pod, t_end, duration_s):
     return float(res[0]["value"][1]) if res else None
 
 
-def x7(a):
+def run(a):
     """Controller vs static sizing on full Jobs (plan-vertical-resize X7). C* need vresizer in VRESIZE_MODE=step.
     Conditions are interleaved per repetition; SKIP_DEPLOY=1 keeps the lineage and the ISVC untouched."""
     core, batch, custom = kube()
@@ -109,11 +115,13 @@ def x7(a):
         run.close()
 
 
-def add_parser(sub):
-    p = sub.add_parser("x7")
+def add_args(p):
     p.add_argument("--conditions", default="S2,Smax,C1,C2")
     p.add_argument("--reps", type=int, default=5)
     p.add_argument("--cpu-max", type=int, default=int(versions()["VRESIZE_CPU_MAX"]),
                    help="static S-max; default VRESIZE_CPU_MAX from versions.env (X5)")
     p.add_argument("--vpa-json", help="experiments/x7/results/vpa-baseline-*/vpa_baseline.json (adds condition Svpa)")
-    p.set_defaults(fn=x7)
+
+
+if __name__ == "__main__":
+    gateway.main("x7", add_args, run, dry={'reps': 1})

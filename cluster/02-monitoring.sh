@@ -34,7 +34,7 @@ helm_ upgrade --install monitoring prometheus-community/kube-prometheus-stack \
 wait_for_condition condition=Established 120s crd/servicemonitors.monitoring.coreos.com
 wait_for_condition condition=Established 120s crd/podmonitors.monitoring.coreos.com
 
-# The renderer only runs during experiments/capture.py (see values file).
+# The renderer only runs during experiments/lib/capture.py (see values file).
 k -n "${MONITORING_NAMESPACE}" scale deploy monitoring-grafana-image-renderer --replicas=0 >/dev/null
 
 k get pods -n "${MONITORING_NAMESPACE}"

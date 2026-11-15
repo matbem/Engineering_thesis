@@ -1,0 +1,64 @@
+# Grafana panels captured per experiment by experiments/lib/capture.py (plan-campaign CP9.4).
+# experiment (run.json "experiment", = the experiment directory) -> panels. uid/panel_id are fixed in the dashboard
+# ConfigMaps (manifests/platform/monitoring/*-dashboard.yaml). name = file stem of <run>/grafana/<name>.png|csv.
+defaults: {width: 1800, height: 600}
+
+dashboards:   # uid -> ConfigMap file + data key, where capture.py reads each panel's PromQL
+  eurosat-pipeline: {file: manifests/platform/monitoring/pipeline-dashboard.yaml, key: eurosat-pipeline.json}
+  thesis-serving: {file: manifests/platform/monitoring/serving-dashboard.yaml, key: thesis-serving.json}
+  thesis-resources: {file: manifests/platform/monitoring/resources-dashboard.yaml, key: thesis-resources.json}
+  thesis-ctcd: {file: manifests/platform/monitoring/ctcd-dashboard.yaml, key: thesis-ctcd.json}
+
+serving_common: &serving
+  - {uid: thesis-serving, panel_id: 1, name: serving_pods_by_phase}
+  - {uid: thesis-serving, panel_id: 2, name: serving_desired_actual}
+  - {uid: thesis-serving, panel_id: 3, name: serving_request_rate}
+  - {uid: thesis-serving, panel_id: 4, name: serving_latency_p50_p95}
+  - {uid: thesis-serving, panel_id: 5, name: serving_activator_p95}
+resources_common: &resources
+  - {uid: thesis-resources, panel_id: 1, name: resources_cpu}
+  - {uid: thesis-resources, panel_id: 2, name: resources_reserved_core_s, width: 600, height: 300}
+  - {uid: thesis-resources, panel_id: 3, name: resources_used_core_s, width: 600, height: 300}
+  - {uid: thesis-resources, panel_id: 4, name: resources_utilisation, width: 600, height: 300}
+resize_common: &resize
+  - {uid: eurosat-pipeline, panel_id: 26, name: resize_saturation}
+  - {uid: eurosat-pipeline, panel_id: 27, name: resize_cpu_limit_quota_threads}
+  - {uid: eurosat-pipeline, panel_id: 28, name: resize_throughput}
+  - {uid: eurosat-pipeline, panel_id: 29, name: resize_decisions}
+  - {uid: eurosat-pipeline, panel_id: 11, name: trainer_cpu}
+  - {uid: eurosat-pipeline, panel_id: 12, name: trainer_memory}
+
+experiments:
+  x1:   # E1 serving cold start
+    - {uid: thesis-serving, panel_id: 6, name: serving_cold_start_table, width: 1200, height: 900}
+    - *serving
+  x2:   # E2 training cold start
+    - {uid: eurosat-pipeline, panel_id: 101, name: training_cold_start_per_pod, width: 1800, height: 900}
+    - {uid: eurosat-pipeline, panel_id: 102, name: training_startup_share, width: 600, height: 300}
+    - {uid: eurosat-pipeline, panel_id: 21, name: training_jobs_table, width: 1800, height: 900}
+  x3a:  # E3a sparse Poisson
+    - *serving
+    - *resources
+  x3b:  # E3b staircase: rate, pods, p95 (+ the rest of the serving row)
+    - *serving
+    - *resources
+  x4:   # E5 CT/CD loop: accuracy and decisions per block
+    - {uid: thesis-ctcd, panel_id: 1, name: ctcd_live_accuracy}
+    - {uid: thesis-ctcd, panel_id: 2, name: ctcd_confidence}
+    - {uid: thesis-ctcd, panel_id: 3, name: ctcd_drift}
+    - {uid: thesis-ctcd, panel_id: 4, name: ctcd_decisions, width: 1800, height: 900}
+    - {uid: eurosat-pipeline, panel_id: 20, name: pipeline_backlog_jobs}
+    - {uid: eurosat-pipeline, panel_id: 101, name: training_cold_start_per_pod, width: 1800, height: 900}
+    - {uid: thesis-serving, panel_id: 1, name: serving_pods_by_phase}
+    - *resources
+  x6:   # E7 one in-place resize: CPU limit / quota / threads, throughput (no controller: no decisions panel)
+    - {uid: eurosat-pipeline, panel_id: 26, name: resize_saturation}
+    - {uid: eurosat-pipeline, panel_id: 27, name: resize_cpu_limit_quota_threads}
+    - {uid: eurosat-pipeline, panel_id: 28, name: resize_throughput}
+    - {uid: eurosat-pipeline, panel_id: 11, name: trainer_cpu}
+    - {uid: eurosat-pipeline, panel_id: 12, name: trainer_memory}
+  x7:   # E8 controller vs static sizing
+    - *resize
+    - *resources
+  w:    # CP0.2 measure-w
+    - *serving
