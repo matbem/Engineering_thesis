@@ -86,11 +86,17 @@ def preflight(commit):
         log("WARN: uncommitted changes (results are not committed in this mode)")
     sh("kubectl", "-n", "monitoring", "scale", "deploy", "monitoring-grafana-image-renderer", "--replicas=0")
     # Node memory: the minikube container's cgroup limit is the real ceiling (node allocatable shows the host).
-    # 3 predictor pods (~560 MiB) + trainer 5Gi + 2 GiB headroom must fit next to the stack.
-    used, limit = (mebibytes(x) for x in sh("docker", "stats", "--no-stream", "--format", "{{.MemUsage}}",
-                                             env["MINIKUBE_PROFILE"]).split("/"))
+    # 3 predictor pods (~560 MiB) + trainer 5Gi + 2 GiB headroom must fit next to the stack. Page cache does not
+    # count: the kernel drops it under pressure (docker stats counts active_file as used, which after a restart
+    # or a training Job is gigabytes of reclaimable cache).
+    limit = mebibytes(sh("docker", "stats", "--no-stream", "--format", "{{.MemUsage}}",
+                         env["MINIKUBE_PROFILE"]).split("/")[1])
+    stat = dict(line.split() for line in sh("docker", "exec", env["MINIKUBE_PROFILE"], "cat",
+                                            "/sys/fs/cgroup/memory.stat").splitlines())
+    used = sum(int(stat.get(k, 0)) for k in ("anon", "kernel", "shmem")) / 2**20
+    cache = int(stat.get("file", 0)) / 2**20
     need = 3 * 560 + 5 * 1024 + 2 * 1024
-    log(f"node memory: {used:.0f} MiB used of {limit:.0f} MiB, need {need} MiB free")
+    log(f"node memory: {used:.0f} MiB used (+ {cache:.0f} MiB page cache) of {limit:.0f} MiB, need {need} MiB free")
     if limit - used < need:
         die("not enough memory headroom on the node")
     swap = subprocess.run(["swapon", "--show=USED", "--noheadings"], capture_output=True, text=True).stdout.split()
