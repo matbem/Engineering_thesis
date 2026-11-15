@@ -75,15 +75,21 @@ def phase_boxes(d, ax, unit="s"):
         values = [[float(r[p]) for r in data if r["level"] == level and r[p] not in ("", None)] for p in phases]
         at = [k + (i - (len(levels) - 1) / 2) * width for k in range(len(phases))]
         keep = [(v, x) for v, x in zip(values, at) if v]
+        color = LEVEL_COLOR.get(level, "gray")
+        keep = [([x for x in v if x > 0], at) for v, at in keep]  # 0 (e.g. a cached image) has no place on a log axis
+        keep = [(v, x) for v, x in keep if v]
         box = ax.boxplot([v for v, _ in keep], positions=[x for _, x in keep], widths=width * 0.85, patch_artist=True,
-                         manage_ticks=False, flierprops=dict(markersize=3))
+                         manage_ticks=False, showfliers=False, medianprops=dict(color="black"))
         for patch in box["boxes"]:
-            patch.set_facecolor(LEVEL_COLOR.get(level, "gray"))
+            patch.set_facecolor(color)
+            patch.set_alpha(0.6)
+        for v, x in keep:  # every value as a dot: with few repetitions the box alone hides them
+            ax.scatter([x] * len(v), v, s=10, color=color, edgecolor="black", linewidth=0.3, zorder=3)
         ax.plot([], [], "s", color=LEVEL_COLOR.get(level, "gray"), label=f"{level} (n={max(map(len, values), default=0)})")
     ax.set_xticks(range(len(phases)))
     ax.set_xticklabels(phases, rotation=20, ha="right", fontsize=8)
     ax.set_yscale("log")
-    ax.set_ylabel(f"phase duration [{unit}], log scale")
+    ax.set_ylabel(f"phase duration [{unit}], log scale (0 s not drawn)")
     return "; ".join(f"{lv} total med {np.median([float(r['total_s']) for r in data if r['level'] == lv and r['total_s'] not in ('', None)] or [0]):.2f} s"
                      for lv in levels)
 

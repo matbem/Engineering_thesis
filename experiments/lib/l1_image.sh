@@ -8,7 +8,7 @@
 #   Exited containers (finished Job pods, old revisions) keep an image alive: `docker rmi -f` then only drops the
 #   tag and the next "pull" takes 68 ms (rehearsal 2026-11-08). So evict removes those containers first, and setup
 #   removes the older trainer/predictor versions, which share the large layers (torch) with the current ones.
-#   It also empties the node's build cache, which holds the same layers. The python base layers shared with
+#   It also removes untagged (dangling) older builds and empties the node's build cache, which holds the same layers. The python base layers shared with
 #   running images (monitor, vresizer) stay: L1 pulls the image's own layers.
 #   teardown point both back at dev.local/..., put the dev.local tags back, stop the registry, undo the Knative change
 set -euo pipefail
@@ -26,6 +26,17 @@ DROP='drop_image() {
     docker ps -aq --filter ancestor="$id" | xargs -r docker rm >/dev/null
     docker rmi -f "$id" >/dev/null
     if docker image inspect "$id" >/dev/null 2>&1; then echo "image $ref ($id) is still on the node"; return 1; fi
+  done
+}'
+
+# Untagged (dangling) builds: rebuilding an image under the same tag leaves the previous build behind without a tag. It
+# shares the torch / onnxruntime layers with the current image, so an L1 "pull" finds them on disk (165 ms for the
+# 1.6 GB trainer, 2026-11-15). Stopped containers of such a build are removed with it; one in use stays (reported).
+PRUNE='prune_dangling() {
+  for id in $(docker images -q --filter dangling=true); do
+    if [ -n "$(docker ps -q --filter ancestor=$id)" ]; then echo "dangling image $id kept: a running container uses it"; continue; fi
+    docker ps -aq --filter ancestor=$id | xargs -r docker rm >/dev/null
+    docker rmi -f $id >/dev/null 2>&1 || echo "dangling image $id could not be removed"
   done
 }'
 
@@ -57,6 +68,7 @@ case "$1" in
       echo "removing older images: $old"
       node "$DROP; drop_image $old"
     fi
+    node "$PRUNE; prune_dangling"
     # BuildKit (images are built on the node) keeps its cache in the same layer store: with it, a pull after
     # evict reported every layer "Already exists" (0.14 s for 1.6 GB). Next image build starts from scratch.
     node "docker builder prune -af >/dev/null"
