@@ -122,7 +122,7 @@ def run(a):
 def add_args(p):
     p.add_argument("--reps", type=int, default=1, help="feasible resizes")
     p.add_argument("--infeasible", type=int, default=1)
-    p.add_argument("--to", type=int, default=4)
+    p.add_argument("--to", type=int, default=8)
     p.add_argument("--infeasible-cpu", type=int, default=24, help="above node allocatable (20)")
     p.add_argument("--steps", type=int, default=120)
     p.add_argument("--before-s", type=float, default=30, help="training time at 2 CPU before the patch")
