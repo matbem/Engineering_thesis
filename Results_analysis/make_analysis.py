@@ -466,9 +466,10 @@ def section_x5():
 
 
 def section_x6():
-    """E7: one feasible (2 -> 4) and one infeasible (2 -> 24) in-place resize."""
+    """E7: one feasible (2 -> cpu_to) and one infeasible (2 -> 24) in-place resize."""
     rows = read(RUN_X6 / "x6.csv")
     feas = next(r for r in rows if r["kind"] == "feasible")
+    to = int(feas["cpu_to"])
     t_patch = float(feas["t_patch"])
     ev = read(RUN_X6 / "podevents.csv")
     done = next(float(e["t"]) for e in ev if e["pod"] == feas["pod"] and e["event"] == "resizecompleted")
@@ -479,16 +480,16 @@ def section_x6():
     first_fast = ends[thr_step] - t_patch
     md = plain_table(["Layer", "Time after patch", "Source"], [
         ["API accepts the patch", f"{float(feas['patch_rtt_s']):.3f} s", "`patch_rtt_s`"],
-        ["kubelet allocates 4 CPU", f"{float(feas['allocated_s']):.3f} s", "`allocated_s`"],
-        ["cgroup quota = 4 CPU", f"{float(feas['cgroup_s']):.3f} s", "`cgroup_s`"],
+        [f"kubelet allocates {to} CPU", f"{float(feas['allocated_s']):.3f} s", "`allocated_s`"],
+        [f"cgroup quota = {to} CPU", f"{float(feas['cgroup_s']):.3f} s", "`cgroup_s`"],
         ["`ResizeCompleted` event", f"{done - t_patch:.2f} s", "podevents"],
-        [f"torch threads 2 → 4 (step {thr_step})", f"**{float(feas['threads_s']):.2f} s**", "`threads_s`"],
+        [f"torch threads 2 → {to} (step {thr_step})", f"**{float(feas['threads_s']):.2f} s**", "`threads_s`"],
         ["first step at the new rate", f"{first_fast:.2f} s", "telemetry `step_ends`"],
         ["5-step window ≥ 90 % of new rate", f"{float(feas['t90_s']):.2f} s", "`t90_s`"],
     ], "t9_x6_resize_timeline", ["l", "r", "l"])
     dt = np.diff(ends)
     steps = [[i, f"{ends[i] - t_patch:+.1f}", f"{bench['batch_size'] / dt[i - 1]:.1f}",
-              "cgroup already 4 CPU" if i == thr_step - 4 else ("first step with 4 threads" if i == thr_step else "")]
+              f"cgroup already {to} CPU" if i == thr_step - 4 else (f"first step with {to} threads" if i == thr_step else "")]
              for i in range(thr_step - 5, thr_step + 2)]
     md_steps = plain_table(["Step", "t − patch [s]", "img/s", ""], steps, "t9_x6_steps", ["r", "r", "r", "l"])
     inf = next(r for r in rows if r["kind"] == "infeasible")
@@ -503,7 +504,7 @@ def section_x6():
     benches = {t["pod"]: t for t in jsonl(RUN_X6 / "telemetry.jsonl") if t["telemetry"] == "bench"}
     fig, ax = plt.subplots(figsize=(9.5, 4.6))
     for r, color, name in ((inf, "#888888", f"infeasible request 2 → {inf['cpu_to']} CPU (rejected, stays at 2)"),
-                           (feas, COL["L2"], "feasible resize 2 → 4 CPU")):
+                           (feas, COL["L2"], f"feasible resize 2 → {to} CPU")):
         e = np.array(benches[r["pod"]]["step_ends"])
         d = np.diff(e)
         full = d > 0.6 * np.median(d)  # the last batch of an epoch is partial: batch_size / dt overstates it
@@ -513,17 +514,17 @@ def section_x6():
     ax.axvline(0, color=INK, lw=1.2)
     ax.axvline(thr, color=COL["L1"], lw=1.2, ls="--")
     ax.axvspan(0, thr, color="#F3E9C6", lw=0, zorder=0)
-    top = 18.6
-    ax.annotate(f"resize patch at t = 0; the cgroup quota is 4 CPU after {float(feas['cgroup_s']):.2f} s", (0, 3.2),
+    top = max(18.6, float(feas["ips_after"]) * 1.25)
+    ax.annotate(f"resize patch at t = 0; the cgroup quota is {to} CPU after {float(feas['cgroup_s']):.2f} s", (0, 3.2),
                 xytext=(6, 0), textcoords="offset points", ha="left", va="center", fontsize=8.5)
-    ax.annotate(f"torch switches to 4 threads\nafter {thr:.2f} s (quota re-read every 10 steps)", (thr, top),
+    ax.annotate(f"torch switches to {to} threads\nafter {thr:.2f} s (quota re-read every 10 steps)", (thr, top),
                 xytext=(5, 0), textcoords="offset points", ha="left", va="top", fontsize=8.5, color=COL["L1"])
-    ax.annotate(f"{float(feas['ips_after']):.1f} img/s", (100, float(feas["ips_after"])), xytext=(0, 9),
+    ax.annotate(f"{float(feas['ips_after']):.1f} img/s", (min(100, benches[feas["pod"]]["step_ends"][-1] - t_patch - 15), float(feas["ips_after"])), xytext=(0, 9),
                 textcoords="offset points", fontsize=9, color=COL["L2"])
     ax.annotate(f"{float(inf['ips_before']):.1f} img/s", (100, float(inf["ips_before"])), xytext=(0, -15),
                 textcoords="offset points", fontsize=9, color="#555555")
     ax.set_xlim(-30, 190)
-    ax.set_ylim(0, 19)
+    ax.set_ylim(0, top + 0.4)
     ax.set_xlabel("seconds from the resize patch")
     ax.set_ylabel("training throughput [img/s per step]")
     ax.set_title("In-place resize (E7): throughput per training step around the patch")
