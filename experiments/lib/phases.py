@@ -6,6 +6,9 @@ Each row of phases.csv is one start. start_kind:
   deploy    serving pod started by a new revision, no request pending (phases end at Ready)
   training  ScaledJob pod, from the retrain message to the start of training
 
+A phase whose two transitions podwatch saw in the same pod status update is left empty and named in `unresolved`;
+its time sits in the phase before it, so the total stays exact.
+
 x1 and x2 runs: every row carries level and rep (joined by the pod name the runner recorded), so the phases can be
 drawn as one box per phase and level. image_pull is the time the pod waited for the predictor / trainer image (the kubelet's
 pull duration including waiting, 0 when it was cached); container_create is the rest of that step.
@@ -123,15 +126,21 @@ def steps(flavor, stamps):
     """Phase -> seconds. The step that pulls the workload image is split into image_pull + container_create."""
     split, image = PULL_STEP[flavor]
     pulls = [d for d in (pull_wait(x) for x in stamps.get("pulls", []) if image in x) if d is not None]
-    out = {}
+    out, unresolved = {}, []
     for name, a, b in STEPS[flavor]:
         value = round(stamps[b] - stamps[a], 3) if a in stamps and b in stamps else None
+        if value == 0 and stamps[a] == stamps[b] and name != "schedule":
+            # Both transitions arrived in one pod status update (podwatch stamps them at the same instant): the phase
+            # is not resolved, its time is in the previous one. None keeps it out of the per-phase statistics.
+            value = None
+            unresolved.append(name)
         if name == split:
             pull = round(max(pulls), 3) if pulls else None
             out["image_pull"] = pull
             out["container_create"] = round(value - pull, 3) if value is not None and pull is not None else value
         else:
             out[name] = value
+    out["unresolved"] = " ".join(unresolved)
     return out
 
 
@@ -159,7 +168,7 @@ def serving_rows(pods, revisions, cold, tags=None):
         phases = steps("serving", p)
         last = {"to_pod_created": round(p["created"] - req["t_send"], 3),
                 "ready_to_response": round(req["t_recv"] - p["ready"], 3) if "ready" in p else None}
-        explained = sum(v for v in (*phases.values(), *last.values()) if v is not None)
+        explained = sum(v for v in (*phases.values(), *last.values()) if isinstance(v, (int, float)))
         rows.append(dict(start_kind="request", **tag, pod=name, owner=p.get("owner"), block=req["block"], role=req["role"],
                          total_s=round(req["total"], 3), unaccounted_s=round(req["total"] - explained, 3),
                          image=p.get("pull_detail", ""), **last, **phases))
@@ -172,7 +181,7 @@ def serving_rows(pods, revisions, cold, tags=None):
         phases = steps("serving", p)
         total = p["ready"] - t0
         last = {"to_pod_created": round(p["created"] - t0, 3)}
-        explained = sum(v for v in (*phases.values(), *last.values()) if v is not None)
+        explained = sum(v for v in (*phases.values(), *last.values()) if isinstance(v, (int, float)))
         rows.append(dict(start_kind="deploy", **tags.get(name, {}), pod=name, owner=p.get("owner"), total_s=round(total, 3),
                          unaccounted_s=round(total - explained, 3), image=p.get("pull_detail", ""), **last, **phases))
     return rows
@@ -212,7 +221,7 @@ def training_rows(run, pods, tags=None):
         total = merged["train_start"] - merged["t_published"] if {"train_start", "t_published"} <= merged.keys() else None
         rows.append(dict(start_kind="training", **tags.get(name, {}), pod=name, block=s.get("block"),
                          total_s=round(total, 3) if total is not None else None,
-                         unaccounted_s=round(total - sum(v for v in phases.values() if v is not None), 3) if total is not None else None,
+                         unaccounted_s=round(total - sum(v for v in phases.values() if isinstance(v, (int, float))), 3) if total is not None else None,
                          image=merged.get("pull_detail", ""), runtime_merged=merged_runtime, **phases))
     return rows
 

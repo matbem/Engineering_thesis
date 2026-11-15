@@ -59,7 +59,7 @@ def pulls(data):
 
 
 NOT_PHASES = {"start_kind", "level", "rep", "pod", "owner", "block", "role", "total_s", "unaccounted_s", "image",
-              "warm_hit", "runtime_merged"}
+              "warm_hit", "runtime_merged", "unresolved"}
 LEVEL_COLOR = {"L1": "#D55E00", "L2": "#0072B2", "L3": "#009E73"}
 
 
