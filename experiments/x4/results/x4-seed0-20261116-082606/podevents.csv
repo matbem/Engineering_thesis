@@ -1,0 +1,1035 @@
+t,namespace,pod,owner,event,detail
+1794813971.601,pipeline,eurosat-train-7g542-rfjj5,eurosat-train-7g542,created,
+1794813971.601,pipeline,eurosat-train-7g542-rfjj5,eurosat-train-7g542,spec_cpu,train=2
+1794813971.605,pipeline,eurosat-train-7g542-rfjj5,eurosat-train-7g542,scheduled,
+1794813972.093,pipeline,eurosat-train-7g542-rfjj5,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794813972.818,pipeline,eurosat-train-7g542-rfjj5,eurosat-train-7g542,ready,
+1794813972.818,pipeline,eurosat-train-7g542-rfjj5,eurosat-train-7g542,allocated_cpu,train=2
+1794813972.818,pipeline,eurosat-train-7g542-rfjj5,eurosat-train-7g542,container_start,train
+1794813979.043,pipeline,eurosat-train-nvwjc-zppm5,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794814128.598,pipeline,eurosat-train-7g542-rfjj5,eurosat-train-7g542,spec_cpu,train=3
+1794814128.68,pipeline,eurosat-train-7g542-rfjj5,eurosat-train-7g542,resize_in_progress,:  @2026-11-16 07:28:48+00:00
+1794814128.68,pipeline,eurosat-train-7g542-rfjj5,eurosat-train-7g542,allocated_cpu,train=3
+1794814128.902,pipeline,eurosat-train-7g542-rfjj5,,resizecompleted,"Pod resize completed: {""containers"":[{""name"":""train"",""resources"":{""limits"":{""cpu"":""3"",""memory"":""5Gi""},""requests"":{""cpu"":""3"",""memory"":""5Gi""}}}]}"
+1794814139.044,pipeline,eurosat-train-nvwjc-zppm5,,resizecompleted,"Pod resize completed: {""containers"":[{""name"":""train"",""resources"":{""limits"":{""cpu"":""2"",""memory"":""5Gi""},""requests"":{""cpu"":""2"",""memory"":""5Gi""}}}]}"
+1794814207.046,pipeline,eurosat-train-n55jl-rkmfl,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794814248.626,pipeline,eurosat-train-7g542-rfjj5,eurosat-train-7g542,spec_cpu,train=4
+1794814248.643,pipeline,eurosat-train-7g542-rfjj5,eurosat-train-7g542,resize_in_progress,:  @2026-11-16 07:30:48+00:00
+1794814248.643,pipeline,eurosat-train-7g542-rfjj5,eurosat-train-7g542,allocated_cpu,train=4
+1794814249.612,pipeline,eurosat-train-7g542-rfjj5,,resizecompleted,"Pod resize completed: {""containers"":[{""name"":""train"",""resources"":{""limits"":{""cpu"":""4"",""memory"":""5Gi""},""requests"":{""cpu"":""4"",""memory"":""5Gi""}}}]}"
+1794814339.46,models,,eurosat-predictor-00218,revision_created,
+1794814339.588,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,eurosat-predictor-00218,created,
+1794814339.588,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794814339.592,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,eurosat-predictor-00218,scheduled,
+1794814340.196,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794814340.937,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,eurosat-predictor-00218,init_start,storage-initializer
+1794814341.953,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794814341.963,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,eurosat-predictor-00218,init_end,storage-initializer
+1794814342.104,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794814342.981,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794814342.981,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794814342.981,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,eurosat-predictor-00218,container_start,kserve-container
+1794814342.981,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,eurosat-predictor-00218,container_start,queue-proxy
+1794814342.994,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,eurosat-predictor-00218,ready,
+1794814345.052,pipeline,eurosat-train-2pj4l-cnf7b,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794814357.174,pipeline,eurosat-train-7g542-rfjj5,eurosat-train-7g542,not_ready,
+1794814357.174,pipeline,eurosat-train-7g542-rfjj5,eurosat-train-7g542,container_end,train
+1794814369.034,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,eurosat-predictor-00218,terminating,
+1794814392.983,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,eurosat-predictor-00218,not_ready,
+1794814399.748,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,eurosat-predictor-00218,container_end,kserve-container
+1794814399.748,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,eurosat-predictor-00218,container_end,queue-proxy
+1794814400.067,models,eurosat-predictor-00218-deployment-794c6d5b45-bhhlr,eurosat-predictor-00218,deleted,
+1794814400.88,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,eurosat-predictor-00218,created,
+1794814400.88,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794814400.888,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,eurosat-predictor-00218,scheduled,
+1794814400.908,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,eurosat-predictor-00218,created,
+1794814400.908,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794814400.917,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,eurosat-predictor-00218,scheduled,
+1794814401.49,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794814401.493,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794814401.804,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,eurosat-predictor-00218,init_start,storage-initializer
+1794814401.815,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,eurosat-predictor-00218,init_start,storage-initializer
+1794814402.827,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794814402.836,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,eurosat-predictor-00218,init_end,storage-initializer
+1794814402.836,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794814402.848,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,eurosat-predictor-00218,init_end,storage-initializer
+1794814403.003,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794814403.012,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794814403.872,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794814403.872,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794814403.872,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,eurosat-predictor-00218,container_start,kserve-container
+1794814403.872,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,eurosat-predictor-00218,container_start,queue-proxy
+1794814403.888,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794814403.888,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794814403.888,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,eurosat-predictor-00218,container_start,kserve-container
+1794814403.888,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,eurosat-predictor-00218,container_start,queue-proxy
+1794814403.947,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,eurosat-predictor-00218,ready,
+1794814403.958,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,eurosat-predictor-00218,ready,
+1794814451.553,pipeline,eurosat-train-2hg8r-vqxdn,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794814469.586,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,eurosat-predictor-00218,terminating,
+1794814471.588,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,eurosat-predictor-00218,terminating,
+1794814493.87,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,eurosat-predictor-00218,not_ready,
+1794814493.882,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,eurosat-predictor-00218,not_ready,
+1794814500.225,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,eurosat-predictor-00218,container_end,kserve-container
+1794814500.225,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,eurosat-predictor-00218,container_end,queue-proxy
+1794814501.207,models,eurosat-predictor-00218-deployment-794c6d5b45-r7wpj,eurosat-predictor-00218,deleted,
+1794814502.222,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,eurosat-predictor-00218,container_end,kserve-container
+1794814502.222,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,eurosat-predictor-00218,container_end,queue-proxy
+1794814503.246,models,eurosat-predictor-00218-deployment-794c6d5b45-4pd5f,eurosat-predictor-00218,deleted,
+1794814503.763,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,eurosat-predictor-00218,created,
+1794814503.763,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794814503.771,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,eurosat-predictor-00218,scheduled,
+1794814503.797,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,eurosat-predictor-00218,created,
+1794814503.797,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794814503.804,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,eurosat-predictor-00218,scheduled,
+1794814504.345,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794814504.359,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794814505.33,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,eurosat-predictor-00218,init_start,storage-initializer
+1794814505.342,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,eurosat-predictor-00218,init_start,storage-initializer
+1794814506.352,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794814506.362,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,eurosat-predictor-00218,init_end,storage-initializer
+1794814506.362,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794814506.375,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,eurosat-predictor-00218,init_end,storage-initializer
+1794814506.518,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794814506.532,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794814507.396,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794814507.396,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794814507.396,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,eurosat-predictor-00218,container_start,kserve-container
+1794814507.396,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,eurosat-predictor-00218,container_start,queue-proxy
+1794814507.409,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794814507.409,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794814507.409,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,eurosat-predictor-00218,container_start,kserve-container
+1794814507.409,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,eurosat-predictor-00218,container_start,queue-proxy
+1794814507.447,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,eurosat-predictor-00218,ready,
+1794814507.459,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,eurosat-predictor-00218,ready,
+1794814544.052,pipeline,eurosat-train-55mrg-2rsz6,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794814571.586,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,eurosat-predictor-00218,terminating,
+1794814575.604,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,eurosat-predictor-00218,terminating,
+1794814597.393,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,eurosat-predictor-00218,not_ready,
+1794814597.406,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,eurosat-predictor-00218,not_ready,
+1794814602.212,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,eurosat-predictor-00218,container_end,kserve-container
+1794814602.212,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,eurosat-predictor-00218,container_end,queue-proxy
+1794814602.689,models,eurosat-predictor-00218-deployment-794c6d5b45-qf92p,eurosat-predictor-00218,deleted,
+1794814606.262,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,eurosat-predictor-00218,container_end,kserve-container
+1794814606.262,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,eurosat-predictor-00218,container_end,queue-proxy
+1794814606.756,models,eurosat-predictor-00218-deployment-794c6d5b45-xclt7,eurosat-predictor-00218,deleted,
+1794814607.299,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,eurosat-predictor-00218,created,
+1794814607.299,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794814607.313,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,eurosat-predictor-00218,scheduled,
+1794814607.331,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,eurosat-predictor-00218,created,
+1794814607.331,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794814607.339,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,eurosat-predictor-00218,scheduled,
+1794814607.906,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794814607.924,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794814608.903,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,eurosat-predictor-00218,init_start,storage-initializer
+1794814608.919,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,eurosat-predictor-00218,init_start,storage-initializer
+1794814609.921,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794814609.931,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,eurosat-predictor-00218,init_end,storage-initializer
+1794814609.937,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794814609.95,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,eurosat-predictor-00218,init_end,storage-initializer
+1794814610.101,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794814610.113,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794814610.964,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794814610.964,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794814610.964,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,eurosat-predictor-00218,container_start,kserve-container
+1794814610.964,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,eurosat-predictor-00218,container_start,queue-proxy
+1794814610.976,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794814610.976,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794814610.976,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,eurosat-predictor-00218,container_start,kserve-container
+1794814610.976,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,eurosat-predictor-00218,container_start,queue-proxy
+1794814611.147,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,eurosat-predictor-00218,ready,
+1794814611.158,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,eurosat-predictor-00218,ready,
+1794814633.547,pipeline,eurosat-train-n98cq-ww8lr,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794814675.588,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,eurosat-predictor-00218,terminating,
+1794814679.588,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,eurosat-predictor-00218,terminating,
+1794814700.964,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,eurosat-predictor-00218,not_ready,
+1794814700.977,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,eurosat-predictor-00218,not_ready,
+1794814706.206,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,eurosat-predictor-00218,container_end,kserve-container
+1794814706.206,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,eurosat-predictor-00218,container_end,queue-proxy
+1794814706.255,models,eurosat-predictor-00218-deployment-794c6d5b45-dhd7h,eurosat-predictor-00218,deleted,
+1794814710.245,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,eurosat-predictor-00218,container_end,kserve-container
+1794814710.245,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,eurosat-predictor-00218,container_end,queue-proxy
+1794814710.297,models,eurosat-predictor-00218-deployment-794c6d5b45-j9k4d,eurosat-predictor-00218,deleted,
+1794814711.012,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,eurosat-predictor-00218,created,
+1794814711.012,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794814711.021,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,eurosat-predictor-00218,scheduled,
+1794814711.086,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,eurosat-predictor-00218,created,
+1794814711.086,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794814711.094,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,eurosat-predictor-00218,scheduled,
+1794814711.577,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794814711.639,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794814712.332,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,eurosat-predictor-00218,init_start,storage-initializer
+1794814712.345,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,eurosat-predictor-00218,init_start,storage-initializer
+1794814712.545,pipeline,eurosat-train-65l5c-9hvb7,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794814713.35,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794814713.36,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,eurosat-predictor-00218,init_end,storage-initializer
+1794814713.36,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794814713.373,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,eurosat-predictor-00218,init_end,storage-initializer
+1794814713.519,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794814713.531,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794814714.398,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794814714.398,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794814714.398,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,eurosat-predictor-00218,container_start,kserve-container
+1794814714.398,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,eurosat-predictor-00218,container_start,queue-proxy
+1794814714.41,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794814714.41,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794814714.41,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,eurosat-predictor-00218,container_start,kserve-container
+1794814714.41,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,eurosat-predictor-00218,container_start,queue-proxy
+1794814714.446,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,eurosat-predictor-00218,ready,
+1794814714.55,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,eurosat-predictor-00218,ready,
+1794814779.587,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,eurosat-predictor-00218,terminating,
+1794814783.591,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,eurosat-predictor-00218,terminating,
+1794814804.399,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,eurosat-predictor-00218,not_ready,
+1794814804.411,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,eurosat-predictor-00218,not_ready,
+1794814810.27,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,eurosat-predictor-00218,container_end,kserve-container
+1794814810.27,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,eurosat-predictor-00218,container_end,queue-proxy
+1794814810.701,models,eurosat-predictor-00218-deployment-794c6d5b45-pxtlp,eurosat-predictor-00218,deleted,
+1794814814.315,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,eurosat-predictor-00218,container_end,kserve-container
+1794814814.315,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,eurosat-predictor-00218,container_end,queue-proxy
+1794814814.777,models,eurosat-predictor-00218-deployment-794c6d5b45-nnq2k,eurosat-predictor-00218,deleted,
+1794814815.594,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,eurosat-predictor-00218,created,
+1794814815.594,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794814815.602,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,eurosat-predictor-00218,scheduled,
+1794814815.62,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,eurosat-predictor-00218,created,
+1794814815.62,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794814815.627,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,eurosat-predictor-00218,scheduled,
+1794814816.18,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794814816.195,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794814816.808,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,eurosat-predictor-00218,init_start,storage-initializer
+1794814816.82,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,eurosat-predictor-00218,init_start,storage-initializer
+1794814817.829,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794814817.839,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794814817.841,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,eurosat-predictor-00218,init_end,storage-initializer
+1794814817.853,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,eurosat-predictor-00218,init_end,storage-initializer
+1794814818.012,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794814818.027,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794814818.868,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794814818.868,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794814818.868,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,eurosat-predictor-00218,container_start,kserve-container
+1794814818.868,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,eurosat-predictor-00218,container_start,queue-proxy
+1794814818.882,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794814818.882,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794814818.882,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,eurosat-predictor-00218,container_start,kserve-container
+1794814818.882,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,eurosat-predictor-00218,container_start,queue-proxy
+1794814818.994,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,eurosat-predictor-00218,ready,
+1794814819.046,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,eurosat-predictor-00218,ready,
+1794814879.05,pipeline,eurosat-train-65l5c-9hvb7,,resizecompleted,"Pod resize completed: {""containers"":[{""name"":""train"",""resources"":{""limits"":{""cpu"":""2"",""memory"":""5Gi""},""requests"":{""cpu"":""2"",""memory"":""5Gi""}}}]}"
+1794814883.591,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,eurosat-predictor-00218,terminating,
+1794814887.592,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,eurosat-predictor-00218,terminating,
+1794814908.866,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,eurosat-predictor-00218,not_ready,
+1794814908.879,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,eurosat-predictor-00218,not_ready,
+1794814914.292,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,eurosat-predictor-00218,container_end,kserve-container
+1794814914.292,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,eurosat-predictor-00218,container_end,queue-proxy
+1794814915.266,models,eurosat-predictor-00218-deployment-794c6d5b45-92pn7,eurosat-predictor-00218,deleted,
+1794814918.339,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,eurosat-predictor-00218,container_end,kserve-container
+1794814918.339,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,eurosat-predictor-00218,container_end,queue-proxy
+1794814919.364,models,eurosat-predictor-00218-deployment-794c6d5b45-h4t9c,eurosat-predictor-00218,deleted,
+1794814920.118,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,eurosat-predictor-00218,created,
+1794814920.118,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794814920.124,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,eurosat-predictor-00218,scheduled,
+1794814920.192,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,eurosat-predictor-00218,created,
+1794814920.192,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794814920.198,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,eurosat-predictor-00218,scheduled,
+1794814920.671,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794814920.757,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794814921.394,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,eurosat-predictor-00218,init_start,storage-initializer
+1794814921.412,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,eurosat-predictor-00218,init_start,storage-initializer
+1794814922.413,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794814922.425,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,eurosat-predictor-00218,init_end,storage-initializer
+1794814922.431,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794814922.445,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,eurosat-predictor-00218,init_end,storage-initializer
+1794814922.598,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794814922.611,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794814923.451,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794814923.451,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794814923.451,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,eurosat-predictor-00218,container_start,kserve-container
+1794814923.451,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,eurosat-predictor-00218,container_start,queue-proxy
+1794814923.464,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794814923.464,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794814923.464,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,eurosat-predictor-00218,container_start,kserve-container
+1794814923.464,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,eurosat-predictor-00218,container_start,queue-proxy
+1794814923.597,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,eurosat-predictor-00218,ready,
+1794814923.644,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,eurosat-predictor-00218,ready,
+1794814944.047,pipeline,eurosat-train-tgrcw-swtsz,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794814989.592,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,eurosat-predictor-00218,terminating,
+1794814991.594,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,eurosat-predictor-00218,terminating,
+1794815013.45,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,eurosat-predictor-00218,not_ready,
+1794815013.466,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,eurosat-predictor-00218,not_ready,
+1794815020.257,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,eurosat-predictor-00218,container_end,kserve-container
+1794815020.257,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,eurosat-predictor-00218,container_end,queue-proxy
+1794815020.799,models,eurosat-predictor-00218-deployment-794c6d5b45-tpq9b,eurosat-predictor-00218,deleted,
+1794815023.054,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,eurosat-predictor-00218,container_end,kserve-container
+1794815023.054,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,eurosat-predictor-00218,container_end,queue-proxy
+1794815023.859,models,eurosat-predictor-00218-deployment-794c6d5b45-t5pf7,eurosat-predictor-00218,deleted,
+1794815024.661,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,eurosat-predictor-00218,created,
+1794815024.661,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794815024.667,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,eurosat-predictor-00218,scheduled,
+1794815024.685,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,eurosat-predictor-00218,created,
+1794815024.685,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794815024.693,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,eurosat-predictor-00218,scheduled,
+1794815025.241,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794815025.261,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794815025.889,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,eurosat-predictor-00218,init_start,storage-initializer
+1794815025.903,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,eurosat-predictor-00218,init_start,storage-initializer
+1794815026.904,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794815026.915,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,eurosat-predictor-00218,init_end,storage-initializer
+1794815026.921,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794815026.941,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,eurosat-predictor-00218,init_end,storage-initializer
+1794815027.104,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794815027.112,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794815027.947,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794815027.947,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794815027.947,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,eurosat-predictor-00218,container_start,kserve-container
+1794815027.947,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,eurosat-predictor-00218,container_start,queue-proxy
+1794815027.959,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794815027.959,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794815027.959,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,eurosat-predictor-00218,container_start,kserve-container
+1794815027.959,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,eurosat-predictor-00218,container_start,queue-proxy
+1794815028.046,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,eurosat-predictor-00218,ready,
+1794815028.093,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,eurosat-predictor-00218,ready,
+1794815074.549,pipeline,eurosat-train-vbm8q-qgv4x,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794815091.585,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,eurosat-predictor-00218,terminating,
+1794815097.597,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,eurosat-predictor-00218,terminating,
+1794815117.947,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,eurosat-predictor-00218,not_ready,
+1794815117.959,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,eurosat-predictor-00218,not_ready,
+1794815122.299,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,eurosat-predictor-00218,container_end,kserve-container
+1794815122.3,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,eurosat-predictor-00218,container_end,queue-proxy
+1794815123.278,models,eurosat-predictor-00218-deployment-794c6d5b45-xj7q7,eurosat-predictor-00218,deleted,
+1794815128.295,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,eurosat-predictor-00218,container_end,kserve-container
+1794815128.295,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,eurosat-predictor-00218,container_end,queue-proxy
+1794815128.645,models,eurosat-predictor-00218-deployment-794c6d5b45-f9zvn,eurosat-predictor-00218,deleted,
+1794815129.297,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,eurosat-predictor-00218,created,
+1794815129.297,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794815129.303,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,eurosat-predictor-00218,scheduled,
+1794815129.329,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,eurosat-predictor-00218,created,
+1794815129.329,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794815129.335,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,eurosat-predictor-00218,scheduled,
+1794815129.874,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794815129.889,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794815130.373,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,eurosat-predictor-00218,init_start,storage-initializer
+1794815130.384,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,eurosat-predictor-00218,init_start,storage-initializer
+1794815131.393,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794815131.403,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,eurosat-predictor-00218,init_end,storage-initializer
+1794815131.403,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794815131.418,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,eurosat-predictor-00218,init_end,storage-initializer
+1794815131.588,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794815131.595,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794815132.437,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794815132.438,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794815132.438,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,eurosat-predictor-00218,container_start,kserve-container
+1794815132.438,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,eurosat-predictor-00218,container_start,queue-proxy
+1794815132.454,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794815132.454,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794815132.454,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,eurosat-predictor-00218,container_start,kserve-container
+1794815132.454,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,eurosat-predictor-00218,container_start,queue-proxy
+1794815132.544,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,eurosat-predictor-00218,ready,
+1794815132.56,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,eurosat-predictor-00218,ready,
+1794815183.046,pipeline,eurosat-train-nq6bw-snzdp,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794815197.581,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,eurosat-predictor-00218,terminating,
+1794815201.597,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,eurosat-predictor-00218,terminating,
+1794815222.439,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,eurosat-predictor-00218,not_ready,
+1794815222.455,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,eurosat-predictor-00218,not_ready,
+1794815228.275,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,eurosat-predictor-00218,container_end,kserve-container
+1794815228.275,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,eurosat-predictor-00218,container_end,queue-proxy
+1794815228.755,models,eurosat-predictor-00218-deployment-794c6d5b45-2cnp2,eurosat-predictor-00218,deleted,
+1794815232.294,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,eurosat-predictor-00218,container_end,kserve-container
+1794815232.294,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,eurosat-predictor-00218,container_end,queue-proxy
+1794815232.836,models,eurosat-predictor-00218-deployment-794c6d5b45-7wfvw,eurosat-predictor-00218,deleted,
+1794815233.609,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,eurosat-predictor-00218,created,
+1794815233.609,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794815233.615,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,eurosat-predictor-00218,scheduled,
+1794815233.687,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,eurosat-predictor-00218,created,
+1794815233.687,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794815233.694,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,eurosat-predictor-00218,scheduled,
+1794815234.18,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794815234.268,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794815234.857,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,eurosat-predictor-00218,init_start,storage-initializer
+1794815234.872,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,eurosat-predictor-00218,init_start,storage-initializer
+1794815235.889,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794815235.904,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,eurosat-predictor-00218,init_end,storage-initializer
+1794815235.909,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794815235.929,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,eurosat-predictor-00218,init_end,storage-initializer
+1794815236.2,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794815236.22,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794815236.911,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794815236.911,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794815236.911,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,eurosat-predictor-00218,container_start,kserve-container
+1794815236.911,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,eurosat-predictor-00218,container_start,queue-proxy
+1794815236.921,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794815236.921,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794815236.921,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,eurosat-predictor-00218,container_start,kserve-container
+1794815236.921,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,eurosat-predictor-00218,container_start,queue-proxy
+1794815237.206,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,eurosat-predictor-00218,ready,
+1794815237.3,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,eurosat-predictor-00218,ready,
+1794815276.548,pipeline,eurosat-train-ztb5k-d9dzg,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794815301.584,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,eurosat-predictor-00218,terminating,
+1794815301.767,pipeline,eurosat-train-q5h94-pwgf4,eurosat-train-q5h94,created,
+1794815301.767,pipeline,eurosat-train-q5h94-pwgf4,eurosat-train-q5h94,spec_cpu,train=2
+1794815301.773,pipeline,eurosat-train-q5h94-pwgf4,eurosat-train-q5h94,scheduled,
+1794815302.308,pipeline,eurosat-train-q5h94-pwgf4,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794815302.81,pipeline,eurosat-train-q5h94-pwgf4,eurosat-train-q5h94,ready,
+1794815302.81,pipeline,eurosat-train-q5h94-pwgf4,eurosat-train-q5h94,allocated_cpu,train=2
+1794815302.81,pipeline,eurosat-train-q5h94-pwgf4,eurosat-train-q5h94,container_start,train
+1794815305.598,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,eurosat-predictor-00218,terminating,
+1794815326.912,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,eurosat-predictor-00218,not_ready,
+1794815326.928,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,eurosat-predictor-00218,not_ready,
+1794815332.336,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,eurosat-predictor-00218,container_end,kserve-container
+1794815332.336,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,eurosat-predictor-00218,container_end,queue-proxy
+1794815333.337,models,eurosat-predictor-00218-deployment-794c6d5b45-xxx9b,eurosat-predictor-00218,deleted,
+1794815336.369,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,eurosat-predictor-00218,container_end,kserve-container
+1794815336.369,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,eurosat-predictor-00218,container_end,queue-proxy
+1794815337.391,models,eurosat-predictor-00218-deployment-794c6d5b45-6vldt,eurosat-predictor-00218,deleted,
+1794815366.049,pipeline,eurosat-train-wzf6x-j7hwn,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794815446.548,pipeline,eurosat-train-7nvcp-5j86n,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794815458.602,pipeline,eurosat-train-q5h94-pwgf4,eurosat-train-q5h94,spec_cpu,train=3
+1794815458.633,pipeline,eurosat-train-q5h94-pwgf4,eurosat-train-q5h94,resize_in_progress,:  @2026-11-16 07:50:58+00:00
+1794815458.633,pipeline,eurosat-train-q5h94-pwgf4,eurosat-train-q5h94,allocated_cpu,train=3
+1794815459.003,pipeline,eurosat-train-q5h94-pwgf4,,resizecompleted,"Pod resize completed: {""containers"":[{""name"":""train"",""resources"":{""limits"":{""cpu"":""3"",""memory"":""5Gi""},""requests"":{""cpu"":""3"",""memory"":""5Gi""}}}]}"
+1794815578.639,pipeline,eurosat-train-q5h94-pwgf4,eurosat-train-q5h94,spec_cpu,train=4
+1794815578.669,pipeline,eurosat-train-q5h94-pwgf4,eurosat-train-q5h94,resize_in_progress,:  @2026-11-16 07:52:58+00:00
+1794815578.669,pipeline,eurosat-train-q5h94-pwgf4,eurosat-train-q5h94,allocated_cpu,train=4
+1794815579.68,pipeline,eurosat-train-q5h94-pwgf4,,resizecompleted,"Pod resize completed: {""containers"":[{""name"":""train"",""resources"":{""limits"":{""cpu"":""4"",""memory"":""5Gi""},""requests"":{""cpu"":""4"",""memory"":""5Gi""}}}]}"
+1794815599.549,pipeline,eurosat-train-7nvcp-5j86n,,resizecompleted,"Pod resize completed: {""containers"":[{""name"":""train"",""resources"":{""limits"":{""cpu"":""2"",""memory"":""5Gi""},""requests"":{""cpu"":""2"",""memory"":""5Gi""}}}]}"
+1794815672.547,pipeline,eurosat-train-65dtr-h6rg6,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794815705.592,models,,eurosat-predictor-00219,revision_created,
+1794815705.791,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,eurosat-predictor-00219,created,
+1794815705.791,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,eurosat-predictor-00219,spec_cpu,kserve-container=1
+1794815705.798,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,eurosat-predictor-00219,scheduled,
+1794815706.366,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794815706.483,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,eurosat-predictor-00219,init_start,storage-initializer
+1794815707.495,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794815707.503,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,eurosat-predictor-00219,init_end,storage-initializer
+1794815707.586,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794815708.526,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,eurosat-predictor-00219,allocated_cpu,kserve-container=500m
+1794815708.526,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,eurosat-predictor-00219,allocated_cpu,queue-proxy=25m
+1794815708.526,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,eurosat-predictor-00219,container_start,kserve-container
+1794815708.526,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,eurosat-predictor-00219,container_start,queue-proxy
+1794815708.537,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,eurosat-predictor-00219,ready,
+1794815722.711,pipeline,eurosat-train-q5h94-pwgf4,eurosat-train-q5h94,not_ready,
+1794815722.711,pipeline,eurosat-train-q5h94-pwgf4,eurosat-train-q5h94,container_end,train
+1794815735.029,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,eurosat-predictor-00219,terminating,
+1794815758.528,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,eurosat-predictor-00219,not_ready,
+1794815765.665,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,eurosat-predictor-00219,container_end,kserve-container
+1794815765.665,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,eurosat-predictor-00219,container_end,queue-proxy
+1794815766.297,models,eurosat-predictor-00219-deployment-69c64bd45b-5hjtk,eurosat-predictor-00219,deleted,
+1794815767.283,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,eurosat-predictor-00219,created,
+1794815767.283,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,eurosat-predictor-00219,spec_cpu,kserve-container=1
+1794815767.285,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,eurosat-predictor-00218,created,
+1794815767.285,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794815767.288,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,eurosat-predictor-00219,scheduled,
+1794815767.291,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,eurosat-predictor-00218,scheduled,
+1794815767.484,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,eurosat-predictor-00219,created,
+1794815767.484,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,eurosat-predictor-00219,spec_cpu,kserve-container=1
+1794815767.486,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,eurosat-predictor-00218,created,
+1794815767.486,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,eurosat-predictor-00218,spec_cpu,kserve-container=1
+1794815767.489,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,eurosat-predictor-00219,scheduled,
+1794815767.492,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,eurosat-predictor-00218,scheduled,
+1794815767.798,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794815767.812,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794815767.991,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794815768.008,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794815768.34,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,eurosat-predictor-00219,init_start,storage-initializer
+1794815768.352,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,eurosat-predictor-00218,init_start,storage-initializer
+1794815768.365,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,eurosat-predictor-00218,init_start,storage-initializer
+1794815768.376,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,eurosat-predictor-00219,init_start,storage-initializer
+1794815769.381,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794815769.391,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,eurosat-predictor-00218,init_end,storage-initializer
+1794815769.391,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794815769.397,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794815769.403,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,eurosat-predictor-00218,init_end,storage-initializer
+1794815769.405,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794815769.419,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,eurosat-predictor-00219,init_end,storage-initializer
+1794815769.445,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,eurosat-predictor-00219,init_end,storage-initializer
+1794815769.499,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794815769.509,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794815769.526,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794815769.531,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794815770.451,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,eurosat-predictor-00219,allocated_cpu,kserve-container=500m
+1794815770.451,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,eurosat-predictor-00219,allocated_cpu,queue-proxy=25m
+1794815770.451,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,eurosat-predictor-00219,container_start,kserve-container
+1794815770.451,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,eurosat-predictor-00219,container_start,queue-proxy
+1794815770.463,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,eurosat-predictor-00219,allocated_cpu,kserve-container=500m
+1794815770.463,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,eurosat-predictor-00219,allocated_cpu,queue-proxy=25m
+1794815770.463,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,eurosat-predictor-00219,container_start,kserve-container
+1794815770.463,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,eurosat-predictor-00219,container_start,queue-proxy
+1794815770.556,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794815770.556,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794815770.556,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,eurosat-predictor-00218,container_start,kserve-container
+1794815770.556,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,eurosat-predictor-00218,container_start,queue-proxy
+1794815770.558,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,eurosat-predictor-00218,allocated_cpu,kserve-container=500m
+1794815770.558,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,eurosat-predictor-00218,allocated_cpu,queue-proxy=25m
+1794815770.558,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,eurosat-predictor-00218,container_start,kserve-container
+1794815770.558,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,eurosat-predictor-00218,container_start,queue-proxy
+1794815770.56,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,eurosat-predictor-00218,ready,
+1794815770.561,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,eurosat-predictor-00219,ready,
+1794815770.602,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,eurosat-predictor-00218,ready,
+1794815770.641,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,eurosat-predictor-00219,ready,
+1794815783.546,pipeline,eurosat-train-sgggd-ptkxv,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794815835.574,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,eurosat-predictor-00218,terminating,
+1794815835.722,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,eurosat-predictor-00219,terminating,
+1794815841.578,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,eurosat-predictor-00218,terminating,
+1794815841.738,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,eurosat-predictor-00219,terminating,
+1794815860.446,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,eurosat-predictor-00219,not_ready,
+1794815860.486,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,eurosat-predictor-00218,not_ready,
+1794815866.16,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,eurosat-predictor-00218,container_end,kserve-container
+1794815866.16,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,eurosat-predictor-00218,container_end,queue-proxy
+1794815866.378,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,eurosat-predictor-00219,container_end,kserve-container
+1794815866.378,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,eurosat-predictor-00219,container_end,queue-proxy
+1794815866.842,models,eurosat-predictor-00219-deployment-69c64bd45b-xvhmr,eurosat-predictor-00219,deleted,
+1794815866.853,models,eurosat-predictor-00218-deployment-794c6d5b45-t7b8v,eurosat-predictor-00218,deleted,
+1794815870.458,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,eurosat-predictor-00219,not_ready,
+1794815870.469,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,eurosat-predictor-00218,not_ready,
+1794815872.285,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,eurosat-predictor-00218,container_end,kserve-container
+1794815872.285,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,eurosat-predictor-00218,container_end,queue-proxy
+1794815872.404,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,eurosat-predictor-00219,container_end,kserve-container
+1794815872.404,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,eurosat-predictor-00219,container_end,queue-proxy
+1794815872.947,models,eurosat-predictor-00219-deployment-69c64bd45b-t7mrt,eurosat-predictor-00219,deleted,
+1794815872.959,models,eurosat-predictor-00218-deployment-794c6d5b45-qr66k,eurosat-predictor-00218,deleted,
+1794815874.284,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,eurosat-predictor-00219,created,
+1794815874.284,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,eurosat-predictor-00219,spec_cpu,kserve-container=1
+1794815874.288,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,eurosat-predictor-00219,scheduled,
+1794815874.305,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,eurosat-predictor-00219,created,
+1794815874.305,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,eurosat-predictor-00219,spec_cpu,kserve-container=1
+1794815874.309,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,eurosat-predictor-00219,scheduled,
+1794815874.801,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794815874.813,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794815874.993,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,eurosat-predictor-00219,init_start,storage-initializer
+1794815875.004,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,eurosat-predictor-00219,init_start,storage-initializer
+1794815876.014,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794815876.021,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,eurosat-predictor-00219,init_end,storage-initializer
+1794815876.026,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794815876.042,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,eurosat-predictor-00219,init_end,storage-initializer
+1794815876.127,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794815876.132,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794815877.064,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,eurosat-predictor-00219,allocated_cpu,kserve-container=500m
+1794815877.064,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,eurosat-predictor-00219,allocated_cpu,queue-proxy=25m
+1794815877.064,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,eurosat-predictor-00219,container_start,kserve-container
+1794815877.064,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,eurosat-predictor-00219,container_start,queue-proxy
+1794815877.078,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,eurosat-predictor-00219,allocated_cpu,kserve-container=500m
+1794815877.078,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,eurosat-predictor-00219,allocated_cpu,queue-proxy=25m
+1794815877.078,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,eurosat-predictor-00219,container_start,kserve-container
+1794815877.078,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,eurosat-predictor-00219,container_start,queue-proxy
+1794815877.144,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,eurosat-predictor-00219,ready,
+1794815877.154,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,eurosat-predictor-00219,ready,
+1794815916.543,pipeline,eurosat-train-qsxf9-zx4xq,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794815941.728,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,eurosat-predictor-00219,terminating,
+1794815945.73,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,eurosat-predictor-00219,terminating,
+1794815967.058,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,eurosat-predictor-00219,not_ready,
+1794815967.076,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,eurosat-predictor-00219,not_ready,
+1794815972.411,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,eurosat-predictor-00219,container_end,kserve-container
+1794815972.411,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,eurosat-predictor-00219,container_end,queue-proxy
+1794815973.431,models,eurosat-predictor-00219-deployment-69c64bd45b-brjd6,eurosat-predictor-00219,deleted,
+1794815976.369,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,eurosat-predictor-00219,container_end,kserve-container
+1794815976.369,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,eurosat-predictor-00219,container_end,queue-proxy
+1794815976.477,models,eurosat-predictor-00219-deployment-69c64bd45b-rzxv6,eurosat-predictor-00219,deleted,
+1794815977.683,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,eurosat-predictor-00219,created,
+1794815977.683,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,eurosat-predictor-00219,spec_cpu,kserve-container=1
+1794815977.687,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,eurosat-predictor-00219,scheduled,
+1794815977.7,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,eurosat-predictor-00219,created,
+1794815977.7,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,eurosat-predictor-00219,spec_cpu,kserve-container=1
+1794815977.706,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,eurosat-predictor-00219,scheduled,
+1794815978.187,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794815978.203,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794815978.513,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,eurosat-predictor-00219,init_start,storage-initializer
+1794815978.523,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,eurosat-predictor-00219,init_start,storage-initializer
+1794815979.531,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794815979.539,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,eurosat-predictor-00219,init_end,storage-initializer
+1794815979.541,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794815979.552,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,eurosat-predictor-00219,init_end,storage-initializer
+1794815979.643,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794815979.651,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794815980.575,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,eurosat-predictor-00219,allocated_cpu,kserve-container=500m
+1794815980.575,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,eurosat-predictor-00219,allocated_cpu,queue-proxy=25m
+1794815980.575,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,eurosat-predictor-00219,container_start,kserve-container
+1794815980.575,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,eurosat-predictor-00219,container_start,queue-proxy
+1794815980.587,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,eurosat-predictor-00219,allocated_cpu,kserve-container=500m
+1794815980.587,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,eurosat-predictor-00219,allocated_cpu,queue-proxy=25m
+1794815980.587,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,eurosat-predictor-00219,container_start,kserve-container
+1794815980.587,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,eurosat-predictor-00219,container_start,queue-proxy
+1794815980.602,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,eurosat-predictor-00219,ready,
+1794815980.641,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,eurosat-predictor-00219,ready,
+1794816011.045,pipeline,eurosat-train-qthzn-mrg8d,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794816045.729,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,eurosat-predictor-00219,terminating,
+1794816049.735,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,eurosat-predictor-00219,terminating,
+1794816070.572,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,eurosat-predictor-00219,not_ready,
+1794816070.585,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,eurosat-predictor-00219,not_ready,
+1794816076.333,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,eurosat-predictor-00219,container_end,kserve-container
+1794816076.333,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,eurosat-predictor-00219,container_end,queue-proxy
+1794816076.909,models,eurosat-predictor-00219-deployment-69c64bd45b-c5k5w,eurosat-predictor-00219,deleted,
+1794816080.355,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,eurosat-predictor-00219,container_end,kserve-container
+1794816080.355,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,eurosat-predictor-00219,container_end,queue-proxy
+1794816080.982,models,eurosat-predictor-00219-deployment-69c64bd45b-xw62w,eurosat-predictor-00219,deleted,
+1794816081.267,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,eurosat-predictor-00219,created,
+1794816081.267,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,eurosat-predictor-00219,spec_cpu,kserve-container=1
+1794816081.274,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,eurosat-predictor-00219,scheduled,
+1794816081.289,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,eurosat-predictor-00219,created,
+1794816081.29,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,eurosat-predictor-00219,spec_cpu,kserve-container=1
+1794816081.294,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,eurosat-predictor-00219,scheduled,
+1794816081.77,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816081.772,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816082.001,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,eurosat-predictor-00219,init_start,storage-initializer
+1794816082.011,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,eurosat-predictor-00219,init_start,storage-initializer
+1794816083.026,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816083.035,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,eurosat-predictor-00219,init_end,storage-initializer
+1794816083.035,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816083.046,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,eurosat-predictor-00219,init_end,storage-initializer
+1794816083.18,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816083.193,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816083.547,pipeline,eurosat-train-bvbnb-x4prf,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794816084.072,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,eurosat-predictor-00219,allocated_cpu,kserve-container=500m
+1794816084.072,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,eurosat-predictor-00219,allocated_cpu,queue-proxy=25m
+1794816084.072,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,eurosat-predictor-00219,container_start,kserve-container
+1794816084.072,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,eurosat-predictor-00219,container_start,queue-proxy
+1794816084.085,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,eurosat-predictor-00219,allocated_cpu,kserve-container=500m
+1794816084.085,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,eurosat-predictor-00219,allocated_cpu,queue-proxy=25m
+1794816084.085,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,eurosat-predictor-00219,container_start,kserve-container
+1794816084.085,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,eurosat-predictor-00219,container_start,queue-proxy
+1794816084.143,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,eurosat-predictor-00219,ready,
+1794816084.159,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,eurosat-predictor-00219,ready,
+1794816147.735,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,eurosat-predictor-00219,terminating,
+1794816153.74,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,eurosat-predictor-00219,terminating,
+1794816174.072,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,eurosat-predictor-00219,not_ready,
+1794816174.083,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,eurosat-predictor-00219,not_ready,
+1794816178.38,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,eurosat-predictor-00219,container_end,kserve-container
+1794816178.38,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,eurosat-predictor-00219,container_end,queue-proxy
+1794816179.398,models,eurosat-predictor-00219-deployment-69c64bd45b-2hc7v,eurosat-predictor-00219,deleted,
+1794816183.049,models,eurosat-predictor-00215-deployment-5dfc458996-68vc6,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816183.049,models,eurosat-predictor-00215-deployment-5dfc458996-68vc6,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816183.049,pipeline,eurosat-train-gflnr-m7b5n,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794816183.05,models,eurosat-predictor-00215-deployment-5dfc458996-68vc6,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816183.05,models,eurosat-predictor-00215-deployment-5dfc458996-f7684,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816183.05,models,eurosat-predictor-00215-deployment-5dfc458996-f7684,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816183.05,models,eurosat-predictor-00215-deployment-5dfc458996-f7684,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816184.364,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,eurosat-predictor-00219,container_end,kserve-container
+1794816184.364,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,eurosat-predictor-00219,container_end,queue-proxy
+1794816184.473,models,eurosat-predictor-00219-deployment-69c64bd45b-h974v,eurosat-predictor-00219,deleted,
+1794816185.885,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,eurosat-predictor-00219,created,
+1794816185.885,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,eurosat-predictor-00219,spec_cpu,kserve-container=1
+1794816185.893,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,eurosat-predictor-00219,scheduled,
+1794816185.908,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,eurosat-predictor-00219,created,
+1794816185.909,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,eurosat-predictor-00219,spec_cpu,kserve-container=1
+1794816185.915,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,eurosat-predictor-00219,scheduled,
+1794816186.474,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816186.481,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816187.527,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,eurosat-predictor-00219,init_start,storage-initializer
+1794816187.539,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,eurosat-predictor-00219,init_start,storage-initializer
+1794816188.548,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816188.56,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,eurosat-predictor-00219,init_end,storage-initializer
+1794816188.569,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816188.579,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,eurosat-predictor-00219,init_end,storage-initializer
+1794816188.746,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816188.763,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816189.595,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,eurosat-predictor-00219,allocated_cpu,kserve-container=500m
+1794816189.595,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,eurosat-predictor-00219,allocated_cpu,queue-proxy=25m
+1794816189.595,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,eurosat-predictor-00219,container_start,kserve-container
+1794816189.595,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,eurosat-predictor-00219,container_start,queue-proxy
+1794816189.607,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,eurosat-predictor-00219,allocated_cpu,kserve-container=500m
+1794816189.608,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,eurosat-predictor-00219,allocated_cpu,queue-proxy=25m
+1794816189.608,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,eurosat-predictor-00219,container_start,kserve-container
+1794816189.608,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,eurosat-predictor-00219,container_start,queue-proxy
+1794816189.696,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,eurosat-predictor-00219,ready,
+1794816189.747,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,eurosat-predictor-00219,ready,
+1794816245.052,pipeline,eurosat-train-8d8hd-8rj86,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794816251.883,pipeline,eurosat-train-st2wm-b8p72,eurosat-train-st2wm,created,
+1794816251.883,pipeline,eurosat-train-st2wm-b8p72,eurosat-train-st2wm,spec_cpu,train=2
+1794816251.89,pipeline,eurosat-train-st2wm-b8p72,eurosat-train-st2wm,scheduled,
+1794816252.442,pipeline,eurosat-train-st2wm-b8p72,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794816253.48,pipeline,eurosat-train-st2wm-b8p72,eurosat-train-st2wm,ready,
+1794816253.48,pipeline,eurosat-train-st2wm-b8p72,eurosat-train-st2wm,allocated_cpu,train=2
+1794816253.48,pipeline,eurosat-train-st2wm-b8p72,eurosat-train-st2wm,container_start,train
+1794816255.741,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,eurosat-predictor-00219,terminating,
+1794816257.743,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,eurosat-predictor-00219,terminating,
+1794816279.593,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,eurosat-predictor-00219,not_ready,
+1794816279.607,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,eurosat-predictor-00219,not_ready,
+1794816286.49,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,eurosat-predictor-00219,container_end,kserve-container
+1794816286.49,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,eurosat-predictor-00219,container_end,queue-proxy
+1794816286.973,models,eurosat-predictor-00219-deployment-69c64bd45b-klv5j,eurosat-predictor-00219,deleted,
+1794816288.479,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,eurosat-predictor-00219,container_end,kserve-container
+1794816288.479,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,eurosat-predictor-00219,container_end,queue-proxy
+1794816289.014,models,eurosat-predictor-00219-deployment-69c64bd45b-fhwzx,eurosat-predictor-00219,deleted,
+1794816384.049,pipeline,eurosat-train-8d8hd-8rj86,,resizecompleted,"Pod resize completed: {""containers"":[{""name"":""train"",""resources"":{""limits"":{""cpu"":""3"",""memory"":""5Gi""},""requests"":{""cpu"":""3"",""memory"":""5Gi""}}}]}"
+1794816398.597,pipeline,eurosat-train-st2wm-b8p72,eurosat-train-st2wm,spec_cpu,train=3
+1794816398.617,pipeline,eurosat-train-st2wm-b8p72,eurosat-train-st2wm,resize_in_progress,:  @2026-11-16 08:06:38+00:00
+1794816398.617,pipeline,eurosat-train-st2wm-b8p72,eurosat-train-st2wm,allocated_cpu,train=3
+1794816399.502,pipeline,eurosat-train-st2wm-b8p72,,resizecompleted,"Pod resize completed: {""containers"":[{""name"":""train"",""resources"":{""limits"":{""cpu"":""3"",""memory"":""5Gi""},""requests"":{""cpu"":""3"",""memory"":""5Gi""}}}]}"
+1794816529.048,pipeline,eurosat-train-8d8hd-8rj86,,resizecompleted,"Pod resize completed: {""containers"":[{""name"":""train"",""resources"":{""limits"":{""cpu"":""4"",""memory"":""5Gi""},""requests"":{""cpu"":""4"",""memory"":""5Gi""}}}]}"
+1794816538.623,pipeline,eurosat-train-st2wm-b8p72,eurosat-train-st2wm,spec_cpu,train=4
+1794816538.647,pipeline,eurosat-train-st2wm-b8p72,eurosat-train-st2wm,resize_in_progress,:  @2026-11-16 08:08:58+00:00
+1794816538.647,pipeline,eurosat-train-st2wm-b8p72,eurosat-train-st2wm,allocated_cpu,train=4
+1794816539.459,pipeline,eurosat-train-st2wm-b8p72,,resizecompleted,"Pod resize completed: {""containers"":[{""name"":""train"",""resources"":{""limits"":{""cpu"":""4"",""memory"":""5Gi""},""requests"":{""cpu"":""4"",""memory"":""5Gi""}}}]}"
+1794816617.548,models,eurosat-predictor-00216-deployment-5cd98d6ff6-zftrx,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816617.548,models,eurosat-predictor-00216-deployment-5cd98d6ff6-zftrx,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816617.548,models,eurosat-predictor-00216-deployment-5cd98d6ff6-zftrx,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816622.511,models,,eurosat-predictor-00220,revision_created,
+1794816622.591,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,eurosat-predictor-00220,created,
+1794816622.591,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,eurosat-predictor-00220,spec_cpu,kserve-container=1
+1794816622.598,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,eurosat-predictor-00220,scheduled,
+1794816623.24,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816623.676,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,eurosat-predictor-00220,init_start,storage-initializer
+1794816624.688,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816624.699,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,eurosat-predictor-00220,init_end,storage-initializer
+1794816624.844,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816625.719,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,eurosat-predictor-00220,allocated_cpu,kserve-container=500m
+1794816625.719,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,eurosat-predictor-00220,allocated_cpu,queue-proxy=25m
+1794816625.719,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,eurosat-predictor-00220,container_start,kserve-container
+1794816625.719,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,eurosat-predictor-00220,container_start,queue-proxy
+1794816625.853,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,eurosat-predictor-00220,ready,
+1794816639.9,pipeline,eurosat-train-st2wm-b8p72,eurosat-train-st2wm,not_ready,
+1794816639.9,pipeline,eurosat-train-st2wm-b8p72,eurosat-train-st2wm,container_end,train
+1794816652.038,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,eurosat-predictor-00220,terminating,
+1794816675.72,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,eurosat-predictor-00220,not_ready,
+1794816678.549,models,eurosat-predictor-00216-deployment-5cd98d6ff6-bb24x,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816678.55,models,eurosat-predictor-00216-deployment-5cd98d6ff6-bb24x,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816678.55,models,eurosat-predictor-00216-deployment-5cd98d6ff6-bb24x,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816678.55,models,eurosat-predictor-00216-deployment-5cd98d6ff6-mc7dc,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816678.55,models,eurosat-predictor-00216-deployment-5cd98d6ff6-mc7dc,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816678.55,models,eurosat-predictor-00216-deployment-5cd98d6ff6-mc7dc,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816682.715,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,eurosat-predictor-00220,container_end,kserve-container
+1794816682.715,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,eurosat-predictor-00220,container_end,queue-proxy
+1794816683.514,models,eurosat-predictor-00220-deployment-f4bf968bc-df7zm,eurosat-predictor-00220,deleted,
+1794816684.585,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,eurosat-predictor-00219,created,
+1794816684.585,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,eurosat-predictor-00219,spec_cpu,kserve-container=1
+1794816684.591,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,eurosat-predictor-00220,created,
+1794816684.591,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,eurosat-predictor-00220,spec_cpu,kserve-container=1
+1794816684.595,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,eurosat-predictor-00219,scheduled,
+1794816684.598,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,eurosat-predictor-00220,scheduled,
+1794816684.69,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,eurosat-predictor-00219,created,
+1794816684.69,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,eurosat-predictor-00219,spec_cpu,kserve-container=1
+1794816684.697,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,eurosat-predictor-00220,created,
+1794816684.697,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,eurosat-predictor-00220,spec_cpu,kserve-container=1
+1794816684.7,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,eurosat-predictor-00219,scheduled,
+1794816684.704,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,eurosat-predictor-00220,scheduled,
+1794816685.205,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816685.209,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816685.292,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816685.307,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816685.545,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,eurosat-predictor-00220,init_start,storage-initializer
+1794816685.56,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,eurosat-predictor-00219,init_start,storage-initializer
+1794816685.573,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,eurosat-predictor-00220,init_start,storage-initializer
+1794816685.586,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,eurosat-predictor-00219,init_start,storage-initializer
+1794816687.604,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816687.615,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,eurosat-predictor-00220,init_end,storage-initializer
+1794816687.621,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816687.625,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816687.637,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,eurosat-predictor-00219,init_end,storage-initializer
+1794816687.637,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816687.648,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,eurosat-predictor-00220,init_end,storage-initializer
+1794816687.66,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,eurosat-predictor-00219,init_end,storage-initializer
+1794816687.816,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816687.821,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816687.828,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816687.84,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816688.666,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,eurosat-predictor-00219,allocated_cpu,kserve-container=500m
+1794816688.666,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,eurosat-predictor-00219,allocated_cpu,queue-proxy=25m
+1794816688.666,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,eurosat-predictor-00219,container_start,kserve-container
+1794816688.666,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,eurosat-predictor-00219,container_start,queue-proxy
+1794816688.68,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,eurosat-predictor-00220,allocated_cpu,kserve-container=500m
+1794816688.68,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,eurosat-predictor-00220,allocated_cpu,queue-proxy=25m
+1794816688.68,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,eurosat-predictor-00220,container_start,kserve-container
+1794816688.68,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,eurosat-predictor-00220,container_start,queue-proxy
+1794816688.693,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,eurosat-predictor-00219,allocated_cpu,kserve-container=500m
+1794816688.694,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,eurosat-predictor-00219,allocated_cpu,queue-proxy=25m
+1794816688.694,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,eurosat-predictor-00219,container_start,kserve-container
+1794816688.694,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,eurosat-predictor-00219,container_start,queue-proxy
+1794816688.714,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,eurosat-predictor-00220,allocated_cpu,kserve-container=500m
+1794816688.714,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,eurosat-predictor-00220,allocated_cpu,queue-proxy=25m
+1794816688.714,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,eurosat-predictor-00220,container_start,kserve-container
+1794816688.714,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,eurosat-predictor-00220,container_start,queue-proxy
+1794816688.813,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,eurosat-predictor-00220,ready,
+1794816688.828,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,eurosat-predictor-00219,ready,
+1794816688.922,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,eurosat-predictor-00219,ready,
+1794816688.96,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,eurosat-predictor-00220,ready,
+1794816748.049,models,eurosat-predictor-00216-deployment-5cd98d6ff6-l4qw9,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816748.049,models,eurosat-predictor-00216-deployment-5cd98d6ff6-l4qw9,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816748.049,models,eurosat-predictor-00216-deployment-5cd98d6ff6-l4qw9,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816748.049,models,eurosat-predictor-00216-deployment-5cd98d6ff6-rxn6m,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816748.049,models,eurosat-predictor-00216-deployment-5cd98d6ff6-rxn6m,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816748.05,models,eurosat-predictor-00216-deployment-5cd98d6ff6-rxn6m,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816754.654,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,eurosat-predictor-00220,terminating,
+1794816755.731,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,eurosat-predictor-00219,terminating,
+1794816758.664,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,eurosat-predictor-00220,terminating,
+1794816759.738,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,eurosat-predictor-00219,terminating,
+1794816778.693,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,eurosat-predictor-00219,not_ready,
+1794816778.708,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,eurosat-predictor-00220,not_ready,
+1794816785.383,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,eurosat-predictor-00220,container_end,kserve-container
+1794816785.383,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,eurosat-predictor-00220,container_end,queue-proxy
+1794816786.097,models,eurosat-predictor-00220-deployment-f4bf968bc-mfw2r,eurosat-predictor-00220,deleted,
+1794816786.367,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,eurosat-predictor-00219,container_end,kserve-container
+1794816786.367,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,eurosat-predictor-00219,container_end,queue-proxy
+1794816787.122,models,eurosat-predictor-00219-deployment-69c64bd45b-bkqbg,eurosat-predictor-00219,deleted,
+1794816788.665,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,eurosat-predictor-00219,not_ready,
+1794816788.679,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,eurosat-predictor-00220,not_ready,
+1794816789.305,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,eurosat-predictor-00220,container_end,kserve-container
+1794816789.305,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,eurosat-predictor-00220,container_end,queue-proxy
+1794816790.371,models,eurosat-predictor-00220-deployment-f4bf968bc-65shn,eurosat-predictor-00220,deleted,
+1794816790.408,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,eurosat-predictor-00219,container_end,kserve-container
+1794816790.408,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,eurosat-predictor-00219,container_end,queue-proxy
+1794816791.388,models,eurosat-predictor-00219-deployment-69c64bd45b-tfhvf,eurosat-predictor-00219,deleted,
+1794816792.483,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,eurosat-predictor-00220,created,
+1794816792.483,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,eurosat-predictor-00220,spec_cpu,kserve-container=1
+1794816792.492,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,eurosat-predictor-00220,scheduled,
+1794816792.508,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,eurosat-predictor-00220,created,
+1794816792.508,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,eurosat-predictor-00220,spec_cpu,kserve-container=1
+1794816792.515,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,eurosat-predictor-00220,scheduled,
+1794816793.072,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816793.088,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816793.407,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,eurosat-predictor-00220,init_start,storage-initializer
+1794816793.42,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,eurosat-predictor-00220,init_start,storage-initializer
+1794816794.425,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816794.436,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,eurosat-predictor-00220,init_end,storage-initializer
+1794816794.436,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816794.447,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,eurosat-predictor-00220,init_end,storage-initializer
+1794816794.594,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816794.606,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816795.465,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,eurosat-predictor-00220,allocated_cpu,kserve-container=500m
+1794816795.466,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,eurosat-predictor-00220,allocated_cpu,queue-proxy=25m
+1794816795.466,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,eurosat-predictor-00220,container_start,kserve-container
+1794816795.466,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,eurosat-predictor-00220,container_start,queue-proxy
+1794816795.478,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,eurosat-predictor-00220,allocated_cpu,kserve-container=500m
+1794816795.478,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,eurosat-predictor-00220,allocated_cpu,queue-proxy=25m
+1794816795.479,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,eurosat-predictor-00220,container_start,kserve-container
+1794816795.479,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,eurosat-predictor-00220,container_start,queue-proxy
+1794816795.552,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,eurosat-predictor-00220,ready,
+1794816795.6,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,eurosat-predictor-00220,ready,
+1794816850.046,pipeline,eurosat-train-2224t-xfvd8,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794816860.656,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,eurosat-predictor-00220,terminating,
+1794816864.663,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,eurosat-predictor-00220,terminating,
+1794816885.47,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,eurosat-predictor-00220,not_ready,
+1794816885.481,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,eurosat-predictor-00220,not_ready,
+1794816891.305,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,eurosat-predictor-00220,container_end,kserve-container
+1794816891.305,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,eurosat-predictor-00220,container_end,queue-proxy
+1794816891.811,models,eurosat-predictor-00220-deployment-f4bf968bc-f5fg6,eurosat-predictor-00220,deleted,
+1794816895.307,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,eurosat-predictor-00220,container_end,kserve-container
+1794816895.307,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,eurosat-predictor-00220,container_end,queue-proxy
+1794816895.879,models,eurosat-predictor-00220-deployment-f4bf968bc-xwc2t,eurosat-predictor-00220,deleted,
+1794816896.159,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,eurosat-predictor-00220,created,
+1794816896.159,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,eurosat-predictor-00220,spec_cpu,kserve-container=1
+1794816896.166,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,eurosat-predictor-00220,scheduled,
+1794816896.185,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,eurosat-predictor-00220,created,
+1794816896.185,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,eurosat-predictor-00220,spec_cpu,kserve-container=1
+1794816896.196,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,eurosat-predictor-00220,scheduled,
+1794816896.742,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816896.768,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794816897.95,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816897.961,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,eurosat-predictor-00220,init_start,storage-initializer
+1794816897.961,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,eurosat-predictor-00220,init_end,storage-initializer
+1794816897.961,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794816897.977,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,eurosat-predictor-00220,init_start,storage-initializer
+1794816897.977,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,eurosat-predictor-00220,init_end,storage-initializer
+1794816898.12,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816898.129,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794816898.997,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,eurosat-predictor-00220,allocated_cpu,kserve-container=500m
+1794816898.997,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,eurosat-predictor-00220,allocated_cpu,queue-proxy=25m
+1794816898.997,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,eurosat-predictor-00220,container_start,kserve-container
+1794816898.997,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,eurosat-predictor-00220,container_start,queue-proxy
+1794816899.01,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,eurosat-predictor-00220,allocated_cpu,kserve-container=500m
+1794816899.01,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,eurosat-predictor-00220,allocated_cpu,queue-proxy=25m
+1794816899.01,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,eurosat-predictor-00220,container_start,kserve-container
+1794816899.01,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,eurosat-predictor-00220,container_start,queue-proxy
+1794816899.151,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,eurosat-predictor-00220,ready,
+1794816899.161,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,eurosat-predictor-00220,ready,
+1794816962.652,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,eurosat-predictor-00220,terminating,
+1794816968.659,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,eurosat-predictor-00220,terminating,
+1794816988.997,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,eurosat-predictor-00220,not_ready,
+1794816989.012,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,eurosat-predictor-00220,not_ready,
+1794816993.324,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,eurosat-predictor-00220,container_end,kserve-container
+1794816993.324,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,eurosat-predictor-00220,container_end,queue-proxy
+1794816994.348,models,eurosat-predictor-00220-deployment-f4bf968bc-7d6q4,eurosat-predictor-00220,deleted,
+1794816999.294,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,eurosat-predictor-00220,container_end,kserve-container
+1794816999.294,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,eurosat-predictor-00220,container_end,queue-proxy
+1794816999.424,models,eurosat-predictor-00220-deployment-f4bf968bc-xmc9f,eurosat-predictor-00220,deleted,
+1794816999.804,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,eurosat-predictor-00220,created,
+1794816999.804,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,eurosat-predictor-00220,spec_cpu,kserve-container=1
+1794816999.809,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,eurosat-predictor-00220,scheduled,
+1794816999.826,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,eurosat-predictor-00220,created,
+1794816999.826,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,eurosat-predictor-00220,spec_cpu,kserve-container=1
+1794816999.837,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,eurosat-predictor-00220,scheduled,
+1794817000.397,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817000.41,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817001.604,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817001.611,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,eurosat-predictor-00220,init_start,storage-initializer
+1794817001.611,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,eurosat-predictor-00220,init_end,storage-initializer
+1794817001.612,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817001.633,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,eurosat-predictor-00220,init_start,storage-initializer
+1794817001.634,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,eurosat-predictor-00220,init_end,storage-initializer
+1794817001.765,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817001.783,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817002.652,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,eurosat-predictor-00220,allocated_cpu,kserve-container=500m
+1794817002.653,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,eurosat-predictor-00220,allocated_cpu,queue-proxy=25m
+1794817002.653,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,eurosat-predictor-00220,container_start,kserve-container
+1794817002.653,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,eurosat-predictor-00220,container_start,queue-proxy
+1794817002.666,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,eurosat-predictor-00220,allocated_cpu,kserve-container=500m
+1794817002.666,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,eurosat-predictor-00220,allocated_cpu,queue-proxy=25m
+1794817002.666,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,eurosat-predictor-00220,container_start,kserve-container
+1794817002.666,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,eurosat-predictor-00220,container_start,queue-proxy
+1794817002.75,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,eurosat-predictor-00220,ready,
+1794817002.763,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,eurosat-predictor-00220,ready,
+1794817049.549,pipeline,eurosat-train-2224t-xfvd8,,resizecompleted,"Pod resize completed: {""containers"":[{""name"":""train"",""resources"":{""limits"":{""cpu"":""3"",""memory"":""5Gi""},""requests"":{""cpu"":""3"",""memory"":""5Gi""}}}]}"
+1794817066.982,pipeline,eurosat-train-mgv6x-dvfhj,eurosat-train-mgv6x,created,
+1794817066.982,pipeline,eurosat-train-mgv6x-dvfhj,eurosat-train-mgv6x,spec_cpu,train=2
+1794817066.991,pipeline,eurosat-train-mgv6x-dvfhj,eurosat-train-mgv6x,scheduled,
+1794817067.546,pipeline,eurosat-train-mgv6x-dvfhj,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794817068.57,pipeline,eurosat-train-mgv6x-dvfhj,eurosat-train-mgv6x,ready,
+1794817068.57,pipeline,eurosat-train-mgv6x-dvfhj,eurosat-train-mgv6x,allocated_cpu,train=2
+1794817068.57,pipeline,eurosat-train-mgv6x-dvfhj,eurosat-train-mgv6x,container_start,train
+1794817068.655,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,eurosat-predictor-00220,terminating,
+1794817070.666,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,eurosat-predictor-00220,terminating,
+1794817092.649,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,eurosat-predictor-00220,not_ready,
+1794817092.668,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,eurosat-predictor-00220,not_ready,
+1794817099.386,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,eurosat-predictor-00220,container_end,kserve-container
+1794817099.386,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,eurosat-predictor-00220,container_end,queue-proxy
+1794817100.045,models,eurosat-predictor-00220-deployment-f4bf968bc-mmmp5,eurosat-predictor-00220,deleted,
+1794817101.424,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,eurosat-predictor-00220,container_end,kserve-container
+1794817101.424,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,eurosat-predictor-00220,container_end,queue-proxy
+1794817102.091,models,eurosat-predictor-00220-deployment-f4bf968bc-b8lx9,eurosat-predictor-00220,deleted,
+1794817169.047,pipeline,eurosat-train-2224t-xfvd8,,resizecompleted,"Pod resize completed: {""containers"":[{""name"":""train"",""resources"":{""limits"":{""cpu"":""4"",""memory"":""5Gi""},""requests"":{""cpu"":""4"",""memory"":""5Gi""}}}]}"
+1794817218.619,pipeline,eurosat-train-mgv6x-dvfhj,eurosat-train-mgv6x,spec_cpu,train=3
+1794817218.642,pipeline,eurosat-train-mgv6x-dvfhj,eurosat-train-mgv6x,resize_in_progress,:  @2026-11-16 08:20:18+00:00
+1794817218.642,pipeline,eurosat-train-mgv6x-dvfhj,eurosat-train-mgv6x,allocated_cpu,train=3
+1794817219.674,pipeline,eurosat-train-mgv6x-dvfhj,,resizecompleted,"Pod resize completed: {""containers"":[{""name"":""train"",""resources"":{""limits"":{""cpu"":""3"",""memory"":""5Gi""},""requests"":{""cpu"":""3"",""memory"":""5Gi""}}}]}"
+1794817258.551,models,eurosat-predictor-00217-deployment-6f978995fb-bbvcw,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817258.551,models,eurosat-predictor-00217-deployment-6f978995fb-bbvcw,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817258.551,models,eurosat-predictor-00217-deployment-6f978995fb-bbvcw,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817320.552,models,eurosat-predictor-00217-deployment-6f978995fb-4wjrh,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817320.552,models,eurosat-predictor-00217-deployment-6f978995fb-4wjrh,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817320.552,models,eurosat-predictor-00217-deployment-6f978995fb-4wjrh,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817320.552,models,eurosat-predictor-00217-deployment-6f978995fb-7z7bw,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817320.552,models,eurosat-predictor-00217-deployment-6f978995fb-7z7bw,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817320.553,models,eurosat-predictor-00217-deployment-6f978995fb-7z7bw,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817358.621,pipeline,eurosat-train-mgv6x-dvfhj,eurosat-train-mgv6x,spec_cpu,train=4
+1794817358.648,pipeline,eurosat-train-mgv6x-dvfhj,eurosat-train-mgv6x,resize_in_progress,:  @2026-11-16 08:22:38+00:00
+1794817358.648,pipeline,eurosat-train-mgv6x-dvfhj,eurosat-train-mgv6x,allocated_cpu,train=4
+1794817359.601,pipeline,eurosat-train-mgv6x-dvfhj,,resizecompleted,"Pod resize completed: {""containers"":[{""name"":""train"",""resources"":{""limits"":{""cpu"":""4"",""memory"":""5Gi""},""requests"":{""cpu"":""4"",""memory"":""5Gi""}}}]}"
+1794817386.548,models,eurosat-predictor-00217-deployment-6f978995fb-mjlvl,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817386.548,models,eurosat-predictor-00217-deployment-6f978995fb-mjlvl,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817386.548,models,eurosat-predictor-00217-deployment-6f978995fb-mjlvl,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817386.548,models,eurosat-predictor-00217-deployment-6f978995fb-sn7m8,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817386.548,models,eurosat-predictor-00217-deployment-6f978995fb-sn7m8,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817386.548,models,eurosat-predictor-00217-deployment-6f978995fb-sn7m8,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817436.758,models,,eurosat-predictor-00221,revision_created,
+1794817436.893,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,eurosat-predictor-00221,created,
+1794817436.893,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,eurosat-predictor-00221,spec_cpu,kserve-container=1
+1794817436.901,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,eurosat-predictor-00221,scheduled,
+1794817437.553,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817437.741,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,eurosat-predictor-00221,init_start,storage-initializer
+1794817438.754,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817438.764,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,eurosat-predictor-00221,init_end,storage-initializer
+1794817438.898,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817439.78,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,eurosat-predictor-00221,allocated_cpu,kserve-container=500m
+1794817439.78,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,eurosat-predictor-00221,allocated_cpu,queue-proxy=25m
+1794817439.78,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,eurosat-predictor-00221,container_start,kserve-container
+1794817439.78,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,eurosat-predictor-00221,container_start,queue-proxy
+1794817439.804,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,eurosat-predictor-00221,ready,
+1794817453.972,pipeline,eurosat-train-mgv6x-dvfhj,eurosat-train-mgv6x,not_ready,
+1794817453.973,pipeline,eurosat-train-mgv6x-dvfhj,eurosat-train-mgv6x,container_end,train
+1794817466.04,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,eurosat-predictor-00221,terminating,
+1794817489.783,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,eurosat-predictor-00221,not_ready,
+1794817496.727,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,eurosat-predictor-00221,container_end,kserve-container
+1794817496.727,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,eurosat-predictor-00221,container_end,queue-proxy
+1794817497.703,models,eurosat-predictor-00221-deployment-648b79b649-bkj6h,eurosat-predictor-00221,deleted,
+1794817498.898,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,eurosat-predictor-00221,created,
+1794817498.898,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,eurosat-predictor-00221,spec_cpu,kserve-container=1
+1794817498.902,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,eurosat-predictor-00220,created,
+1794817498.902,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,eurosat-predictor-00220,spec_cpu,kserve-container=1
+1794817498.906,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,eurosat-predictor-00221,scheduled,
+1794817498.91,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,eurosat-predictor-00220,scheduled,
+1794817498.992,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,eurosat-predictor-00220,created,
+1794817498.992,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,eurosat-predictor-00220,spec_cpu,kserve-container=1
+1794817498.996,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,eurosat-predictor-00221,created,
+1794817498.996,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,eurosat-predictor-00221,spec_cpu,kserve-container=1
+1794817499.0,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,eurosat-predictor-00220,scheduled,
+1794817499.004,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,eurosat-predictor-00221,scheduled,
+1794817499.561,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817499.565,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817499.632,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817499.644,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817499.84,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,eurosat-predictor-00220,init_start,storage-initializer
+1794817500.902,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817500.909,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,eurosat-predictor-00221,init_start,storage-initializer
+1794817500.91,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817500.91,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,eurosat-predictor-00221,init_end,storage-initializer
+1794817500.92,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817500.922,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,eurosat-predictor-00220,init_end,storage-initializer
+1794817500.926,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817500.934,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,eurosat-predictor-00220,init_start,storage-initializer
+1794817500.934,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,eurosat-predictor-00220,init_end,storage-initializer
+1794817500.948,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,eurosat-predictor-00221,init_start,storage-initializer
+1794817500.948,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,eurosat-predictor-00221,init_end,storage-initializer
+1794817501.009,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817501.014,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817501.04,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817501.046,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817501.972,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,eurosat-predictor-00220,allocated_cpu,kserve-container=500m
+1794817501.972,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,eurosat-predictor-00220,allocated_cpu,queue-proxy=25m
+1794817501.972,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,eurosat-predictor-00220,container_start,kserve-container
+1794817501.972,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,eurosat-predictor-00220,container_start,queue-proxy
+1794817501.985,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,eurosat-predictor-00220,allocated_cpu,kserve-container=500m
+1794817501.985,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,eurosat-predictor-00220,allocated_cpu,queue-proxy=25m
+1794817501.985,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,eurosat-predictor-00220,container_start,kserve-container
+1794817501.985,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,eurosat-predictor-00220,container_start,queue-proxy
+1794817502.001,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,eurosat-predictor-00221,allocated_cpu,kserve-container=500m
+1794817502.001,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,eurosat-predictor-00221,allocated_cpu,queue-proxy=25m
+1794817502.001,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,eurosat-predictor-00221,container_start,kserve-container
+1794817502.001,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,eurosat-predictor-00221,container_start,queue-proxy
+1794817502.016,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,eurosat-predictor-00221,allocated_cpu,kserve-container=500m
+1794817502.016,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,eurosat-predictor-00221,allocated_cpu,queue-proxy=25m
+1794817502.016,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,eurosat-predictor-00221,container_start,kserve-container
+1794817502.016,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,eurosat-predictor-00221,container_start,queue-proxy
+1794817502.054,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,eurosat-predictor-00220,ready,
+1794817502.079,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,eurosat-predictor-00221,ready,
+1794817502.1,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,eurosat-predictor-00221,ready,
+1794817502.202,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,eurosat-predictor-00220,ready,
+1794817568.645,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,eurosat-predictor-00220,terminating,
+1794817568.888,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,eurosat-predictor-00221,terminating,
+1794817572.653,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,eurosat-predictor-00220,terminating,
+1794817572.897,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,eurosat-predictor-00221,terminating,
+1794817578.545,models,eurosat-predictor-00217-deployment-6f978995fb-hrt22,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817578.546,pipeline,eurosat-train-7g542-rfjj5,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794817578.546,models,eurosat-predictor-00217-deployment-6f978995fb-hrt22,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817578.546,pipeline,eurosat-train-7k7k7-wrcf6,,pulled,"Container image ""dev.local/thesis/eurosat-trainer:0.8"" already present on machine"
+1794817578.546,models,eurosat-predictor-00217-deployment-6f978995fb-hrt22,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817578.547,models,eurosat-predictor-00217-deployment-6f978995fb-xtmkg,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817578.547,models,eurosat-predictor-00217-deployment-6f978995fb-xtmkg,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817578.547,models,eurosat-predictor-00217-deployment-6f978995fb-xtmkg,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817591.966,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,eurosat-predictor-00220,not_ready,
+1794817591.997,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,eurosat-predictor-00221,not_ready,
+1794817599.284,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,eurosat-predictor-00220,container_end,kserve-container
+1794817599.284,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,eurosat-predictor-00220,container_end,queue-proxy
+1794817599.572,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,eurosat-predictor-00221,container_end,kserve-container
+1794817599.572,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,eurosat-predictor-00221,container_end,queue-proxy
+1794817599.693,models,eurosat-predictor-00220-deployment-f4bf968bc-8pvr8,eurosat-predictor-00220,deleted,
+1794817600.578,models,eurosat-predictor-00221-deployment-648b79b649-4fzrh,eurosat-predictor-00221,deleted,
+1794817601.979,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,eurosat-predictor-00220,not_ready,
+1794817602.015,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,eurosat-predictor-00221,not_ready,
+1794817603.321,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,eurosat-predictor-00220,container_end,kserve-container
+1794817603.321,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,eurosat-predictor-00220,container_end,queue-proxy
+1794817603.494,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,eurosat-predictor-00221,container_end,kserve-container
+1794817603.494,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,eurosat-predictor-00221,container_end,queue-proxy
+1794817603.612,models,eurosat-predictor-00220-deployment-f4bf968bc-xvfrq,eurosat-predictor-00220,deleted,
+1794817603.622,models,eurosat-predictor-00221-deployment-648b79b649-x5qtz,eurosat-predictor-00221,deleted,
+1794817603.992,models,eurosat-predictor-00221-deployment-648b79b649-ktp7f,eurosat-predictor-00221,created,
+1794817603.992,models,eurosat-predictor-00221-deployment-648b79b649-ktp7f,eurosat-predictor-00221,spec_cpu,kserve-container=1
+1794817603.997,models,eurosat-predictor-00221-deployment-648b79b649-ktp7f,eurosat-predictor-00221,scheduled,
+1794817604.087,models,eurosat-predictor-00221-deployment-648b79b649-wtgzr,eurosat-predictor-00221,created,
+1794817604.087,models,eurosat-predictor-00221-deployment-648b79b649-wtgzr,eurosat-predictor-00221,spec_cpu,kserve-container=1
+1794817604.093,models,eurosat-predictor-00221-deployment-648b79b649-wtgzr,eurosat-predictor-00221,scheduled,
+1794817604.513,models,eurosat-predictor-00221-deployment-648b79b649-ktp7f,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817604.595,models,eurosat-predictor-00221-deployment-648b79b649-wtgzr,,pulled,"Container image ""kserve/storage-initializer:v0.20.0"" already present on machine"
+1794817604.648,models,eurosat-predictor-00221-deployment-648b79b649-ktp7f,eurosat-predictor-00221,init_start,storage-initializer
+1794817605.666,models,eurosat-predictor-00221-deployment-648b79b649-wtgzr,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817605.674,models,eurosat-predictor-00221-deployment-648b79b649-wtgzr,eurosat-predictor-00221,init_start,storage-initializer
+1794817605.674,models,eurosat-predictor-00221-deployment-648b79b649-wtgzr,eurosat-predictor-00221,init_end,storage-initializer
+1794817605.674,models,eurosat-predictor-00221-deployment-648b79b649-ktp7f,,pulled,"Container image ""dev.local/thesis/eurosat-predictor:0.4"" already present on machine"
+1794817605.684,models,eurosat-predictor-00221-deployment-648b79b649-ktp7f,eurosat-predictor-00221,init_end,storage-initializer
+1794817605.777,models,eurosat-predictor-00221-deployment-648b79b649-ktp7f,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817605.788,models,eurosat-predictor-00221-deployment-648b79b649-wtgzr,,pulled,"Container image ""gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:73b2ff4b6435f3e878a8563d55ba46534c3d947b6356ea8feed596fc8355d1ff"" already present on machine"
+1794817606.712,models,eurosat-predictor-00221-deployment-648b79b649-ktp7f,eurosat-predictor-00221,allocated_cpu,kserve-container=500m
+1794817606.712,models,eurosat-predictor-00221-deployment-648b79b649-ktp7f,eurosat-predictor-00221,allocated_cpu,queue-proxy=25m
+1794817606.712,models,eurosat-predictor-00221-deployment-648b79b649-ktp7f,eurosat-predictor-00221,container_start,kserve-container
+1794817606.712,models,eurosat-predictor-00221-deployment-648b79b649-ktp7f,eurosat-predictor-00221,container_start,queue-proxy
+1794817606.725,models,eurosat-predictor-00221-deployment-648b79b649-wtgzr,eurosat-predictor-00221,allocated_cpu,kserve-container=500m
+1794817606.725,models,eurosat-predictor-00221-deployment-648b79b649-wtgzr,eurosat-predictor-00221,allocated_cpu,queue-proxy=25m
+1794817606.725,models,eurosat-predictor-00221-deployment-648b79b649-wtgzr,eurosat-predictor-00221,container_start,kserve-container
+1794817606.725,models,eurosat-predictor-00221-deployment-648b79b649-wtgzr,eurosat-predictor-00221,container_start,queue-proxy
+1794817606.791,models,eurosat-predictor-00221-deployment-648b79b649-ktp7f,eurosat-predictor-00221,ready,
+1794817606.801,models,eurosat-predictor-00221-deployment-648b79b649-wtgzr,eurosat-predictor-00221,ready,
