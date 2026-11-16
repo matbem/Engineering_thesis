@@ -1,0 +1,7 @@
+rep,kind,pod,cpu_to,t_patch,patch_rtt_s,allocated_s,cgroup_s,threads_s,threads_step,ips_before,ips_after,t90_s,pending_reason,pending_s,pending_message,restarts,job_ok
+0,feasible,eurosat-train-c78hx-rftr5,4,1794843030.679,0.015,0.035,0.1265,10.57,20,7.775,12.387,15.688,,,,0,1
+1,feasible,eurosat-train-fpg7s-6whvz,4,1794843224.767,0.0119,0.0301,0.139,10.862,20,7.777,13.034,17.188,,,,0,1
+2,feasible,eurosat-train-bmxq9-fml44,4,1794843414.932,0.0133,0.0298,0.1133,9.492,20,8.118,13.089,15.999,,,,0,1
+3,feasible,eurosat-train-ccmzl-rcxkp,4,1794843605.02,0.0128,0.0327,0.1133,8.86,20,8.269,13.096,14.993,,,,0,1
+4,feasible,eurosat-train-nd9nx-2vhzk,4,1794843795.118,0.011,0.0279,0.1234,9.225,20,8.143,13.361,15.273,,,,0,1
+5,infeasible,eurosat-train-bhjpw-95tmj,24,1794843980.281,0.011,,,,,8.092,,,Infeasible,0.067,"Node didn't have enough capacity: cpu, requested: 24000, capacity: 20000",0,1
