@@ -466,26 +466,41 @@ def section_x5():
 
 
 def section_x6():
-    """E7: one feasible (2 -> cpu_to) and one infeasible (2 -> 24) in-place resize."""
+    """E7: feasible (2 -> cpu_to, median over the reps) and one infeasible (2 -> 24) in-place resize.
+    The timeline table is the median (min–max) of all feasible reps; the step table and the figure show the first."""
     rows = read(RUN_X6 / "x6.csv")
-    feas = next(r for r in rows if r["kind"] == "feasible")
+    feasible = [r for r in rows if r["kind"] == "feasible"]
+    feas, n = feasible[0], len(feasible)
     to = int(feas["cpu_to"])
     t_patch = float(feas["t_patch"])
     ev = read(RUN_X6 / "podevents.csv")
-    done = next(float(e["t"]) for e in ev if e["pod"] == feas["pod"] and e["event"] == "resizecompleted")
-    bench = next(t for t in jsonl(RUN_X6 / "telemetry.jsonl")
-                 if t["telemetry"] == "bench" and t["pod"] == feas["pod"])
+    benches = {t["pod"]: t for t in jsonl(RUN_X6 / "telemetry.jsonl") if t["telemetry"] == "bench"}
+    done = [float(e["t"]) - float(r["t_patch"]) for r in feasible for e in ev
+            if e["pod"] == r["pod"] and e["event"] == "resizecompleted"]
+    first_fast = [benches[r["pod"]]["step_ends"][int(r["threads_step"])] - float(r["t_patch"])
+                  for r in feasible if r["threads_step"] and r["pod"] in benches]
+
+    def stat(values, digits, bold=False):
+        v = [float(x) for x in values if x not in ("", None)]
+        if not v:
+            return "–"
+        med = f"{np.median(v):.{digits}f} s"
+        med = f"**{med}**" if bold else med
+        return med if len(v) == 1 else f"{med} ({min(v):.{digits}f}–{max(v):.{digits}f})"
+
+    col = lambda key: [r[key] for r in feasible]  # noqa: E731
+    bench = benches[feas["pod"]]
     ends = np.array(bench["step_ends"])
     thr_step = int(feas["threads_step"])
-    first_fast = ends[thr_step] - t_patch
-    md = plain_table(["Layer", "Time after patch", "Source"], [
-        ["API accepts the patch", f"{float(feas['patch_rtt_s']):.3f} s", "`patch_rtt_s`"],
-        [f"kubelet allocates {to} CPU", f"{float(feas['allocated_s']):.3f} s", "`allocated_s`"],
-        [f"cgroup quota = {to} CPU", f"{float(feas['cgroup_s']):.3f} s", "`cgroup_s`"],
-        ["`ResizeCompleted` event", f"{done - t_patch:.2f} s", "podevents"],
-        [f"torch threads 2 → {to} (step {thr_step})", f"**{float(feas['threads_s']):.2f} s**", "`threads_s`"],
-        ["first step at the new rate", f"{first_fast:.2f} s", "telemetry `step_ends`"],
-        ["5-step window ≥ 90 % of new rate", f"{float(feas['t90_s']):.2f} s", "`t90_s`"],
+    md = plain_table(["Layer", "Time after patch" + (f", median (min–max), n = {n}" if n > 1 else ""), "Source"], [
+        ["API accepts the patch", stat(col("patch_rtt_s"), 3), "`patch_rtt_s`"],
+        [f"kubelet allocates {to} CPU", stat(col("allocated_s"), 3), "`allocated_s`"],
+        [f"cgroup quota = {to} CPU", stat(col("cgroup_s"), 3), "`cgroup_s`"],
+        ["`ResizeCompleted` event", stat(done, 2), "podevents"],
+        [f"torch threads 2 → {to}" + (f" (step {thr_step})" if n == 1 else ""), stat(col("threads_s"), 2, bold=True),
+         "`threads_s`"],
+        ["first step at the new rate", stat(first_fast, 2), "telemetry `step_ends`"],
+        ["5-step window ≥ 90 % of new rate", stat(col("t90_s"), 2), "`t90_s`"],
     ], "t9_x6_resize_timeline", ["l", "r", "l"])
     dt = np.diff(ends)
     steps = [[i, f"{ends[i] - t_patch:+.1f}", f"{bench['batch_size'] / dt[i - 1]:.1f}",
@@ -501,7 +516,6 @@ def section_x6():
         ["Throughput before / during", f"{float(inf['ips_before']):.2f} img/s, unchanged"],
         ["Restarts / Job succeeded", f"{inf['restarts']} / {'yes' if inf['job_ok'] == '1' else 'no'}"],
     ], "t9_x6_infeasible", ["l", "l"])
-    benches = {t["pod"]: t for t in jsonl(RUN_X6 / "telemetry.jsonl") if t["telemetry"] == "bench"}
     fig, ax = plt.subplots(figsize=(9.5, 4.6))
     for r, color, name in ((inf, "#888888", f"infeasible request 2 → {inf['cpu_to']} CPU (rejected, stays at 2)"),
                            (feas, COL["L2"], f"feasible resize 2 → {to} CPU")):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Training: in-place resize 2 -> 8 during a bench Job (latency chain) plus infeasible requests.
+"""Training: in-place resize 2 -> 4 during a bench Job (latency chain) plus infeasible requests.
 
   .venv/bin/python experiments/x6/run.py [--dry]
 """
@@ -120,9 +120,9 @@ def run(a):
 
 
 def add_args(p):
-    p.add_argument("--reps", type=int, default=1, help="feasible resizes")
+    p.add_argument("--reps", type=int, default=5, help="feasible resizes (reported as median)")
     p.add_argument("--infeasible", type=int, default=1)
-    p.add_argument("--to", type=int, default=8)
+    p.add_argument("--to", type=int, default=4, help="feasible target; 4 = VRESIZE_CPU_MAX")
     p.add_argument("--infeasible-cpu", type=int, default=24, help="above node allocatable (20)")
     p.add_argument("--steps", type=int, default=120)
     p.add_argument("--before-s", type=float, default=30, help="training time at 2 CPU before the patch")

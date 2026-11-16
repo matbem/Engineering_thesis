@@ -168,10 +168,13 @@ def x6(d, ax):
     marks = [("cgroup_s", "cgroup quota applied", ":"), ("threads_s", "torch threads changed", "--"),
              ("pending_s", "PodResizePending: Infeasible", "-.")]
     notes, dropped = [], 0
+    colors = {"feasible": "tab:blue", "infeasible": "tab:orange"}
+    count = {k: sum(r["kind"] == k for r in data) for k in colors}
+    seen = set()
     for r in data:
         b = bench.get(r["pod"])
         if not b:
-            notes.append(f"{r['kind']}: no bench telemetry")
+            notes.append(f"{r['kind']} rep {r['rep']}: no bench telemetry")
             continue
         t_patch = float(r["t_patch"])
         ends = np.array(b["step_ends"])
@@ -180,22 +183,39 @@ def x6(d, ax):
         full = dt > 0.6 * np.median(dt)
         dropped += int((~full).sum())
         ips = b["batch_size"] / dt[full]
-        line, = ax.plot((ends[1:] - t_patch)[full], ips, marker=".", linewidth=1,
-                        label=f"{r['kind']}: 2 -> {r['cpu_to']} CPU")
-        for key, label, style in marks:
-            if r.get(key):
-                ax.axvline(float(r[key]), color=line.get_color(), linestyle=style, linewidth=1,
-                           label=f"{r['kind']}: {label} ({float(r[key]):.2f} s)")
-        if r["kind"] == "feasible":
-            notes.append(f"{r['ips_before']} -> {r['ips_after']} img/s, threads +{r['threads_s']} s, "
-                         f"t90 {r['t90_s']} s, restarts {r['restarts']}")
-        else:
+        k = r["kind"]
+        label = None if k in seen else f"{k}: 2 -> {r['cpu_to']} CPU" + (f" ({count[k]} reps)" if count[k] > 1 else "")
+        seen.add(k)
+        ax.plot((ends[1:] - t_patch)[full], ips, marker=".", linewidth=1, color=colors[k],
+                alpha=1 if count[k] == 1 else 0.55, label=label)
+
+    def med(kind, key):
+        v = [float(r[key]) for r in data if r["kind"] == kind and r.get(key)]
+        return (float(np.median(v)), min(v), max(v), len(v)) if v else None
+
+    def show(m, unit=""):
+        return f"{m[0]:.3g}{unit}" if m[3] == 1 else f"{m[0]:.3g}{unit} ({m[1]:.3g}-{m[2]:.3g})"
+
+    for key, label, style in marks:
+        for k in colors:
+            m = med(k, key)
+            if m:
+                ax.axvline(m[0], color=colors[k], linestyle=style, linewidth=1, label=f"{k}: {label} ({show(m, ' s')})")
+    if count["feasible"]:
+        restarts = sum(int(r["restarts"] or 0) for r in data if r["kind"] == "feasible")
+        parts = [f"{name} {show(m, unit)}" for name, key, unit in (
+            ("img/s before", "ips_before", ""), ("after", "ips_after", ""), ("cgroup", "cgroup_s", " s"),
+            ("threads", "threads_s", " s"), ("t90", "t90_s", " s")) if (m := med("feasible", key))]
+        head = f"feasible, median (min-max) of {count['feasible']} reps: " if count["feasible"] > 1 else "feasible: "
+        notes.append("\n" + head + ", ".join(parts[:2]) + f", restarts {restarts}\n" + ", ".join(parts[2:]) + "\n")
+    for r in data:
+        if r["kind"] == "infeasible":
             notes.append(f"infeasible: {r['pending_reason']} after {r['pending_s']} s, restarts {r['restarts']}")
     ax.axvline(0, color="black", linewidth=1, label="resize patch (t = 0)")
     ax.set_xlabel(f"time from resize patch [s]  ({dropped} partial end-of-epoch steps left out)")
     ax.set_ylabel("images/s per training step")
     ax.set_ylim(bottom=0)
-    return "; ".join(notes)
+    return "".join(n if n.endswith("\n") else n + "; " for n in notes).rstrip("; ")
 
 
 def x7(d, ax):
