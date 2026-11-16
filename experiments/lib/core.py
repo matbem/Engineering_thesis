@@ -225,6 +225,29 @@ def serving_config_patch(env, storage_uri=None):
                                 "target-burst-capacity": "-1"}), "spec": {"predictor": predictor}}
 
 
+def deployed_images(custom):
+    """{where: image} of what the cluster really runs: the ScaledJob's train container, the ServingRuntime (source
+    of the next revisions) and the newest predictor revision (KServe does not re-render it when the runtime changes)."""
+    job = custom.get_namespaced_custom_object("keda.sh", "v1alpha1", "pipeline", "scaledjobs", "eurosat-train")
+    runtime = custom.get_namespaced_custom_object("serving.kserve.io", "v1alpha1", "models", "servingruntimes",
+                                                  "onnx-lite")
+    isvc = custom.get_namespaced_custom_object("serving.kserve.io", "v1beta1", "models", "inferenceservices", "eurosat")
+    found = {"trainer: ScaledJob eurosat-train": job["spec"]["jobTargetRef"]["template"]["spec"]["containers"][0]["image"],
+             "predictor: ServingRuntime onnx-lite": runtime["spec"]["containers"][0]["image"]}
+    latest = isvc.get("status", {}).get("components", {}).get("predictor", {}).get("latestCreatedRevision")
+    if latest:
+        rev = custom.get_namespaced_custom_object("serving.knative.dev", "v1", "models", "revisions", latest)
+        found[f"predictor: revision {latest}"] = rev["spec"]["containers"][0]["image"]
+    return found
+
+
+def image_problems(deployed, env):
+    """Deployed images that differ from versions.env (TRAINER_IMAGE / PREDICTOR_IMAGE), as messages."""
+    want = {"trainer": env["TRAINER_IMAGE"], "predictor": env["PREDICTOR_IMAGE"]}
+    return [f"{where} runs {image}, versions.env says {want[where.split(':')[0]]}"
+            for where, image in deployed.items() if image != want[where.split(":")[0]]]
+
+
 def call(target, body):
     status, _, t_send, t_recv, latency_ms = target.post(body, 300)
     return dict(t_send=round(t_send, 3), t_recv=round(t_recv, 3), latency_ms=round(latency_ms, 3), status=status)

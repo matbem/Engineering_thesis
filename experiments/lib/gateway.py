@@ -11,7 +11,8 @@ lifecycle around its measurement:
 
 baseline: ScaledJob env (BENCH_MAX_STEPS 0, SKIP_DEPLOY 0, EVAL_STATIC 0, TORCH_THREADS auto, SEED 0), CPU 2 / 5Gi,
 vresize label on; ISVC minReplicas 0, maxReplicas / target / window from versions.env, no canary; a champion in MLflow
-(not for x4, which starts its own lineage). Whatever it has to restore is logged: that is what a previous run left.
+(not for x4, which starts its own lineage). The trainer and predictor images must be the ones of versions.env: that is
+checked, never restored (ABORT). Whatever it has to restore is logged: that is what a previous run left.
 
 Common options: --dry, --no-warmup, --no-capture, --no-commit.
 Needs: source scripts/dev-env.sh in the same shell (port-forwards, AWS_* for x4). For long runs use tmux and
@@ -168,6 +169,12 @@ def baseline(need_champion=True):
     it had to change (= what a previous run left behind). Runs before the warm-up and again after the run."""
     _, batch, custom = core.kube()
     core.wait_no_running_job(batch, timeout_s=900)  # ScaledJob patches apply to new Jobs only
+    # Images are checked, not restored: run.json records versions.env, so a run on any other image would be
+    # attributed to the wrong one (a raw `kubectl apply` of the manifests, or an L1 run that died before teardown).
+    if problems := core.image_problems(core.deployed_images(custom), core.versions()):
+        die("deployed images differ from versions.env: " + "; ".join(problems) + ". Fix: source scripts/dev-env.sh "
+            "(applies the manifests with the versions.env tags), or experiments/lib/l1_image.sh teardown after an "
+            "L1 run that did not finish")
     job = custom.get_namespaced_custom_object("keda.sh", "v1alpha1", "pipeline", "scaledjobs", "eurosat-train")
     template = job["spec"]["jobTargetRef"]["template"]
     ctr = template["spec"]["containers"][0]
