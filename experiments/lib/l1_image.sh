@@ -32,8 +32,11 @@ DROP='drop_image() {
 # Untagged (dangling) builds: rebuilding an image under the same tag leaves the previous build behind without a tag. It
 # shares the torch / onnxruntime layers with the current image, so an L1 "pull" finds them on disk (165 ms for the
 # 1.6 GB trainer, 2026-11-15). Stopped containers of such a build are removed with it; one in use stays (reported).
+# Only local builds (no RepoDigests) go: images pulled by digest (Knative queue-proxy, grafana-image-renderer, ...) are
+# also untagged, and removing them made the next predictor pod re-pull queue-proxy behind the renderer (X2, 2026-11-16).
 PRUNE='prune_dangling() {
   for id in $(docker images -q --filter dangling=true); do
+    [ -n "$(docker image inspect -f "{{join .RepoDigests \" \"}}" $id)" ] && continue
     if [ -n "$(docker ps -q --filter ancestor=$id)" ]; then echo "dangling image $id kept: a running container uses it"; continue; fi
     docker ps -aq --filter ancestor=$id | xargs -r docker rm >/dev/null
     docker rmi -f $id >/dev/null 2>&1 || echo "dangling image $id could not be removed"

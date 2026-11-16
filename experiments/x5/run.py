@@ -4,6 +4,7 @@
   .venv/bin/python experiments/x5/run.py [--dry]
 """
 import csv
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -58,6 +59,8 @@ def run(a):
         set_cpu(2)
         set_env(custom, {"TORCH_THREADS": "auto", "BENCH_MAX_STEPS": 0})
         run.close()
+    # summary, Amdahl fit and scaling plot next to x5.csv (only for a complete run: an exception skips this)
+    subprocess.run([sys.executable, str(Path(__file__).with_name("analysis.py")), str(run.dir)], check=True)
 
 
 def add_args(p):
