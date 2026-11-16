@@ -1,0 +1,97 @@
+{
+ "name": "eurosat",
+ "aliases": {
+  "champion": "4"
+ },
+ "versions": [
+  {
+   "version": "1",
+   "run_id": "9b8f33322da74770a8794b86fe5e6871",
+   "source": "s3://mlflow/8/9b8f33322da74770a8794b86fe5e6871/artifacts/serve",
+   "created": 1794818076240,
+   "aliases": [],
+   "tags": {
+    "block": "block_00",
+    "storage_uri": "s3://mlflow/8/9b8f33322da74770a8794b86fe5e6871/artifacts/serve",
+    "artifact_root": "s3://mlflow/8/9b8f33322da74770a8794b86fe5e6871/artifacts",
+    "parent_version": "",
+    "seed": "1",
+    "status": "bootstrap"
+   }
+  },
+  {
+   "version": "2",
+   "run_id": "e51cc9939826459482691aa56e5e43fb",
+   "source": "s3://mlflow/8/e51cc9939826459482691aa56e5e43fb/artifacts/serve",
+   "created": 1794819446984,
+   "aliases": [],
+   "tags": {
+    "block": "block_09",
+    "storage_uri": "s3://mlflow/8/e51cc9939826459482691aa56e5e43fb/artifacts/serve",
+    "artifact_root": "s3://mlflow/8/e51cc9939826459482691aa56e5e43fb/artifacts",
+    "parent_version": "1",
+    "seed": "1",
+    "status": "promoted",
+    "decision.evaluated_on": "block_10",
+    "decision.candidate_acc": "0.9222546161321672",
+    "decision.champion_acc": "0.8717201166180758",
+    "decision.candidate_p95_ms": "969.439",
+    "decision.candidate_mean_confidence": "0.93775769868328",
+    "decision.pairs": "1029",
+    "decision.b": "86",
+    "decision.c": "34",
+    "decision.p": "2.275257904564396e-06"
+   }
+  },
+  {
+   "version": "3",
+   "run_id": "d4d708c591d5484fad96fa066cf0ac66",
+   "source": "s3://mlflow/8/d4d708c591d5484fad96fa066cf0ac66/artifacts/serve",
+   "created": 1794820366307,
+   "aliases": [],
+   "tags": {
+    "block": "block_14",
+    "storage_uri": "s3://mlflow/8/d4d708c591d5484fad96fa066cf0ac66/artifacts/serve",
+    "artifact_root": "s3://mlflow/8/d4d708c591d5484fad96fa066cf0ac66/artifacts",
+    "parent_version": "2",
+    "seed": "1",
+    "status": "promoted",
+    "decision.evaluated_on": "block_15",
+    "decision.candidate_acc": "0.9601167315175098",
+    "decision.champion_acc": "0.7227626459143969",
+    "decision.candidate_p95_ms": "979.107",
+    "decision.candidate_mean_confidence": "0.9523350688907887",
+    "decision.pairs": "1028",
+    "decision.b": "256",
+    "decision.c": "12",
+    "decision.p": "9.872622382801476e-61"
+   }
+  },
+  {
+   "version": "4",
+   "run_id": "e7ca24f3c7524bbf9a7ac690ad6f0190",
+   "source": "s3://mlflow/8/e7ca24f3c7524bbf9a7ac690ad6f0190/artifacts/serve",
+   "created": 1794821178552,
+   "aliases": [
+    "champion"
+   ],
+   "tags": {
+    "block": "block_18",
+    "storage_uri": "s3://mlflow/8/e7ca24f3c7524bbf9a7ac690ad6f0190/artifacts/serve",
+    "artifact_root": "s3://mlflow/8/e7ca24f3c7524bbf9a7ac690ad6f0190/artifacts",
+    "parent_version": "3",
+    "seed": "1",
+    "status": "promoted",
+    "decision.evaluated_on": "block_19",
+    "decision.candidate_acc": "0.9659533073929961",
+    "decision.champion_acc": "0.39007782101167315",
+    "decision.candidate_p95_ms": "978.065",
+    "decision.candidate_mean_confidence": "0.9668099581035658",
+    "decision.pairs": "1028",
+    "decision.b": "604",
+    "decision.c": "12",
+    "decision.p": "4.198034961750412e-161"
+   }
+  }
+ ]
+}
