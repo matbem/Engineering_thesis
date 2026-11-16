@@ -1,0 +1,169 @@
+panel_id,ref,legend,series,t,value
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792046.75,2
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792056.75,2
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792066.75,2
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792076.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792086.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792096.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792106.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792116.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792126.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792136.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792146.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792156.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792166.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792176.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792186.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792196.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792206.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792216.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792226.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792236.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792246.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792256.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792266.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792276.75,24
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791896.75,2
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791906.75,2
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791916.75,2
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791926.75,8
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791936.75,8
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791946.75,8
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791956.75,8
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791966.75,8
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791976.75,8
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791986.75,8
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791996.75,8
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794792006.75,8
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794792016.75,8
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794792026.75,8
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794792036.75,8
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-w2xln-ngbsm""}",1794791856.75,2
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-w2xln-ngbsm""}",1794791866.75,2
+27,A,limit {{pod}},"{""pod"": ""eurosat-train-w2xln-ngbsm""}",1794791876.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792046.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792056.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792066.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792076.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792086.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792096.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792106.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792116.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792126.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792136.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792146.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792156.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792166.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792176.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792186.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792196.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792206.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792216.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792226.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792236.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792246.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792256.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792266.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792276.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792286.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792296.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792306.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792316.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792326.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791906.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791916.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791926.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791936.75,8
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791946.75,8
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791956.75,8
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791966.75,8
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791976.75,8
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791986.75,8
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791996.75,8
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794792006.75,8
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794792016.75,8
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794792026.75,8
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-w2xln-ngbsm""}",1794791856.75,2
+27,B,cgroup quota {{pod}},"{""pod"": ""eurosat-train-w2xln-ngbsm""}",1794791866.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792046.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792056.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792066.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792076.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792086.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792096.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792106.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792116.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792126.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792136.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792146.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792156.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792166.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792176.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792186.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792196.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792206.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792216.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792226.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792236.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792246.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792256.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792266.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792276.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792286.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792296.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792306.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792316.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792326.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791906.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791916.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791926.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791936.75,8
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791946.75,8
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791956.75,8
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791966.75,8
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791976.75,8
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791986.75,8
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791996.75,8
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794792006.75,8
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794792016.75,8
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794792026.75,8
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-w2xln-ngbsm""}",1794791856.75,2
+27,C,torch threads {{pod}},"{""pod"": ""eurosat-train-w2xln-ngbsm""}",1794791866.75,2
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792066.75,1.038844235738904
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792076.75,1.3181473111332296
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792086.75,1.650655934740023
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792096.75,1.995298182073091
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792106.75,1.645820727157677
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792116.75,1.9953574723822347
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792126.75,1.9958129622552438
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792136.75,1.995463575880958
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792146.75,1.995463575880958
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792156.75,1.995329606502131
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792166.75,1.9949202018091166
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792176.75,1.995088141976951
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792186.75,1.9953165286425276
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792196.75,1.6596781145826518
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792206.75,1.995331825583499
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792216.75,1.995277052374443
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792226.75,1.995446377422072
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792236.75,1.6176831269008654
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792246.75,1.9952693291902763
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792256.75,1.9951729755521221
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792266.75,1.6366153676473205
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792276.75,1.304137220445492
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792286.75,0.9006264379522021
+27,D,used {{pod}},"{""pod"": ""eurosat-train-6f5rq-wz45v""}",1794792296.75,0.5681447346325764
+27,D,used {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791916.75,1.0856070241731834
+27,D,used {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791926.75,1.7648776535336927
+27,D,used {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791936.75,2.1954666682815183
+27,D,used {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791946.75,4.069483426349077
+27,D,used {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791956.75,5.815906540216627
+27,D,used {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791966.75,6.226967394920705
+27,D,used {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791976.75,7.989252781534972
+27,D,used {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791986.75,7.989734700227123
+27,D,used {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794791996.75,7.989040176081586
+27,D,used {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794792006.75,7.989007537759642
+27,D,used {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794792016.75,7.929628549501152
+27,D,used {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794792026.75,7.929628549501152
+27,D,used {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794792036.75,5.4979561402758055
+27,D,used {{pod}},"{""pod"": ""eurosat-train-l2j5f-n2mbh""}",1794792046.75,4.1852308310079085
