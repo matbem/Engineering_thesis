@@ -84,3 +84,14 @@ def test_ready_intervals_skips_pod_deleted_before_ready():
     assert loadgen.ready_intervals(rows) == [(10.0, 40.0)]
     assert loadgen.cold_flags([30.0], [(10.0, 40.0)]) == [0]
     assert loadgen.cold_flags([45.0], loadgen.ready_intervals(rows)) == [1]
+
+
+def test_image_problems():
+    env = {"TRAINER_IMAGE": "dev.local/thesis/eurosat-trainer:0.8", "PREDICTOR_IMAGE": "dev.local/thesis/eurosat-predictor:0.4"}
+    ok = {"trainer: ScaledJob eurosat-train": env["TRAINER_IMAGE"], "predictor: ServingRuntime onnx-lite": env["PREDICTOR_IMAGE"],
+          "predictor: revision eurosat-predictor-00165": env["PREDICTOR_IMAGE"]}
+    assert core.image_problems(ok, env) == []
+    stale = dict(ok, **{"trainer: ScaledJob eurosat-train": "dev.local/thesis/eurosat-trainer:0.4"})  # raw manifest applied
+    l1 = dict(ok, **{"predictor: revision eurosat-predictor-00165": "localhost:5000/thesis/eurosat-predictor:0.4"})
+    assert len(core.image_problems(stale, env)) == 1 and "eurosat-trainer:0.4" in core.image_problems(stale, env)[0]
+    assert len(core.image_problems(l1, env)) == 1 and "revision" in core.image_problems(l1, env)[0]
