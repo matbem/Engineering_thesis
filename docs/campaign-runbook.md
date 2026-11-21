@@ -64,7 +64,7 @@ The log of every invocation is appended to `experiments/xN/results/gateway.log`.
 | `x3b/run.py` | 3 runs, 1/60 … 3 req/s, 240 s per level, up and down | 1 run, 30 s per level | ~2.3 h |
 | `x4/run.py` | seeds 0,1,2, blocks 0–20 | seeds 0,1, blocks 0–2 | ~3.5 h |
 | `x5/run.py` | cores 1,2,3,4,6,8, 5 reps | cores 2,4, 1 rep | ~1 h |
-| `x7/run.py` | S2,Smax,C1,C2, 5 reps | 1 rep | ~2 h |
+| `x7/run.py` | S2,S3,Smax,C1,C2, 5 reps | 1 rep | ~3 h 15 min |
 
 N = 20 repetitions (`N_PROBES` in `lib/core.py`) applies to X1 and X2 only.
 
