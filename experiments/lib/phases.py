@@ -6,7 +6,7 @@ Each row of phases.csv is one start. start_kind:
   deploy    serving pod started by a new revision, no request pending (phases end at Ready)
   training  ScaledJob pod, from the retrain message to the start of training
 
-A phase whose two transitions podwatch saw in the same pod status update is left empty and named in `unresolved`;
+A phase whose two transitions podwatch saw in the same pod status update (stamps less than 5 ms apart) is left empty and named in `unresolved`;
 its time sits in the phase before it, so the total stays exact.
 
 x1 and x2 runs: every row carries level and rep (joined by the pod name the runner recorded), so the phases can be
@@ -122,6 +122,9 @@ def pod_tags(run):
     return tags
 
 
+SAME_UPDATE_S = 0.005  # two stamps closer than this came from one pod status update
+
+
 def steps(flavor, stamps):
     """Phase -> seconds. The step that pulls the workload image is split into image_pull + container_create."""
     split, image = PULL_STEP[flavor]
@@ -129,9 +132,10 @@ def steps(flavor, stamps):
     out, unresolved = {}, []
     for name, a, b in STEPS[flavor]:
         value = round(stamps[b] - stamps[a], 3) if a in stamps and b in stamps else None
-        if value == 0 and stamps[a] == stamps[b] and name != "schedule":
-            # Both transitions arrived in one pod status update (podwatch stamps them at the same instant): the phase
-            # is not resolved, its time is in the previous one. None keeps it out of the per-phase statistics.
+        if value is not None and 0 <= value < SAME_UPDATE_S and name != "schedule":
+            # Both transitions arrived in one pod status update: the phase is not resolved, its time is in the
+            # previous one. None keeps it out of the per-phase statistics. podwatch stamps every event with its
+            # own time.time(), so the two stamps of one update are equal or a millisecond apart.
             value = None
             unresolved.append(name)
         if name == split:
