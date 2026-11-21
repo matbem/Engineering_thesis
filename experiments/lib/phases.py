@@ -9,6 +9,9 @@ Each row of phases.csv is one start. start_kind:
 A phase whose two transitions podwatch saw in the same pod status update (stamps less than 5 ms apart) is left empty and named in `unresolved`;
 its time sits in the phase before it, so the total stays exact.
 
+When the autoscaler starts two pods for one cold request, the request is served by the one that is Ready first, not
+the one the runner recorded (created first); such a row names the recorded pod in `reattributed_from`.
+
 x1 and x2 runs: every row carries level and rep (joined by the pod name the runner recorded), so the phases can be
 drawn as one box per phase and level. image_pull is the time the pod waited for the predictor / trainer image (the kubelet's
 pull duration including waiting, 0 when it was cached); container_create is the rest of that step.
@@ -148,14 +151,35 @@ def steps(flavor, stamps):
     return out
 
 
+READY_SLACK_S = 0.5  # the pod that served may be stamped Ready this long after the response (kubelet probe lag)
+
+
+def sibling_that_served(req, recorded, serving, used):
+    """The autoscaler can start two pods for one cold request, 50 - 100 ms apart, and the runner records the one
+    created first. The request is served by the one that is Ready first. Returns that sibling (same revision,
+    created for this request, Ready no later than the response + READY_SLACK_S), or None."""
+    owner = serving[recorded].get("owner")
+    siblings = [n for n, p in serving.items()
+                if n != recorded and n not in used and p.get("owner") == owner and "ready" in p
+                and req["t_send"] - 1 <= p["created"] <= req["t_recv"] and p["ready"] <= req["t_recv"] + READY_SLACK_S]
+    return min(siblings, key=lambda n: serving[n]["ready"]) if siblings else None
+
+
 def serving_rows(pods, revisions, cold, tags=None):
     rows, used = [], set()
     tags = tags or {}
     serving = {n: p for n, p in pods.items() if p.get("namespace") == "models" and "created" in p}
     for req in cold:
         tag = {k: req[k] for k in ("level", "rep") if k in req}
+        reattributed_from = None
         if req.get("pod") in serving:  # the runner recorded which pod served the request
             options = [req["pod"]]
+            if serving[req["pod"]].get("ready", 0) > req["t_recv"] + READY_SLACK_S:  # it was not Ready yet: a sibling served
+                sibling = sibling_that_served(req, req["pod"], serving, used)
+                if sibling:
+                    reattributed_from, options = req["pod"], [sibling]
+                    print(f"reattributed {tag.get('level', '')} rep {tag.get('rep', '')}: {reattributed_from.rsplit('-', 1)[-1]}"
+                          f" -> {sibling.rsplit('-', 1)[-1]} (ready {req['t_recv'] - serving[sibling]['ready']:.3f} s before response)")
         else:
             options = [n for n, p in serving.items() if n not in used and req["t_send"] - 1 <= p["created"] <= req["t_recv"]
                        and p.get("ready", req["t_recv"]) <= req["t_recv"] + 1]
@@ -173,9 +197,12 @@ def serving_rows(pods, revisions, cold, tags=None):
         last = {"to_pod_created": round(p["created"] - req["t_send"], 3),
                 "ready_to_response": round(req["t_recv"] - p["ready"], 3) if "ready" in p else None}
         explained = sum(v for v in (*phases.values(), *last.values()) if isinstance(v, (int, float)))
-        rows.append(dict(start_kind="request", **tag, pod=name, owner=p.get("owner"), block=req["block"], role=req["role"],
-                         total_s=round(req["total"], 3), unaccounted_s=round(req["total"] - explained, 3),
-                         image=p.get("pull_detail", ""), **last, **phases))
+        row = dict(start_kind="request", **tag, pod=name, owner=p.get("owner"), block=req["block"], role=req["role"],
+                   total_s=round(req["total"], 3), unaccounted_s=round(req["total"] - explained, 3),
+                   image=p.get("pull_detail", ""), **last, **phases)
+        if reattributed_from:
+            row["reattributed_from"] = reattributed_from
+        rows.append(row)
     for name, p in serving.items():
         if name in used or "ready" not in p:
             continue

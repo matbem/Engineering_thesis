@@ -59,7 +59,7 @@ def pulls(data):
 
 
 NOT_PHASES = {"start_kind", "level", "rep", "pod", "owner", "block", "role", "total_s", "unaccounted_s", "image",
-              "warm_hit", "runtime_merged", "unresolved"}
+              "warm_hit", "runtime_merged", "unresolved", "reattributed_from"}
 LEVEL_COLOR = {"L1": "#D55E00", "L2": "#0072B2", "L3": "#009E73"}
 
 
@@ -85,7 +85,9 @@ def phase_boxes(d, ax, unit="s"):
             patch.set_alpha(0.6)
         for v, x in keep:  # every value as a dot: with few repetitions the box alone hides them
             ax.scatter([x] * len(v), v, s=10, color=color, edgecolor="black", linewidth=0.3, zorder=3)
-        ax.plot([], [], "s", color=LEVEL_COLOR.get(level, "gray"), label=f"{level} (n={max(map(len, values), default=0)})")
+        # n = starts measured (rows of this level); a phase with fewer values was unresolved in some of them
+        ax.plot([], [], "s", color=LEVEL_COLOR.get(level, "gray"),
+                label=f"{level} (n={sum(r['level'] == level for r in data)})")
     ax.set_xticks(range(len(phases)))
     ax.set_xticklabels(phases, rotation=20, ha="right", fontsize=8)
     ax.set_yscale("log")
