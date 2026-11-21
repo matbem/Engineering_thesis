@@ -1,8 +1,10 @@
-| Phase | n | median [s] | mean ± sd [s] | p95 [s] | range [s] |
+| Phase | n | mean [s] | median (p50) [s] | p95 [s] | min – max [s] |
 |---|---:|---:|---:|---:|---:|
-| message → pod created (KEDA) | 20 | 3.06 | 3.07 ± 0.82 | 4.32 | 1.50 – 4.61 |
-| image pull | 20 | 6.48 | 6.62 ± 0.47 | 7.73 | 6.21 – 8.02 |
-| container start (rest) | 20 | 0.92 | 1.18 ± 0.71 | 2.70 | 0.67 – 3.27 |
-| imports | 20 | 1.86 | 1.92 ± 0.22 | 1.99 | 1.81 – 2.82 |
-| data load | 20 | 0.34 | 0.34 ± 0.02 | 0.39 | 0.32 – 0.39 |
-| total send → train start | 20 | 12.96 | 13.13 ± 1.18 | 14.85 | 11.43 – 15.91 |
+| message → pod created (KEDA) | 20 | 2.22 | 1.77 | 4.85 | 0.06 – 5.01 |
+| schedule | 20 | 0.01 | 0.01 | 0.01 | 0.00 – 0.01 |
+| image pull | 20 | 7.13 | 6.76 | 8.67 | 5.97 – 8.71 |
+| container create | 20 | 1.76 | 1.66 | 2.61 | 0.91 – 2.84 |
+| runtime start + imports | 20 | 1.83 | 1.87 | 2.20 | 1.32 – 2.24 |
+| imports → load-data start | 20 | 0.06 | 0.05 | 0.07 | 0.05 – 0.07 |
+| load data | 20 | 0.31 | 0.30 | 0.34 | 0.29 – 0.34 |
+| total message → train start | 20 | 13.30 | 13.58 | 16.29 | 9.91 – 16.48 |

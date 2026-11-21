@@ -1,9 +1,9 @@
-| Phase | n | median [s] | mean ± sd [s] | p95 [s] | range [s] |
+| Phase | n | mean [s] | median (p50) [s] | p95 [s] | min – max [s] |
 |---|---:|---:|---:|---:|---:|
-| send → process start | 20 | 1.23 | 1.63 ± 1.38 | 5.48 | 0.67 – 5.58 |
-| imports | 20 | 1.85 | 1.85 ± 0.03 | 1.90 | 1.80 – 1.91 |
-| process → load-data start | 20 | 0.08 | 0.08 ± 0.01 | 0.08 | 0.06 – 0.12 |
-| load data | 20 | 0.26 | 0.26 ± 0.01 | 0.27 | 0.25 – 0.28 |
-| load data → train start | 20 | 0.00 | 0.00 ± 0.00 | 0.00 | 0.00 – 0.00 |
-| send → train start (total) | 20 | 3.43 | 3.83 ± 1.37 | 7.66 | 2.82 – 7.75 |
-| image pull (pull_s) | 20 | 0.00 | 0.00 ± 0.00 | 0.00 | 0.00 – 0.00 |
+| send → process start | 20 | 3.01 | 3.33 | 4.69 | 0.62 – 5.69 |
+| imports | 20 | 2.34 | 2.33 | 2.45 | 2.28 – 2.49 |
+| process → load-data start | 20 | 0.05 | 0.05 | 0.05 | 0.05 – 0.06 |
+| load data | 20 | 0.32 | 0.30 | 0.38 | 0.29 – 0.46 |
+| load data → train start | 20 | 0.00 | 0.00 | 0.00 | 0.00 – 0.00 |
+| send → train start (total) | 20 | 5.72 | 6.10 | 7.44 | 3.27 – 8.37 |
+| image pull (pull_s) | 20 | 0.00 | 0.00 | 0.00 | 0.00 – 0.00 |
