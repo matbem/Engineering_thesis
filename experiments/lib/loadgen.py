@@ -23,7 +23,7 @@ from pathlib import Path
 
 import httpx
 
-COLUMNS = ["segment", "label", "rate_rps", "seq", "t_sched", "t_send", "t_recv", "latency_ms", "status", "burnin"]
+COLUMNS = ["segment", "label", "rate_rps", "seq", "t_sched", "t_send", "t_recv", "latency_ms", "status"]
 
 
 @dataclass
@@ -32,18 +32,12 @@ class Segment:
     duration_s: float | None = None
     n_requests: int | None = None
     label: str = ""
-    # x3a burn-in: one request at the segment start, and the Poisson arrivals start only once it has returned.
-    # Started together, arrivals during the burn-in's own cold start were counted as cold (rehearsal 2026-11-08:
-    # 3/3 cold at lambda*W = 4, expected 2%). n_requests includes the burn-in.
-    burnin: bool = False
-    extra: dict = field(default_factory=dict)  # copied into every row (point, lw, run, ...)
+    extra: dict = field(default_factory=dict)  # copied into every row (run, direction, ...)
 
 
 def schedule(segment, rng):
-    """Offsets (s) of the Poisson arrivals from the start of the segment's Poisson process (after the burn-in,
-    which is not included). Duration-bound: all arrivals < duration_s. Count-bound: exactly n_requests arrivals
-    (minus the burn-in). Returns (offsets, length): count-bound segments end at their last arrival."""
-    n = None if segment.n_requests is None else segment.n_requests - int(segment.burnin)
+    """Offsets (s) of the Poisson arrivals from the start of the segment. Duration-bound: all arrivals < duration_s. Count-bound: exactly n_requests arrivals. Returns (offsets, length): count-bound segments end at their last arrival."""
+    n = segment.n_requests
     offsets, t = [], 0.0
     while True:
         if n is not None and len(offsets) >= n:
@@ -76,7 +70,7 @@ class Sender:
 
 async def run_profile(sender, body, segments, seed, on_row):
     """Fires every scheduled request at its time; on_row(dict) is called as each one completes. Segments run
-    back to back; a burn-in request is awaited before its segment's Poisson arrivals are scheduled."""
+    back to back."""
     tasks = []
 
     async def sleep_until(t):
@@ -89,16 +83,12 @@ async def run_profile(sender, body, segments, seed, on_row):
         t_send, t_recv, latency_ms, status = await sender.post(body)
         on_row(dict(segment=i, label=seg.label, rate_rps=seg.rate_rps, seq=seq, t_sched=round(t_sched, 3),
                     t_send=round(t_send, 3), t_recv=round(t_recv, 3), latency_ms=round(latency_ms, 3),
-                    status=status, burnin=int(seg.burnin and seq == 0), **seg.extra))
+                    status=status, **seg.extra))
 
     start = time.time() + 0.5
     for i, seg in enumerate(segments):
         offsets, length = schedule(seg, random.Random(f"{seed}-{i}"))
-        if seg.burnin:
-            await sleep_until(start)
-            await fire(i, 0, start)
-            start = time.time()
-        for seq, offset in enumerate(offsets, int(seg.burnin)):
+        for seq, offset in enumerate(offsets):
             await sleep_until(start + offset)
             tasks.append(asyncio.create_task(fire(i, seq, start + offset)))
         start += length

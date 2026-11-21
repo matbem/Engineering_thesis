@@ -141,7 +141,7 @@ def serving_target():
     return Target("champion", url, ip, port, "eurosat", 30, {})
 
 
-def request_body(batch=16):
+def request_body(batch=16):     #The same body only to measure latency. X1 and X2
     d = np.load(ROOT / "data/eurosat/test_full.npz")
     return json.dumps({"instances": d["x"][:batch].tolist()})
 
@@ -209,11 +209,6 @@ def annotation_patch(kv):
     None removes the annotation."""
     full = {(k if "/" in k else f"autoscaling.knative.dev/{k}"): (None if v is None else str(v)) for k, v in kv.items()}
     return {"metadata": {"annotations": full}}
-
-
-def set_isvc_annotations(**kv):
-    """e.g. set_isvc_annotations(window="60s"). Creates a new revision: wait_isvc_ready + wait_zero_pods after."""
-    isvc_patch(**annotation_patch(kv))
 
 
 def serving_config_patch(env, storage_uri=None):
@@ -387,7 +382,7 @@ def l1_image(*args):
     subprocess.run([str(LIB / "l1_image.sh"), *args], check=True)
 
 
-LOAD_COLUMNS = loadgen.COLUMNS + ["point", "lw", "w_s", "window", "run", "direction"]
+LOAD_COLUMNS = loadgen.COLUMNS + ["run", "direction"]
 
 
 def load(run, target, body, segments, seed):
@@ -439,8 +434,3 @@ def wait_pod_done(core, pod, timeout_s=1800, every=None):
             return p
         time.sleep(2)
     raise SystemExit(f"{pod} did not finish")
-
-
-def isvc_annotation(custom, key):
-    isvc = custom.get_namespaced_custom_object("serving.kserve.io", "v1beta1", "models", "inferenceservices", "eurosat")
-    return isvc["metadata"].get("annotations", {}).get(f"autoscaling.knative.dev/{key}", "")

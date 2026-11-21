@@ -1,23 +1,12 @@
-# Experiment runbook: how to run X1–X7
+# Experiment runbook: how to run X1, X2, X3b, X4, X5 and X7
 
 **Since 2026-11-15 every experiment has its own entrypoint, `experiments/xN/run.py`** (shared lifecycle in
 `experiments/lib/gateway.py`). `campaign.sh`, `run_x.py`, the `measure-v*` code tag check and the X2 WARMPOD level are
-gone; `docs/plan-campaign.md` describes the old shared campaign.
+gone, and the X3a and X6 experiments were removed on 2026-11-21; `docs/plan-campaign.md` describes the old shared campaign.
 
 Prepared 2026-11-08. Everything up to the rehearsal is in place (CP0–CP10, spike results in `docs/spikes.md`
 "Measurement campaign spikes"). This file is the operator's checklist: what to run, what to look at, what to do
 when a step fails. CP11 (analysis) comes after the measurements.
-
-## 0. Before the rehearsal: one decision
-
-**E3a W.** The plan assumed W ≈ 36 s (6 s window + 30 s grace). Measured: **W = 4.5 s** at window 6s and
-**57.5 s** at 60s (the grace period is only the pod's drain, `spikes.md` CP0.2). With W = 4.5 s the λW points
-mean 0.056–0.89 req/s, and the service time (~1 s warm, ~5 s cold) is no longer small next to W, so the
-measured P_cold will sit below e^(−λW). E3a then takes ~1.6 h instead of ~4.6 h. `versions.env` currently has
-`E3A_W_S=4.5`, `E3A_W_CONTROL_S=57.5` (the plan's design with the measured W). Options if that is not what
-you want: swap the roles (60 s as the main window, ~7.4 h, too long for day 1), or an intermediate window
-(e.g. 30 s → measure W with `experiments/x3a/measure_w.py` after `set_isvc_annotations(window="30s")`). Decide, edit
-`versions.env` if needed, then continue.
 
 ## 1. Every session
 
@@ -33,7 +22,7 @@ and refuses to start with < 8.6 GiB free in the minikube container (`docker stat
 ## 2. Once: bootstrap a champion
 
 **Since measure-v2 (MLflow registry, `docs/plan-mlflow-registry.md`): bootstrap a champion first.** The ISVC must
-serve a model registered in MLflow (`s3://mlflow/...`) before X1–X3, and the old `s3://models/...` state is not read
+serve a model registered in MLflow (`s3://mlflow/...`) before X1–X3b, and the old `s3://models/...` state is not read
 any more. Once, before the rehearsal (~12 min):
 
 ```bash
@@ -75,9 +64,7 @@ The log of every invocation is appended to `experiments/xN/results/gateway.log`.
 | `x3b/run.py` | 3 runs, 1/60 … 3 req/s, 240 s per level, up and down | 1 run, 30 s per level | ~2.3 h |
 | `x4/run.py` | seeds 0,1,2, blocks 0–20 | seeds 0,1, blocks 0–2 | ~3.5 h |
 | `x5/run.py` | cores 1,2,3,4,6,8, 5 reps | cores 2,4, 1 rep | ~1 h |
-| `x6/run.py` | 1 feasible + 1 infeasible resize | same | ~15 min |
 | `x7/run.py` | S2,Smax,C1,C2, 5 reps | 1 rep | ~2 h |
-| `x3a/run.py` | parked (not part of the current set); W from `versions.env` | λW 1,4, n 3 | ~1.6 h |
 
 N = 20 repetitions (`N_PROBES` in `lib/core.py`) applies to X1 and X2 only.
 
@@ -89,7 +76,6 @@ What to look at after each run:
 | x2 | `pull_s` of seconds in every L1 row, 0 in every L2 row; one box per phase and level | `x2.csv`, `quickcheck.png`, `phases.csv` |
 | x3b | Ready pods 0 → 3 → 0 | `quickcheck.png` |
 | x4 | `blocks.csv` `warning` empty; **the haze retrain fires on block 9 or 10 and blocks 12–13 are back near the clean accuracy** (schedule of 2026-11-15, `data/drift_schedule.yaml`) | `quickcheck.png`, `decisions.jsonl` |
-| x6 | feasible: `allocated_s`, `cgroup_s`, `threads_s` filled, `restarts` 0; infeasible: `pending_reason` Infeasible | `x6.csv` |
 | x7 | C2 and C1 rows: `resizes` ≥ 1, `stop_reason` `max`, `plateau` or `not_starved`, `job_ok` 1 | `x7.csv` |
 
 X4: after each seed `reset_pipeline.py --archive <run>/lineage --name eurosat-<run id>` writes `versions.json`,
@@ -122,7 +108,6 @@ End of a measurement day: `.venv/bin/python experiments/lib/capture.py --snapsho
 .venv/bin/python experiments/lib/gateway.py preflight                 # the checks alone
 .venv/bin/python experiments/lib/gateway.py idle-check                # zero predictor pods, no Job, empty queue?
 .venv/bin/python experiments/lib/gateway.py serving-config            # ISVC back to the versions.env settings
-.venv/bin/python experiments/x3a/measure_w.py --reps 3                # W at the current window
 .venv/bin/python experiments/lib/capture.py --run-dir <dir>           # (re)capture PNG + CSV of one run
 .venv/bin/python experiments/lib/capture.py --check --from-s 3600     # every panel query once: errors / no data
 .venv/bin/python experiments/lib/quickcheck.py <dir> [<dir> ...]
