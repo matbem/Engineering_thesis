@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Training: controller vs static sizing on full Jobs with SKIP_DEPLOY=1 (plan-vertical-resize X7).
 
-  .venv/bin/python experiments/x7/run.py [--dry]
+Conditions: S2, S3 (fixed 2 / 3 cores), Smax (fixed VRESIZE_CPU_MAX cores), C1, C2 (controller from 1 / 2 cores).
+
+  .venv/bin/python experiments/x7/run.py [--dry] [--conditions S2,S3,Smax,C1,C2]
 """
 import csv
 import json
@@ -25,7 +27,7 @@ X7_COLUMNS = ["condition", "rep", "pod", "start_cores", "controller", "job_ok", 
 
 
 def x7_conditions(a):
-    return {"S2": (2, False), "Smax": (a.cpu_max, False), "C1": (1, True), "C2": (2, True)}
+    return {"S2": (2, False), "S3": (3, False), "Smax": (a.cpu_max, False), "C1": (1, True), "C2": (2, True)}
 
 
 def used_core_seconds(pod, t_end, duration_s):
@@ -105,7 +107,7 @@ def run(a):
 
 
 def add_args(p):
-    p.add_argument("--conditions", default="S2,Smax,C1,C2")
+    p.add_argument("--conditions", default="S2,S3,Smax,C1,C2")
     p.add_argument("--reps", type=int, default=5)
     p.add_argument("--cpu-max", type=int, default=int(versions()["VRESIZE_CPU_MAX"]),
                    help="static S-max; default VRESIZE_CPU_MAX from versions.env (X5)")
