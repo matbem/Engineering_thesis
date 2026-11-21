@@ -118,10 +118,12 @@ def box(ax, series, log=True, ylabel="latency [ms]", dec=0):
     ax.grid(axis="x", visible=False)
 
 
-def phase_boxes(ax, phases, data):
+def phase_boxes(ax, phases, data, n=None):
     """phases: [(key, label)], data: {level: {key: values}} -> per phase one box per level, side by side, log scale.
     Box = IQR, line = median, whiskers = min – max, no single points. Unresolved phases are not in the data;
-    values of 0 s or below (no pull, a negative "Ready → response") cannot be drawn on a log axis and are left out."""
+    values of 0 s or below (no pull, a negative "Ready → response") cannot be drawn on a log axis and are left out.
+    n: {level: starts measured}, shown in the legend; a box drawn from fewer values carries its own n below it.
+    Without n the legend shows the largest number of values of any phase."""
     levels = list(data)
     width = 0.8 / len(levels)
     for j, lv in enumerate(levels):
@@ -129,10 +131,13 @@ def phase_boxes(ax, phases, data):
             v = np.asarray([x for x in data[lv][key] if x > 0], float)
             if not len(v):
                 continue
-            ax.boxplot(v, positions=[i + (j - (len(levels) - 1) / 2) * width], widths=width * 0.85, whis=(0, 100),
+            at = i + (j - (len(levels) - 1) / 2) * width
+            ax.boxplot(v, positions=[at], widths=width * 0.85, whis=(0, 100),
                        showfliers=False, patch_artist=True,
                        boxprops=dict(facecolor=COL[lv], alpha=0.6, edgecolor=INK, lw=1.0),
                        whiskerprops=dict(color=INK), capprops=dict(color=INK), medianprops=dict(color=INK, lw=1.8))
+            if n and len(v) < n[lv]:
+                ax.annotate(f"n={len(v)}", (at, v.min() / 1.12), ha="center", va="top", fontsize=7.5, color=INK)
     ax.set_yscale("log")
     ax.set_xlim(-0.6, len(phases) - 0.4)
     ax.set_xticks(range(len(phases)))
@@ -140,7 +145,8 @@ def phase_boxes(ax, phases, data):
     ax.set_ylabel("phase duration [s], log scale (0 s not drawn)")
     ax.grid(axis="x", visible=False)
     ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, facecolor=COL[lv], alpha=0.6, edgecolor=INK,
-                                     label=f"{lv} (n={max(len(v) for v in data[lv].values())})") for lv in levels],
+                                     label=f"{lv} (n={n[lv] if n else max(len(v) for v in data[lv].values())})")
+                       for lv in levels],
               loc="upper right", fontsize=8.5)
 
 
@@ -174,7 +180,8 @@ X1_PHASES = [("to_pod_created", "request → pod created"), ("schedule", "schedu
              ("image_pull", "image pull"), ("container_create", "container create"),
              ("model_load_to_ready", "model load → Ready"), ("ready_to_response", "Ready → response")]
 PHASE_COL = ["#999999", "#444444", "#56B4E9", "#0072B2", "#E69F00", "#F0E442", "#009E73", "#CCCCCC"]
-OTHER_POD = -0.5  # s: "Ready → response" below this means another pod of the scale-up answered the request
+OTHER_POD = -0.5  # s: "Ready → response" below this means the phases belong to a pod that did not serve the request
+X1_REPS = 20  # repetitions of the x1 run (N_PROBES in experiments/lib/core.py): every group and figure has this n
 
 
 def x1_request_phases(run):
@@ -193,6 +200,10 @@ def section_x1():
     order = [("L1", "cold"), ("L2", "cold"), ("L3", "l3_first"), ("L1", "warm"), ("L2", "warm"), ("L3", "warm")]
     g = x1_groups(RUN_X1, order)
     pull = [float(r["pull_s"]) for r in read(RUN_X1 / "samples.csv") if r["level"] == "L1" and r["kind"] == "cold"]
+    counts = {f"{lv} {kind}": len(g[(lv, kind)]) for lv, kind in order} | {"L1 pull_s": len(pull)}
+    if set(counts.values()) != {X1_REPS}:
+        raise SystemExit(f"x1: every group must have n = {X1_REPS}, got {counts}")
+    n_label = f"n = {X1_REPS} per level"
     md = table([(LABEL[k], g[k]) for k in order], "ms", 1, "t1_x1_b1_latency")
     md_pull = table([("L1 image pull (pull_s)", pull)], "s", 3, "t4_x1_b1_pull", "Quantity")
 
@@ -201,42 +212,48 @@ def section_x1():
               (LABEL[("L2", "cold")], g[("L2", "cold")], COL["L2"], "-"),
               (LABEL[("L3", "l3_first")], g[("L3", "l3_first")], COL["L3"], "-"),
               ("warm (L1/L2/L3 pooled)", g[("L1", "warm")] + g[("L2", "warm")] + g[("L3", "warm")], "#666666", "--")])
-    ax.set_title("Serving cold start, batch 1: latency ECDF (x1-L2-L1-L3-b1)")
+    ax.set_title(f"Serving cold start, batch 1: latency ECDF (x1-L2-L1-L3-b1, {n_label} and request kind)")
     savefig(fig, "01_x1_b1_latency_ecdf.png")
 
     fig, ax = plt.subplots(figsize=(9.5, 4.8))
     box(ax, [(LABEL[k], g[k], COL[k[0]]) for k in order])
-    ax.set_title("Serving cold start, batch 1: latency by level and request kind (log scale)\n"
+    ax.set_title(f"Serving cold start, batch 1: latency by level and request kind (log scale, {n_label} and kind)\n"
                  "box = interquartile range, line = median, whiskers = min – max", fontsize=10.5)
     savefig(fig, "02_x1_b1_latency_box.png")
 
     ph = x1_request_phases(RUN_X1)
-    md_ph, excluded = {}, {}
+    md_ph = {}
     for lv in ("L1", "L2"):
-        excluded[lv] = [r["rep"] for r in ph[lv] if r["ready_to_response"] < OTHER_POD]
-        ph[lv] = [r for r in ph[lv] if r["ready_to_response"] >= OTHER_POD]
+        # Every cold request must have its phases, attributed to the pod that served it (phases.py): fail rather
+        # than draw a figure with fewer than X1_REPS requests.
+        other = [r["rep"] for r in ph[lv] if r["ready_to_response"] is not None and r["ready_to_response"] < OTHER_POD]
+        if other or len(ph[lv]) != X1_REPS:
+            raise SystemExit(f"x1 {lv}: {len(ph[lv])} cold requests in phases.csv (expected {X1_REPS}); "
+                             f"reps {other} have Ready → response < {OTHER_POD} s: rerun experiments/lib/phases.py")
         md_ph[lv] = table([(n, [r[k] for r in ph[lv] if r[k] is not None]) for k, n in X1_PHASES] +
                           [("total (client latency)", [r["total"] for r in ph[lv]])],
                           "s", 3, f"t2_x1_b1_cold_phases_{lv.lower()}", "Phase")
     fig, ax = plt.subplots(figsize=(8.5, 3.6))
     levels = ["L1", "L2"]
-    tot = stacked_bars(ax, [f"{lv} cold" for lv in levels],
+    bar_label = {lv: f"{lv} cold (n={len(ph[lv])})" for lv in levels}
+    tot = stacked_bars(ax, list(bar_label.values()),
                        [(n, [np.mean([r[k] or 0 for r in ph[lv]]) for lv in levels]) for k, n in X1_PHASES], PHASE_COL)
     for lv, t in zip(levels, tot):
-        ax.annotate(f"mean {t:.2f} s", (t + 0.06, f"{lv} cold"), va="center", fontsize=9)
+        ax.annotate(f"mean {t:.2f} s", (t + 0.06, bar_label[lv]), va="center", fontsize=9)
     ax.invert_yaxis()
     ax.set_xlim(0, max(tot) * 1.14)
     ax.set_xlabel("seconds from request sent (mean per phase)")
-    ax.set_title("Serving cold start, batch 1: mean phase breakdown of the cold request")
+    ax.set_title(f"Serving cold start, batch 1: mean phase breakdown of the cold request ({n_label})")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=4, fontsize=8)
     ax.grid(axis="y", visible=False)
     savefig(fig, "03_x1_b1_cold_phases.png")
 
     fig, ax = plt.subplots(figsize=(11, 4.8))
     phase_boxes(ax, X1_PHASES, {lv: {k: [r[k] for r in ph[lv] if r[k] is not None] for k, _ in X1_PHASES}
-                                for lv in levels})
-    ax.set_title("Serving cold start, batch 1: phases of the cold request by level\n"
-                 "box = interquartile range, line = median, whiskers = min – max", fontsize=10.5)
+                                for lv in levels}, n={lv: len(ph[lv]) for lv in levels})
+    ax.set_title(f"Serving cold start, batch 1: phases of the cold request by level ({n_label})\n"
+                 "box = interquartile range, line = median, whiskers = min – max; "
+                 "n under a box: fewer values drawn (phase unresolved, or ≤ 0 s on the log axis)", fontsize=10.5)
     savefig(fig, "24_x1_b1_cold_phases_box.png")
 
     l1c, l2c = np.median(g[("L1", "cold")]), np.median(g[("L2", "cold")])
@@ -251,11 +268,11 @@ def section_x1():
         ax.annotate(f"{v:.0f} ms", (v + 50, y), va="center", fontsize=9)
     ax.set_xlim(0, max(l1c, l2c + pm) * 1.16)
     ax.set_xlabel("median latency [ms]")
-    ax.set_title("Serving, batch 1: the L1 – L2 gap against the measured image pull")
+    ax.set_title(f"Serving, batch 1: the L1 – L2 gap against the measured image pull (medians, {n_label})")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), fontsize=8.5)
     ax.grid(axis="y", visible=False)
     savefig(fig, "06_x1_b1_pull_explains_gap.png")
-    return md, md_ph, md_pull, excluded
+    return md, md_ph, md_pull
 
 
 # ----------------------------------------------------------------------------------------------- training x2

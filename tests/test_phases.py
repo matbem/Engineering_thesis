@@ -99,3 +99,29 @@ def test_transitions_in_one_status_update_are_unresolved():
                                    "container_start": 3.0, "ready": 3.5})
     assert got["storage_initializer"] is None and got["unresolved"] == "storage_initializer"
     assert got["schedule"] == 0.01 and got["model_load_to_ready"] == 0.5
+
+
+def two_pod_run(ready_a):
+    """One cold request (sent 100.0, answered 104.0) for which the autoscaler started pods a (recorded, created first)
+    and b (created 80 ms later, Ready at 103.9)."""
+    serving = {
+        "a": {"namespace": "models", "owner": "rev-1", "created": 100.05, "scheduled": 100.06, "init_start": 100.7,
+              "init_end": 101.7, "container_start": 102.8, "ready": ready_a},
+        "b": {"namespace": "models", "owner": "rev-1", "created": 100.13, "scheduled": 100.14, "init_start": 100.8,
+              "init_end": 101.8, "container_start": 103.8, "ready": 103.9},
+    }
+    cold = [dict(block="L2", role="b1", t_send=100.0, t_recv=104.0, total=4.0, level="L2", rep="9", pod="a")]
+    return [r for r in phases.serving_rows(serving, {}, cold) if r["start_kind"] == "request"]
+
+
+def test_request_is_attributed_to_the_sibling_ready_first():
+    [row] = two_pod_run(ready_a=109.9)  # a became Ready 5.9 s after the response: b served it
+    assert row["pod"] == "b" and row["reattributed_from"] == "a"
+    assert (row["level"], row["rep"]) == ("L2", "9")
+    assert row["ready_to_response"] == 0.1 and row["unaccounted_s"] == 0
+
+
+def test_recorded_pod_ready_slightly_after_the_response_is_kept():
+    [row] = two_pod_run(ready_a=104.2)  # within READY_SLACK_S: probe lag of the pod that served, keep it
+    assert row["pod"] == "a" and "reattributed_from" not in row
+    assert row["ready_to_response"] == -0.2
