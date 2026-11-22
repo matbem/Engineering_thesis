@@ -1,0 +1,32 @@
+2026-11-16 01:23:39 x1: defaults
+2026-11-16 01:23:40 node memory: 5825 MiB used (+ 3888 MiB page cache) of 16384 MiB, need 8848 MiB free
+2026-11-16 01:23:40 WARN: host swap in use (152.3M): close other applications
+2026-11-16 01:23:40 preflight ok, git 8cd8e8f
+2026-11-16 01:23:41 baseline: cluster already in the default state
+2026-11-16 01:23:46 warm-up: throwaway request 200
+2026-11-16 01:24:16 warm-up: throwaway bench Job ok=True
+2026-11-16 01:24:24 warm-up done: all pods at zero
+2026-11-16 01:24:24 L1 registry setup
+2026-11-16 01:25:15 START x1
+2026-11-16 02:04:34 L1 registry teardown
+2026-11-16 02:04:40 baseline: cluster already in the default state
+2026-11-16 02:04:40 DONE x1 after 2415 s
+2026-11-16 02:04:40   request   n= 40  median    4.71 s  p95    6.57 s
+2026-11-16 02:04:40   deploy    n= 60  median    3.33 s  p95    7.50 s
+2026-11-16 02:07:40   Traceback (most recent call last):
+2026-11-16 02:07:40     File "/home/mateusz/Enigneering_thesis/experiments/lib/capture.py", line 231, in <module>
+2026-11-16 02:07:40       main()
+2026-11-16 02:07:40     File "/home/mateusz/Enigneering_thesis/experiments/lib/capture.py", line 217, in main
+2026-11-16 02:07:40       renderer(1)
+2026-11-16 02:07:40     File "/home/mateusz/Enigneering_thesis/experiments/lib/capture.py", line 102, in renderer
+2026-11-16 02:07:40       kubectl("-n", RENDERER[0], "rollout", "status", "deploy", RENDERER[1], "--timeout=180s")
+2026-11-16 02:07:40     File "/home/mateusz/Enigneering_thesis/experiments/lib/capture.py", line 96, in kubectl
+2026-11-16 02:07:40       return subprocess.run(["kubectl", *args], check=True, capture_output=True, text=True, **kw).stdout
+2026-11-16 02:07:40              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-16 02:07:40     File "/home/mateusz/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+2026-11-16 02:07:40       raise CalledProcessError(retcode, process.args,
+2026-11-16 02:07:40   subprocess.CalledProcessError: Command '['kubectl', '-n', 'monitoring', 'rollout', 'status', 'deploy', 'monitoring-grafana-image-renderer', '--timeout=180s']' returned non-zero exit status 1.
+2026-11-16 02:07:40 WARN: capture.py failed (1)
+2026-11-16 02:07:41   /home/mateusz/Enigneering_thesis/experiments/x1/results/x1-L2-L1-L3-b1-20261116-012515/quickcheck.png  non-200: 0; L1 pull med 2.26 s; L2 pull med 0.00 s
+2026-11-16 02:07:41   /home/mateusz/Enigneering_thesis/experiments/x1/results/x1-L2-L1-L3-b1-20261116-012515/phases.png
+2026-11-16 02:07:41 committed experiments/x1/results/x1-L2-L1-L3-b1-20261116-012515

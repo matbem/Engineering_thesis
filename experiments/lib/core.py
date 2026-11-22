@@ -156,10 +156,20 @@ def wait_zero_pods(core, timeout_s=300):
 
 
 def cold_pod(core, since):
-    """Name of the predictor pod a cold request started: the first one created after `since` (the autoscaler
-    may add more for the same request). "" when none is found."""
+    """Name of the predictor pod that served a cold request, called right after the response. The autoscaler can
+    start two pods for one cold request, 50 - 100 ms apart; the one that is Ready first serves it, which is not always
+    the one created first. So: the pod created after `since` that became Ready first, else (none Ready yet) the
+    first one created. "" when none is found."""
     pods = [p for p in core.list_namespaced_pod("models", label_selector=ISVC_PODS).items
             if p.metadata.creation_timestamp.timestamp() >= since - 2]
+
+    def ready_at(p):
+        return next((c.last_transition_time for c in p.status.conditions or []
+                     if c.type == "Ready" and c.status == "True" and c.last_transition_time), None)
+
+    ready = [p for p in pods if ready_at(p)]
+    if ready:  # ties (1 s resolution of the condition stamp): the one created first
+        return min(ready, key=lambda p: (ready_at(p), p.metadata.creation_timestamp)).metadata.name
     return min(pods, key=lambda p: p.metadata.creation_timestamp).metadata.name if pods else ""
 
 
