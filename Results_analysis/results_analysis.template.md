@@ -92,9 +92,8 @@ has a smaller n only where that phase was unresolved in some requests (see "Limi
 
 ![Phases of the cold request by level](figures/24_x1_b1_cold_phases_box.png)
 
-*(One box per phase and level, log scale; n = 20 cold requests per level (legend). A box drawn from fewer values
-carries its n below it: an unresolved phase is merged into the phase before it and left out of its own box, and
-durations of 0 s or below cannot be drawn on a log axis (the L2 image pull, a negative "Ready → response").)*
+*(One box per phase and level, log scale; n = 20 cold requests per level (legend). Unresolved phases are left out.
+Durations of 0 s or below cannot be drawn on a log axis: the L2 image pull and a negative "Ready → response".)*
 
 Findings:
 

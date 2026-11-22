@@ -122,8 +122,8 @@ def phase_boxes(ax, phases, data, n=None):
     """phases: [(key, label)], data: {level: {key: values}} -> per phase one box per level, side by side, log scale.
     Box = IQR, line = median, whiskers = min – max, no single points. Unresolved phases are not in the data;
     values of 0 s or below (no pull, a negative "Ready → response") cannot be drawn on a log axis and are left out.
-    n: {level: starts measured}, shown in the legend; a box drawn from fewer values carries its own n below it.
-    Without n the legend shows the largest number of values of any phase."""
+    n: {level: starts measured}, shown in the legend; without n the legend shows the largest number of values of
+    any phase."""
     levels = list(data)
     width = 0.8 / len(levels)
     for j, lv in enumerate(levels):
@@ -131,13 +131,10 @@ def phase_boxes(ax, phases, data, n=None):
             v = np.asarray([x for x in data[lv][key] if x > 0], float)
             if not len(v):
                 continue
-            at = i + (j - (len(levels) - 1) / 2) * width
-            ax.boxplot(v, positions=[at], widths=width * 0.85, whis=(0, 100),
+            ax.boxplot(v, positions=[i + (j - (len(levels) - 1) / 2) * width], widths=width * 0.85, whis=(0, 100),
                        showfliers=False, patch_artist=True,
                        boxprops=dict(facecolor=COL[lv], alpha=0.6, edgecolor=INK, lw=1.0),
                        whiskerprops=dict(color=INK), capprops=dict(color=INK), medianprops=dict(color=INK, lw=1.8))
-            if n and len(v) < n[lv]:
-                ax.annotate(f"n={len(v)}", (at, v.min() / 1.12), ha="center", va="top", fontsize=7.5, color=INK)
     ax.set_yscale("log")
     ax.set_xlim(-0.6, len(phases) - 0.4)
     ax.set_xticks(range(len(phases)))
@@ -251,9 +248,8 @@ def section_x1():
     fig, ax = plt.subplots(figsize=(11, 4.8))
     phase_boxes(ax, X1_PHASES, {lv: {k: [r[k] for r in ph[lv] if r[k] is not None] for k, _ in X1_PHASES}
                                 for lv in levels}, n={lv: len(ph[lv]) for lv in levels})
-    ax.set_title(f"Serving cold start, batch 1: phases of the cold request by level ({n_label})\n"
-                 "box = interquartile range, line = median, whiskers = min – max; "
-                 "n under a box: fewer values drawn (phase unresolved, or ≤ 0 s on the log axis)", fontsize=10.5)
+    ax.set_title("Serving cold start, batch 1: phases of the cold request by level\n"
+                 "box = interquartile range, line = median, whiskers = min – max", fontsize=10.5)
     savefig(fig, "24_x1_b1_cold_phases_box.png")
 
     l1c, l2c = np.median(g[("L1", "cold")]), np.median(g[("L2", "cold")])
