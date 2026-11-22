@@ -49,6 +49,8 @@ Reproduce: `.venv/bin/python Results_analysis/make_analysis.py [EXPERIMENTS_DIR]
 ## 1. Serving cold start, batch 1: `x1-L2-L1-L3-b1-20261116-012515`
 
 Each of the 20 repetitions measures L2, L1 and L3 in this order. All 120 requests returned 200; the run took 39 min.
+Every level is measured with 20 repetitions: 20 cold (or L3 first) and 20 warm requests per level, n = 20 in every
+table and figure of this section, the phase breakdown included.
 
 ### 1.1 Latency
 
@@ -80,9 +82,10 @@ Findings:
 ### 1.2 Cold-start phases
 
 Phases of the pod started by each cold request, from `phases.csv` (`experiments/lib/phases.py`, pod events joined
-with the client timestamps). The phases add up to the client latency.
+with the client timestamps). The phases add up to the client latency. n = 20 cold requests per level; a phase row
+has a smaller n only where that phase was unresolved in some requests (see "Limits of the breakdown" below).
 
-**L1** (image evicted before every rep):
+**L1** (image evicted before every rep; n = 20):
 
 | Phase | n | mean [s] | median (p50) [s] | p95 [s] | min – max [s] |
 |---|---:|---:|---:|---:|---:|
@@ -96,19 +99,19 @@ with the client timestamps). The phases add up to the client latency.
 | Ready → response | 20 | 0.029 | 0.059 | 0.157 | -0.237 – 0.159 |
 | total (client latency) | 20 | 5.774 | 5.528 | 6.598 | 5.292 – 6.665 |
 
-**L2** (image cached; n = 19, see below):
+**L2** (image cached; n = 20):
 
 | Phase | n | mean [s] | median (p50) [s] | p95 [s] | min – max [s] |
 |---|---:|---:|---:|---:|---:|
-| request → pod created | 19 | 0.091 | 0.075 | 0.225 | 0.037 – 0.234 |
-| schedule | 19 | 0.007 | 0.007 | 0.011 | 0.004 – 0.012 |
-| init prepare | 19 | 1.325 | 1.462 | 1.727 | 0.588 – 1.752 |
+| request → pod created | 20 | 0.093 | 0.075 | 0.225 | 0.037 – 0.234 |
+| schedule | 20 | 0.007 | 0.007 | 0.011 | 0.004 – 0.012 |
+| init prepare | 20 | 1.342 | 1.510 | 1.725 | 0.588 – 1.752 |
 | storage-initializer | 15 | 1.099 | 1.030 | 1.349 | 1.020 – 2.032 |
-| image pull | 19 | 0.000 | 0.000 | 0.000 | 0.000 – 0.000 |
-| container create | 19 | 1.034 | 1.034 | 1.054 | 0.999 – 1.055 |
-| model load → Ready | 18 | 0.100 | 0.089 | 0.219 | 0.009 – 0.310 |
-| Ready → response | 19 | 0.073 | 0.058 | 0.163 | -0.036 – 0.214 |
-| total (client latency) | 19 | 3.495 | 3.588 | 4.103 | 2.804 – 4.136 |
+| image pull | 20 | 0.000 | 0.000 | 0.000 | 0.000 – 0.000 |
+| container create | 20 | 1.034 | 1.034 | 1.054 | 0.999 – 1.055 |
+| model load → Ready | 19 | 0.098 | 0.073 | 0.214 | 0.009 – 0.310 |
+| Ready → response | 20 | 0.073 | 0.058 | 0.160 | -0.036 – 0.214 |
+| total (client latency) | 20 | 3.467 | 3.501 | 4.101 | 2.804 – 4.136 |
 
 ![Mean phase breakdown of the cold request](figures/03_x1_b1_cold_phases.png)
 
@@ -116,26 +119,31 @@ with the client timestamps). The phases add up to the client latency.
 
 ![Phases of the cold request by level](figures/24_x1_b1_cold_phases_box.png)
 
-*(One box per phase and level, log scale. Unresolved phases are left out. Durations of 0 s or below cannot be drawn
-on a log axis: the L2 image pull and a negative "Ready → response".)*
+*(One box per phase and level, log scale; n = 20 cold requests per level (legend). Unresolved phases are left out.
+Durations of 0 s or below cannot be drawn on a log axis: the L2 image pull and a negative "Ready → response".)*
 
 Findings:
 
 - **Creating and scheduling the pod is negligible**: 0.06 – 0.08 s and 0.01 s (medians).
-- **Most of an L2 cold start is spent before the model server starts**: init prepare 1.46 s, storage-initializer
-  1.03 s and container create 1.03 s (medians) are 3.5 of 3.6 s. Once the container runs, the pod is Ready after
-  0.07 s and the response follows 0.06 s later.
+- **Most of an L2 cold start is spent before the model server starts**: init prepare 1.51 s, storage-initializer
+  1.03 s and container create 1.03 s (medians) are about 3.5 s, the whole median total of 3.50 s. Once the container
+  runs, the pod is Ready after 0.07 s and the response follows 0.06 s later.
 - **L1 adds the image pull, median 2.28 s**, and a longer model load → Ready phase (0.49 s against 0.07 s), while
   container create is shorter (0.84 s against 1.03 s).
 - **Several phases are quantised to about 1 s**: where it is resolved, storage-initializer is 1.01 – 1.06 s in 27
-  of 29 reps and 2.0 s in two, and L2 container create is 1.00 – 1.06 s in all 19. This is the resolution of the pod status timestamps, not a
+  of 28 reps and 2.0 s in one, and L2 container create is 1.00 – 1.06 s in all 20. This is the resolution of the pod status timestamps, not a
   hardware effect, so single phases below 1 s should not be over-interpreted; the totals are client-side and exact.
-- **Limits of the breakdown.** In 7 L1 and 4 L2 reps the storage-initializer start and end arrived in one pod
+- **Limits of the breakdown.** In 7 L1 and 5 L2 reps the storage-initializer start and end arrived in one pod
   status update (stamps less than 5 ms apart, `unresolved` in `phases.csv`). Its duration was then not observed:
   the time is inside init prepare, and the rep is left out of the storage-initializer row and box (see n in the
-  tables), so init prepare is about 1 s longer in those reps. L2 rep 9 is left out of the L2 table: its pod became
-  Ready 5.9 s after the response, so another pod of the same scale-up answered. In 4 L1 reps "Ready → response" is
-  slightly negative (−0.16 to −0.24 s), the same effect on a smaller scale.
+  tables and under the boxes), so init prepare is about 1 s longer in those reps. The request itself is still
+  counted: every level keeps n = 20.
+- **Two pods for one cold request.** In one L2 repetition (rep 9) the autoscaler started two pods for the same cold
+  request, 78 ms apart; the request was served by the pod that became Ready first (0.06 s before the response), and
+  the phases are attributed to that pod. The runner had recorded the pod created first, which became Ready only
+  5.9 s after the response. This is platform behaviour, not a measurement error: the latency of that request is a
+  normal L2 value (2.94 s). In 4 L1 reps and L2 rep 19 "Ready → response" is slightly negative (−0.04 to −0.24 s):
+  the Ready stamp of the pod that served trails the response, within the kubelet's readiness-probe delay.
 
 ### 1.3 Image pull against the L1 – L2 gap
 
