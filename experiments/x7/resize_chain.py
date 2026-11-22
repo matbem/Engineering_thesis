@@ -207,7 +207,7 @@ def figure(run, rows, prom, events, tel, job, statics, out):
     fig, (a_ips, a_cpu, a_sat) = plt.subplots(3, 1, figsize=(10, 7.4), sharex=True, height_ratios=[3, 1.3, 1.8],
                                                gridspec_kw={"hspace": 0.16})
     ips = [(t - t0, v) for t, v in rate(prom[pod]["images"]) if t0 + 10 * RATE_SCRAPES <= t <= t_end]
-    for (label, pts, dur), grey in zip(refs, ("#9A9A9A", "#5E5E5E")):
+    for (label, pts, dur), grey in zip(refs, ("#B0B0B0", "#7E7E7E", "#4A4A4A")):
         a_ips.plot(*zip(*pts), "-", lw=1.4, color=grey, zorder=2)
         a_ips.plot([dur], [pts[-1][1]], "s", ms=6, color=grey, zorder=2)
         level = statistics.median(v for _, v in pts)
@@ -277,7 +277,7 @@ def main():
     summary(rows)
     jobs = read(a.run / "x7.csv")
     statics = [(median_job(jobs, c), f"static {median_job(jobs, c)['start_cores']} cores")
-               for c in ("S2", "Smax") if median_job(jobs, c)]
+               for c in ("S2", "S3", "Smax") if median_job(jobs, c)]
     controller = sorted({r["condition"] for r in rows})
     drawn = [next(r for r in jobs if r["pod"] == a.pod)] if a.pod else [median_job(jobs, c) for c in controller]
     print(f"\n{a.run / 'resize_chain.csv'}")
