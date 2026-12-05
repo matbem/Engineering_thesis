@@ -1,7 +1,7 @@
 """vresizer: grows the CPU of a running training pod in place when Prometheus says it is CPU-starved.
 
-Alertmanager POSTs firing `TrainerCpuStarved` alerts (CPU usage / limit > 0.9 for 30 s during the
-`train` phase, manifests/platform/monitoring/trainer-resize-rules.yaml) to /alert. For each alert the pod
+Alertmanager POSTs firing `TrainerCpuStarved` alerts (CPU usage / limit, 1 m average of the 2 m rate > 0.85,
+during the `train` phase, manifests/platform/monitoring/trainer-resize-rules.yaml) to /alert. For each alert the pod
 is read, `decide()` picks the next step and the pod is patched through the `resize` subresource
 (KEP-1287: no restart, training progress is kept). The trainer re-reads its cgroup quota and raises its
 torch threads (training/cgroup.py).

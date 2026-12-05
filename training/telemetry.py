@@ -1,10 +1,9 @@
 """Live training metrics for Prometheus, shown on the Grafana dashboard.
 
-Scraped every 10 s via manifests/platform/monitoring/trainer-podmonitor.yaml. Best-effort, like
-MLflow: if the port cannot be opened the Job still trains, just without live metrics.
+Scraped every 10 s via manifests/platform/monitoring/trainer-podmonitor.yaml. Best-effort: if the port cannot be opened the Job still trains, just without live metrics.
 
 Cold-start timestamps are absolute epoch seconds, so the 10 s scrape does not limit their precision.
-They are also logged as one-line JSON, which experiments/podwatch.py keeps after the pod is gone.
+They are also logged as one-line JSON, which experiments/lib/podwatch.py keeps after the pod is gone.
 """
 import json
 import os
@@ -30,6 +29,8 @@ _progress = Gauge("eurosat_train_progress_ratio", "Share of all training batches
 _loss = Gauge("eurosat_train_loss", "Running mean loss of the current epoch", ["block"])
 _accuracy = Gauge("eurosat_train_accuracy", "Running accuracy of the current epoch, on training batches", ["block"])
 _speed = Gauge("eurosat_train_images_per_second", "Training speed in the current epoch", ["block"])
+_published = Gauge("eurosat_message_published_timestamp", "Epoch seconds the retrain message was published "
+                   "(message field t_published); start of the training cold start", ["block"])
 _test_accuracy = Gauge("eurosat_test_accuracy", "Candidate accuracy on the static test set (reporting only)", ["block"])
 # The speed gauge above is an epoch-cumulative mean and lags minutes behind a resize. Controllers use
 # rate(eurosat_train_images_total[1m]) instead (plan-vertical-resize VR2.4).
@@ -39,6 +40,7 @@ _quota = Gauge("eurosat_cpu_quota_cores", "Whole cores allowed by the cgroup CPU
 
 _block = None
 _epochs = None
+_durations = {}
 
 
 def _log(event, **fields):
@@ -60,6 +62,8 @@ def begin(block, epochs, message=None):
     _block, _epochs = block, epochs
     for name in PHASES:  # all rows exist from the start of the Job, so the timeline has a stable shape
         _phase.labels(block, name).set(0)
+    if (message or {}).get("t_published"):
+        _published.labels(block).set(message["t_published"])
     _log("begin", block=block, t=round(time.time(), 3), message=message)
 
 
@@ -75,7 +79,13 @@ def phase(name):
         _phase.labels(_block, name).set(0)
         _phase_seconds.labels(_block, name).set(t1 - t0)
         _phase_end.labels(_block, name).set(t1)
+        _durations[name] = t1 - t0
         _log("phase", block=_block, phase=name, start=round(t0, 3), end=round(t1, 3))
+
+
+def durations():
+    """{phase: seconds} of the finished phases of this Job (logged to the MLflow run at the end)."""
+    return dict(_durations)
 
 
 def epoch(number):

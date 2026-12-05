@@ -21,7 +21,7 @@ experiments that quantify speed-up vs. reserved resources.
 
 Research question added by this plan:
 > Does threshold-driven in-place vertical scaling shorten event-driven CT training Jobs, at what cost in
-> reserved core-seconds, and how does it compare with static sizing (current, maximum, VPA-formula)?
+> reserved core-seconds, and how does it compare with static sizing (current, maximum)?
 
 ## 1. Decisions (locked)
 
@@ -34,7 +34,7 @@ Research question added by this plan:
 | Stop condition | **Hill climbing on throughput**: the next step is taken only if the previous one raised images/s by ≥ `MIN_GAIN` (10%). Plus caps: `CPU_MAX`, node free allocatable minus inference headroom |
 | When | Only during the `train` phase (`eurosat_train_phase{phase="train"} == 1`) |
 | QoS | Trainer becomes **Guaranteed** (requests = limits for CPU and memory); every resize patches requests and limits together |
-| Baseline "VPA" | VPA's formula reproduced from Prometheus history (`experiments/vpa_baseline.py`), not an installed VPA object (ScaledJob creates a new Job name per trigger → no stable `targetRef`) |
+| VPA | **Not used, not compared against.** Unsuitable here: (1) ScaledJob creates a new Job name per trigger → no stable `targetRef` (VR0.5); (2) the recommender learns over hours to days from decaying histograms, far slower than one ~10 min Job; (3) it learns from usage, and on a pod pinned at its CPU limit usage ≈ limit, so it can only recommend ≈ the current limit (× 1.15 margin) and never sees that more cores would speed the Job up; (4) `InPlaceOrRecreate` can fall back to eviction, which kills a `restartPolicy: Never`, `backoffLimit: 0` Job; (5) VPA is vertical only and cannot scale to 0 (supervisor decision) |
 | Opt-in | Controller only touches pods with label `thesis.agh/vresize: "on"` → static conditions = remove the label |
 
 Superseded / do NOT implement: upstream VPA in any active mode; `InPlaceOrRecreate` (its eviction fallback
@@ -96,7 +96,7 @@ Wait for no running Job before each patch (KEDA rollout gotcha). Respect the nod
 1.2 Output `x5.csv`: cores, rep, images/s computed from steps 11–60 only (skip warm-up), train-phase seconds.
 1.3 `experiments/phases.py` (or a small notebook script): speed-up S(n) = ips(n)/ips(1), efficiency S(n)/n,
 fit Amdahl's serial fraction.
-✅ table + plot in `experiments/results/x5-*/`. Choose `CPU_MAX` = the smallest n where the marginal gain of
+✅ table + plot in `experiments/x5/results/x5-*/`. Choose `CPU_MAX` = the smallest n where the marginal gain of
 the next core < 10%; write it into `versions.env` as `VRESIZE_CPU_MAX`.
 
 ## VR2: Trainer changes (`training/train.py`, `training/telemetry.py`, `training/Dockerfile`)
@@ -166,10 +166,10 @@ of the stack's idle cost).
     sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace="pipeline",pod=~"eurosat-train-.*",container=""}[2m]))
     / sum by (namespace, pod) (kube_pod_container_resource_limits{namespace="pipeline",container="train",resource="cpu"})
 - alert: TrainerCpuStarved          # was: throttle ratio > 0.25, which never fires (spikes VR4)
-  expr: |
-    trainer:cpu_saturation:rate2m > 0.9
+  expr: |                            # was: rate2m > 0.9 for 30s, too slow for one Job (rehearsal 2026-11-08)
+    avg_over_time(trainer:cpu_saturation:rate2m[1m]) > 0.85
     and on (namespace, pod) (max by (namespace, pod) (eurosat_train_phase{phase="train"}) == 1)
-  for: 30s
+  for: 0s
   labels: {severity: info, action: vresize}
 - alert: TrainerMemoryHigh        # warning only, routed to null; visible in the dashboard
   expr: |
@@ -180,7 +180,7 @@ of the stack's idle cost).
 cAdvisor series are pod-level (`container=""`); for the single-container Guaranteed trainer the pod cgroup
 quota equals the container limit. `kube_pod_container_resource_limits` (kube-state-metrics) does carry
 `container="train"`.
-Thresholds become rule parameters documented in the thesis (0.9 saturation over 2 m, 30 s hold, 1 m throughput window). The throttle
+Thresholds become rule parameters documented in the thesis (0.85 saturation: 2 m rate averaged over 1 m, no hold, 1 m throughput window). The throttle
 ratio stays a recorded series for the dashboard. The chart's default `InfoInhibitor` inhibit rule silences
 `severity: info` alerts, so `inhibit_rules: []`.
 Check that the PodMonitor-scraped `eurosat_train_phase` carries `namespace` and `pod` labels (Prometheus
@@ -231,17 +231,7 @@ pending-resize skip, missing label, wrong phase not reachable (alert-level), int
 ✅ `pytest` green; with `VRESIZE_MODE=off` a real run logs the decisions it *would* take; with `step` a real
 run goes 2→3→4… and stops with a recorded reason; `restartCount` stays 0; the Job completes and deploys.
 
-## VR6: VPA-formula baseline (`experiments/vpa_baseline.py`)
-
-6.1 Query Prometheus over the last N trainer pods (`namespace="pipeline",pod=~"eurosat-train-.*",container=""`, train phase only):
-CPU usage `rate(container_cpu_usage_seconds_total[1m])` samples and memory working-set peaks.
-6.2 Reproduce the VPA recommender: CPU target = 90th percentile × 1.15 (safety margin); memory target =
-peak × 1.15; lower/upper bounds from the 50th/95th percentiles. State in the docstring that VPA's decaying
-histograms (24 h CPU half-life) are approximated as equal weights, since all samples fall within hours.
-6.3 Output `vpa_baseline.json` (+ the PromQL used) → static condition **S-vpa** in X7.
-6.4 Document the structural limit: on Jobs pinned at their CPU limit, usage ≈ limit, so the formula can never
-recommend much above the current limit. This is the core argument for a throughput-based controller.
-✅ JSON produced from ≥ 5 past Jobs; the argument in 6.4 is visible in the numbers.
+## VR6: dropped (was the VPA-formula baseline; see §1, row VPA)
 
 ## VR7: Experiments (add to `experiments/run_x.py`; map onto M1–M9 / E1–E8 with Mateusz, see Q3)
 
@@ -249,7 +239,7 @@ recommend much above the current limit. This is the core argument for a throughp
 |---|---|---|---|---|
 | X5 | CPU scaling curve (VR1) | cores ∈ {1,2,3,4,6,8}, fixed threads, `BENCH_MAX_STEPS=60` | 5 | images/s, speed-up, efficiency, Amdahl fit |
 | X6 | Resize mechanics | manual resize 2→4 during a bench run; one infeasible request | 20 (+3) | latency chain: patch sent → `allocatedResources` → `ResizeCompleted` event → `cpu.max` seen by trainer (`threads` log) → images/s at 90% of new steady state; `restartCount`; pending reason |
-| X7 | Controller vs static sizing, full Jobs | **S2** static 2 CPU (today), **S-max** static `CPU_MAX`, **S-vpa** static VPA-formula, **C1** controller start 1 CPU, **C2** controller start 2 CPU; same block, `SKIP_DEPLOY=1`, full epochs | 5 each | total Job time, train-phase time, reserved core-seconds (∫ CPU limit dt), used core-seconds, #resizes, stop reason, final cores, accuracy (sanity) |
+| X7 | Controller vs static sizing, full Jobs | **S2** static 2 CPU (today), **S-max** static `CPU_MAX`, **C1** controller start 1 CPU, **C2** controller start 2 CPU; same block, `SKIP_DEPLOY=1`, full epochs | 5 each | total Job time, train-phase time, reserved core-seconds (∫ CPU limit dt), used core-seconds, #resizes, stop reason, final cores, accuracy (sanity) |
 | X8 | Interference with serving (optional) | C2 running while X1-style L2 cold requests hit the predictor; headroom on vs off | 10 | predictor pod Pending time, cold-request latency vs X1 baseline |
 
 7.1 X6 needs `experiments/podwatch.py` to also log `status.containerStatuses[].resources` /
@@ -257,8 +247,7 @@ recommend much above the current limit. This is the core argument for a throughp
 7.2 X7 conditions: S* = label `thesis.agh/vresize` removed + resources patched; C* = label on, vresizer in
 `step` mode. Wait for no running Job between ScaledJob patches.
 7.3 Headline analysis: Pareto plot of Job duration vs reserved core-seconds per condition (medians + p95);
-expected story: C2 ≈ S-max speed at fewer core-seconds early in the run, S-vpa ≈ S2 (cannot see demand
-above the limit). Report honestly if C1 loses to S2 (undersized start costs time).
+expected story: C2 ≈ S-max speed at fewer core-seconds early in the run. Report honestly if C1 loses to S2 (undersized start costs time).
 7.4 Export every CSV to `experiments/results/` and commit before any `minikube delete`.
 ✅ each experiment's directory has `run.json`, CSVs and plots; numbers reproducible from the CSVs.
 
@@ -266,7 +255,7 @@ above the limit). Report honestly if C1 loses to S2 (undersized start costs time
 
 - Why not upstream VPA: no stable `targetRef` for ScaledJob-created Jobs (VR0.5 evidence); recommender reacts on
   hours-to-days timescales via decaying histograms; usage-capped recommendations on throttled pods; `InPlaceOrRecreate`
-  can fall back to eviction, which kills a `Never`/`backoffLimit: 0` Job. VPA's formula is used as a baseline only (S-vpa).
+  can fall back to eviction, which kills a `Never`/`backoffLimit: 0` Job. Not used as a baseline either (§1).
 - Design lineage: Luo 2023 uses Prometheus alert rules + a Flask webhook to trigger *retraining*; here the same
   pattern triggers *resource* changes.
 - In-place resize facts: KEP-1287 (alpha 1.27, beta 1.33, GA 1.35); QoS is immutable → requests and limits move

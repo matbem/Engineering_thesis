@@ -1,5 +1,5 @@
 # Triggers of the in-place vertical resize (vresizer, manifests/eurosat/07-vresizer.yaml) and the series it reads.
-# Thresholds are thesis parameters: saturation 0.9 (2 m window), 30 s hold, 1 m throughput window.
+# Thresholds are thesis parameters: saturation 0.85 (2 m rate, averaged over 1 m), no hold, 1 m throughput window.
 # Trigger = saturation (usage / CPU limit), not CFS throttling: with TORCH_THREADS=auto the trainer runs exactly
 # as many threads as it has cores, so it is rarely throttled (0.05-0.14 at 1-2 cores) while using ~100% of its
 # limit. A throttle threshold would never fire; saturation says "uses everything it may", and the hill-climbing
@@ -30,11 +30,15 @@ spec:
         # The trainer's own throughput; the controller's benefit check (hill climbing) compares it across steps.
         - record: trainer:images_per_second:rate1m
           expr: sum by (namespace, pod) (rate(eurosat_train_images_total[1m]))
+        # Smoothed, no hold (changed after the 2026-11-08 rehearsal): the raw ratio sits at ~1.0 but dips to ~0.83
+        # for one evaluation now and then (epoch boundaries, late cAdvisor samples); each dip reset `for: 30s`, so
+        # steps came ~5 min apart and a 7-10 min Job never reached max/plateau. The pacing is vresizer's job:
+        # COOLDOWN_S (120 s) between steps and the hill-climbing gain check before every further step.
         - alert: TrainerCpuStarved
           expr: |
-            trainer:cpu_saturation:rate2m > 0.9
+            avg_over_time(trainer:cpu_saturation:rate2m[1m]) > 0.85
             and on (namespace, pod) (max by (namespace, pod) (eurosat_train_phase{phase="train"}) == 1)
-          for: 30s
+          for: 0s
           labels: {severity: info, action: vresize}
           annotations:
             summary: "{{ $labels.pod }} uses {{ $value | humanizePercentage }} of its CPU limit during training"

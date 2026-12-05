@@ -1,33 +1,48 @@
 [project]
 name = "enigneering-thesis"
 version = "0.1.0"
-description = "Add your description here"
+description = "Serverless MLOps pipeline on Kubernetes (KServe, Knative, KEDA, MLflow): thesis code"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "boto3>=1.43.108",
     "fastapi",
+    "httpx>=0.28.1",
     "kubernetes",
-    "loguru>=0.7.3",
-    "mlflow-skinny==3.16.0",
+    "mlflow-skinny==3.17.2",  # = MLFLOW_VERSION in versions.env (server) and the trainer/monitor images
     "numpy>=2.5.3",
     "pika>=1.4.4",
     "pillow>=12.3.0",
     "prometheus-client",
-    "pyarrow>=25.0.1",
     "pyyaml",
-    "uvicorn",
 ]
 
-[project.scripts]
-enigneering-thesis = "enigneering_thesis:main"
-
-[build-system]
-requires = ["uv_build>=0.12.5,<0.13.0"]
-build-backend = "uv_build"
+[tool.uv]
+package = false  # scripts and modules, not an installable package
 
 [dependency-groups]
+analysis = [
+    "matplotlib>=3.11.2",
+    "scipy>=1.18.1",
+]
 dev = [
     "httpx",
     "pytest",
 ]
+# Host-side model code (tests, data/make_blocks_images.py, experiments/x4/calibrate_drift.py): same pins as
+# training/Dockerfile, CPU wheels from the PyTorch index.
+train = [
+    "torch==2.15.0",
+    "torchvision==0.29.2",
+    "onnx==1.23.2",
+    "onnxruntime==1.31.1",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

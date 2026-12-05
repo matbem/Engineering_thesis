@@ -1,13 +1,14 @@
-import json
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
 from kubernetes.client.exceptions import ApiException
+from mlflow.exceptions import MlflowException
 
 import compare_and_deploy as cd
+import registry
+from conftest import register
 
-CAND = {"block": "block_03", "uri": "s3://models/p/candidates/block_03-1/serve"}
-CHAMP = {"block": "block_00", "uri": "s3://models/p/candidates/block_00-1/serve"}
 TAGS = ["serving.kserve.io/enable-tag-routing", "autoscaling.knative.dev/target-burst-capacity"]
 
 
@@ -18,73 +19,108 @@ def api(monkeypatch):
     return mock
 
 
+@pytest.fixture
+def champ(mlf):
+    m = register("block_00")
+    registry.set_champion(m, "bootstrap")
+    return m
+
+
 def body(api):
     return api.patch_namespaced_custom_object.call_args.kwargs["body"]
 
 
-def stored(s3, name):
-    raw = s3.objects.get(("models", f"p/{name}"))
-    return json.loads(raw) if raw else None
+def status(mlf, m):
+    return mlf.models[registry.NAME]["versions"][m["version"]].tags.get("status")
 
 
-def events(s3):
-    return [json.loads(line)["event"] for line in s3.objects["models", "p/history.jsonl"].splitlines()]
+def test_bootstrap_patches_existing_isvc_to_full_traffic(mlf, api):
+    cand = register("block_03")
+    assert cd.deploy_canary(cand) == "bootstrap"
+    assert body(api)["spec"]["predictor"] == {"canaryTrafficPercent": None, "model": {"storageUri": cand["uri"]}}
+    assert registry.read_champion() == cand
+    assert registry.read_candidate() is None
+    assert status(mlf, cand) == "bootstrap"
 
 
-def test_bootstrap_patches_existing_isvc_to_full_traffic(s3, api):
-    assert cd.deploy_canary(s3, "models", "p", CAND) == "bootstrap"
-    assert body(api)["spec"]["predictor"] == {"canaryTrafficPercent": None, "model": {"storageUri": CAND["uri"]}}
-    assert stored(s3, "champion.json") == CAND
-    assert stored(s3, "candidate.json") is None
-    assert events(s3) == ["bootstrap"]
-
-
-def test_bootstrap_creates_missing_isvc(s3, api):
+def test_bootstrap_creates_missing_isvc(mlf, api):
+    cand = register("block_03")
     api.patch_namespaced_custom_object.side_effect = ApiException(status=404)
-    assert cd.deploy_canary(s3, "models", "p", CAND) == "bootstrap"
+    assert cd.deploy_canary(cand) == "bootstrap"
     manifest = api.create_namespaced_custom_object.call_args.kwargs["body"]
-    assert manifest["spec"]["predictor"]["model"]["storageUri"] == CAND["uri"]
+    assert manifest["spec"]["predictor"]["model"]["storageUri"] == cand["uri"]
+    assert cand["uri"].startswith("s3://mlflow/")
     assert manifest["spec"]["predictor"]["minReplicas"] == 0
     assert "canaryTrafficPercent" not in manifest["spec"]["predictor"]
     assert all(tag in manifest["metadata"]["annotations"] for tag in TAGS)
+    assert registry.read_champion() == cand
 
 
-def test_canary_patch_body(s3, api):
-    cd.write_champion(s3, "models", "p", CHAMP)
-    assert cd.deploy_canary(s3, "models", "p", CAND) == "canary"
+def test_canary_patch_body(mlf, api, champ):
+    cand = register("block_03", parent=champ)
+    assert cd.deploy_canary(cand) == "canary"
     assert body(api)["spec"]["predictor"] == {"canaryTrafficPercent": cd.CANARY_PERCENT,
-                                              "model": {"storageUri": CAND["uri"]}}
+                                              "model": {"storageUri": cand["uri"]}}
     assert all(tag in body(api)["metadata"]["annotations"] for tag in TAGS)
-    assert stored(s3, "candidate.json") == CAND
-    assert stored(s3, "champion.json") == CHAMP
+    assert registry.read_candidate() == cand
+    assert registry.read_champion() == champ
+    assert status(mlf, cand) == "canary"
 
 
-def test_failed_patch_leaves_state_alone(s3, api):
-    cd.write_champion(s3, "models", "p", CHAMP)
+def test_failed_patch_moves_no_alias(mlf, api, champ):
+    cand = register("block_03", parent=champ)
     api.patch_namespaced_custom_object.side_effect = ApiException(status=500)
     with pytest.raises(ApiException):
-        cd.deploy_canary(s3, "models", "p", CAND)
-    assert stored(s3, "candidate.json") is None
+        cd.deploy_canary(cand)
+    assert registry.read_candidate() is None
+    assert registry.read_champion() == champ
+    assert status(mlf, cand) is None
 
 
-def test_promote_removes_canary_and_swaps_champion(s3, api):
-    cd.write_champion(s3, "models", "p", CHAMP)
-    cd.write_candidate(s3, "models", "p", CAND)
-    cd.promote(s3, "models", "p", CAND, p=0.01)
+def test_failed_bootstrap_patch_moves_no_alias(mlf, api):
+    cand = register("block_00")
+    api.patch_namespaced_custom_object.side_effect = ApiException(status=500)
+    with pytest.raises(ApiException):
+        cd.deploy_canary(cand)
+    assert registry.read_champion() is None
+
+
+def test_registry_outage_fails_before_patch(mlf, api, champ):
+    cand = register("block_03", parent=champ)
+    mlf.down = True
+    with pytest.raises(MlflowException):
+        cd.deploy_canary(cand)
+    api.patch_namespaced_custom_object.assert_not_called()
+
+
+def test_failed_promote_patch_moves_no_alias(mlf, api, champ):
+    cand = register("block_03", parent=champ)
+    registry.set_candidate(cand)
+    api.patch_namespaced_custom_object.side_effect = ApiException(status=500)
+    with pytest.raises(ApiException):
+        cd.promote(cand, p=0.01)
+    assert registry.read_champion() == champ and registry.read_candidate() == cand
+
+
+def test_promote_removes_canary_and_swaps_champion(mlf, api, champ):
+    cand = register("block_03", parent=champ)
+    registry.set_candidate(cand)
+    cd.promote(cand, p=0.01)
     assert body(api)["spec"]["predictor"] == {"canaryTrafficPercent": None}
-    assert stored(s3, "champion.json") == CAND
-    assert stored(s3, "candidate.json") is None
-    assert events(s3) == ["promote"]
+    assert registry.read_champion() == cand
+    assert registry.read_candidate() is None
+    assert status(mlf, cand) == "promoted"
+    assert mlf.models[registry.NAME]["versions"][cand["version"]].tags["decision.p"] == "0.01"
 
 
-def test_rollback_pins_champion_with_zero_canary(s3, api):
-    cd.write_champion(s3, "models", "p", CHAMP)
-    cd.write_candidate(s3, "models", "p", CAND)
-    cd.rollback(s3, "models", "p", CAND, p=0.4)
+def test_rollback_pins_champion_with_zero_canary(mlf, api, champ):
+    cand = register("block_03", parent=champ)
+    registry.set_candidate(cand)
+    cd.rollback(cand, p=0.4)
     assert body(api)["spec"]["predictor"] == {"canaryTrafficPercent": 0}
-    assert stored(s3, "champion.json") == CHAMP
-    assert stored(s3, "candidate.json") is None
-    assert events(s3) == ["rollback"]
+    assert registry.read_champion() == champ
+    assert registry.read_candidate() is None
+    assert status(mlf, cand) == "rejected"
 
 
 SPLIT = {"url": "http://plain", "latestCreatedRevision": "r2", "latestReadyRevision": "r2",
@@ -109,3 +145,28 @@ def test_candidate_ready_needs_routed_ready_revision():
 
 def test_candidate_not_ready_until_prev_tag_is_published():
     assert not cd.candidate_ready({**SPLIT, "traffic": SPLIT["traffic"][:1]})
+
+
+def versions_env():
+    path = Path(__file__).resolve().parent.parent / "versions.env"
+    return dict(line.split("=", 1) for line in path.read_text().splitlines() if "=" in line and not line.startswith("#"))
+
+
+def test_campaign_serving_settings_match_versions_env():
+    env = versions_env()
+    assert cd.ANNOTATIONS["autoscaling.knative.dev/target"] == env["KNATIVE_TARGET"]
+    assert cd.ANNOTATIONS["autoscaling.knative.dev/window"] == env["KNATIVE_WINDOW"]
+    assert cd.MAX_REPLICAS == int(env["PREDICTOR_MAX_REPLICAS"])
+
+
+def test_every_patch_carries_target_and_window(mlf, api, champ):
+    cd.deploy_canary(register("block_03", parent=champ))
+    ann = body(api)["metadata"]["annotations"]
+    assert ann["autoscaling.knative.dev/target"] == "1"
+    assert ann["autoscaling.knative.dev/window"] == "6s"
+
+
+def test_created_isvc_uses_max_replicas(mlf, api):
+    api.patch_namespaced_custom_object.side_effect = ApiException(status=404)
+    cd.deploy_canary(register("block_00"))
+    assert api.create_namespaced_custom_object.call_args.kwargs["body"]["spec"]["predictor"]["maxReplicas"] == 3

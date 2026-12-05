@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MinIO - S3 API for datasets, MLflow artifacts and comparison reports.
+# MinIO - S3 API for datasets, MLflow artifacts (runs + registered model versions) and the monitor state.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 banner "06 - MinIO (chart ${MINIO_CHART_VERSION}, ${MINIO_IMAGE_TAG})"
@@ -36,20 +36,15 @@ helm_ upgrade --install minio minio/minio -n "${MINIO_NAMESPACE}" \
   "${bucket_args[@]}" \
   --wait --timeout 10m
 
-# AWS-style creds consumed by training jobs, MLflow, and the KServe
-# storage-initializer. Mirrored into every namespace that pulls from S3.
-for ns in "${MINIO_NAMESPACE}" models; do
-  ensure_namespace "${ns}"
-  k create secret generic minio-creds -n "${ns}" \
-    --from-literal=AWS_ACCESS_KEY_ID="${MINIO_ROOT_USER}" \
-    --from-literal=AWS_SECRET_ACCESS_KEY="${MINIO_PW}" \
-    --from-literal=MLFLOW_S3_ENDPOINT_URL="http://minio.${MINIO_NAMESPACE}.svc.cluster.local:9000" \
-    --from-literal=S3_ENDPOINT="minio.${MINIO_NAMESPACE}.svc.cluster.local:9000" \
-    --from-literal=S3_USE_HTTPS=0 \
-    --from-literal=S3_VERIFY_SSL=0 \
-    --dry-run=client -o yaml | k apply -f - >/dev/null
-done
-log_ok "minio-creds secret present in: ${MINIO_NAMESPACE}, models"
+# AWS-style creds for the trainer, the monitor and MLflow (server UI + clients writing run artifacts to
+# s3://mlflow). KServe's storage-initializer uses models/minio-s3 instead (scripts/sync-minio-secret.sh).
+# S3_ENDPOINT is set per workload in its manifest.
+k create secret generic minio-creds -n "${MINIO_NAMESPACE}" \
+  --from-literal=AWS_ACCESS_KEY_ID="${MINIO_ROOT_USER}" \
+  --from-literal=AWS_SECRET_ACCESS_KEY="${MINIO_PW}" \
+  --from-literal=MLFLOW_S3_ENDPOINT_URL="http://minio.${MINIO_NAMESPACE}.svc.cluster.local:9000" \
+  --dry-run=client -o yaml | k apply -f - >/dev/null
+log_ok "minio-creds secret present in: ${MINIO_NAMESPACE}"
 
 k get pods,pvc -n "${MINIO_NAMESPACE}"
 log "browse buckets with: cluster/mc.sh ls -r local/"

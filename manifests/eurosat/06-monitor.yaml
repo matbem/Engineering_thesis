@@ -1,4 +1,4 @@
-# Online evaluation monitor (monitor/app.py). The image tag and MODEL_PREFIX are injected from
+# Online evaluation monitor (monitor/app.py). The image tag and REGISTERED_MODEL are injected from
 # versions.env by scripts/dev-env.sh - edit them there, not here.
 apiVersion: v1
 kind: ServiceAccount
@@ -49,7 +49,15 @@ spec:
             - {name: AWS_DEFAULT_REGION, value: us-east-1}
             - name: AMQP_URL
               valueFrom: {secretKeyRef: {name: rabbitmq-amqp, key: host}}
-            - {name: MODEL_PREFIX, value: eurosat-resnet50-online}
+            # champion / candidate aliases + decision log in MLflow; a registry error fails the request
+            - {name: MLFLOW_TRACKING_URI, value: "http://mlflow.pipeline.svc.cluster.local:5000"}
+            - {name: MLFLOW_S3_ENDPOINT_URL, value: "http://minio.pipeline.svc.cluster.local:9000"}
+            - {name: MLFLOW_HTTP_REQUEST_MAX_RETRIES, value: "3"}
+            - {name: MLFLOW_HTTP_REQUEST_TIMEOUT, value: "30"}
+            - {name: GIT_PYTHON_REFRESH, value: quiet}
+            - {name: REGISTERED_MODEL, value: eurosat}
+            # working state: <REGISTERED_MODEL>/monitor_state.json and <REGISTERED_MODEL>/records/
+            - {name: STATE_BUCKET, value: monitor}
             - {name: RETRAIN_QUEUE, value: eurosat-retrain}
             - {name: TAU, value: "0.85"}
             - {name: DELTA, value: "0.05"}
@@ -58,8 +66,9 @@ spec:
           readinessProbe:
             httpGet: {path: /healthz, port: http}
           resources:
-            requests: {cpu: 100m, memory: 128Mi}
-            limits: {cpu: 500m, memory: 256Mi}
+            # +36 MiB RSS for mlflow (docs/spikes.md ML0.6)
+            requests: {cpu: 100m, memory: 192Mi}
+            limits: {cpu: 500m, memory: 512Mi}
 ---
 # NodePort: the driver runs on the host and must survive pod restarts, which a port-forward does not.
 apiVersion: v1

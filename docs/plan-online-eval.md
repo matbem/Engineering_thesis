@@ -72,7 +72,7 @@ warm request path (`kubectl get sks -n models`: mode Proxy vs Serve). Decide a f
 
 ## WS1: Drift in the data generator
 
-Files: `data/make_blocks_images.py`, new `experiments/calibrate_drift.py`.
+Files: `data/make_blocks_images.py`, new `experiments/x4/calibrate_drift.py`.
 
 1.1 Add `drift(x, t, kind, rng)` (deterministic, uint8 in/out) with kinds:
 `haze` (blend toward bright grey), `season` (lower G, raise R), `illum` (darker, lower contrast),
@@ -88,7 +88,7 @@ into `manifest.json`. Re-running with the same seed gives byte-identical blocks 
 1.4 `calibrate_drift.py`: load the block-0 champion ONNX (or train one locally), score the clean test set
 under each kind at t ∈ {0.2, 0.4, 0.6, 0.8, 1.0}, print the accuracy table. Tune the default schedule so the
 drift phases cause a **5–15 pp** live-accuracy drop.
-✅ manifest contains drift params; calibration table saved to `experiments/results/drift_calibration.csv`.
+✅ manifest contains drift params; calibration table saved to `experiments/x4/results/drift_calibration.csv`.
 
 ## WS2: Training worker (`training/train.py`, `training/telemetry.py`)
 
@@ -127,6 +127,8 @@ keep `maxReplicaCount: 1`.
 
 ## WS3: Deploy logic (`training/compare_and_deploy.py`)
 
+> **Superseded for state storage** by [`plan-mlflow-registry.md`](plan-mlflow-registry.md) (2026-11-14): champion/candidate are MLflow registry aliases, the JSON files and `history.jsonl` are gone; the ISVC logic below is unchanged.
+
 Split into a small library used by the trainer (deploy) and the monitor (decide):
 - `read_champion()`, `read_candidate()`, `write_*()`: JSON in `models/<prefix>/` (champion.json, candidate.json, history.jsonl append)
 - `deploy_canary(cand)`: if no ISVC/champion → create ISVC at 100% and write champion.json (bootstrap,
@@ -138,6 +140,8 @@ Keep `minReplicas: 0`, resources as today. Record every promote/rollback with ti
 ✅ unit test with a mocked k8s API for the patch bodies; manual run against Minikube.
 
 ## WS4: Monitor / decider service (new `monitor/`, in-cluster Deployment)
+
+> **Superseded for state storage** by [`plan-mlflow-registry.md`](plan-mlflow-registry.md) (2026-11-14): models come from the MLflow registry, decisions are version tags + runs in `eurosat-decisions`, the monitor's own state is in bucket `monitor`.
 
 Small FastAPI (or aiohttp) app, namespace `pipeline`, ~100m CPU / 128Mi, `replicas: 1`, plain Deployment
 (no autoscaler). It holds state in MinIO (`models/<prefix>/monitor_state.json`) so a restart is safe.

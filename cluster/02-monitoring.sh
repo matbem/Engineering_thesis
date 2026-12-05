@@ -27,10 +27,15 @@ helm_ upgrade --install monitoring prometheus-community/kube-prometheus-stack \
   --set "prometheus.prometheusSpec.evaluationInterval=${PROM_SCRAPE_INTERVAL}" \
   --set "prometheus.prometheusSpec.retention=${PROM_RETENTION}" \
   --set "grafana.adminPassword=$(read_secret "${PW_FILE}")" \
+  --set "grafana.imageRenderer.image.tag=${GRAFANA_RENDERER_TAG}" \
+  --set "grafana.imageRenderer.image.sha=${GRAFANA_RENDERER_SHA}" \
   --wait --timeout 10m
 
 wait_for_condition condition=Established 120s crd/servicemonitors.monitoring.coreos.com
 wait_for_condition condition=Established 120s crd/podmonitors.monitoring.coreos.com
+
+# The renderer only runs during experiments/lib/capture.py (see values file).
+k -n "${MONITORING_NAMESPACE}" scale deploy monitoring-grafana-image-renderer --replicas=0 >/dev/null
 
 k get pods -n "${MONITORING_NAMESPACE}"
 log_ok "prometheus + grafana ready (scrape ${PROM_SCRAPE_INTERVAL}, retention ${PROM_RETENTION})"

@@ -1,0 +1,8 @@
+{
+  "serial_fraction": 0.1359,
+  "amdahl_limit": 7.36,
+  "cpu_max": 4,
+  "min_gain": 0.1,
+  "ips_1core": 4.878,
+  "speedup_2_to_4": 1.674
+}

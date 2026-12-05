@@ -1,0 +1,765 @@
+panel_id,ref,legend,series,t,value
+20,A,retrain requests waiting (KEDA),{},1794813908.737,0
+20,A,retrain requests waiting (KEDA),{},1794813918.737,0
+20,A,retrain requests waiting (KEDA),{},1794813928.737,0
+20,A,retrain requests waiting (KEDA),{},1794813938.737,0
+20,A,retrain requests waiting (KEDA),{},1794813948.737,0
+20,A,retrain requests waiting (KEDA),{},1794813958.737,0
+20,A,retrain requests waiting (KEDA),{},1794813968.737,0
+20,A,retrain requests waiting (KEDA),{},1794813978.737,0
+20,A,retrain requests waiting (KEDA),{},1794813988.737,0
+20,A,retrain requests waiting (KEDA),{},1794813998.737,0
+20,A,retrain requests waiting (KEDA),{},1794814008.737,0
+20,A,retrain requests waiting (KEDA),{},1794814018.737,0
+20,A,retrain requests waiting (KEDA),{},1794814028.737,0
+20,A,retrain requests waiting (KEDA),{},1794814038.737,0
+20,A,retrain requests waiting (KEDA),{},1794814048.737,0
+20,A,retrain requests waiting (KEDA),{},1794814058.737,0
+20,A,retrain requests waiting (KEDA),{},1794814068.737,0
+20,A,retrain requests waiting (KEDA),{},1794814078.737,0
+20,A,retrain requests waiting (KEDA),{},1794814088.737,0
+20,A,retrain requests waiting (KEDA),{},1794814098.737,0
+20,A,retrain requests waiting (KEDA),{},1794814108.737,0
+20,A,retrain requests waiting (KEDA),{},1794814118.737,0
+20,A,retrain requests waiting (KEDA),{},1794814128.737,0
+20,A,retrain requests waiting (KEDA),{},1794814138.737,0
+20,A,retrain requests waiting (KEDA),{},1794814148.737,0
+20,A,retrain requests waiting (KEDA),{},1794814158.737,0
+20,A,retrain requests waiting (KEDA),{},1794814168.737,0
+20,A,retrain requests waiting (KEDA),{},1794814178.737,0
+20,A,retrain requests waiting (KEDA),{},1794814188.737,0
+20,A,retrain requests waiting (KEDA),{},1794814198.737,0
+20,A,retrain requests waiting (KEDA),{},1794814208.737,0
+20,A,retrain requests waiting (KEDA),{},1794814218.737,0
+20,A,retrain requests waiting (KEDA),{},1794814228.737,0
+20,A,retrain requests waiting (KEDA),{},1794814238.737,0
+20,A,retrain requests waiting (KEDA),{},1794814248.737,0
+20,A,retrain requests waiting (KEDA),{},1794814258.737,0
+20,A,retrain requests waiting (KEDA),{},1794814268.737,0
+20,A,retrain requests waiting (KEDA),{},1794814278.737,0
+20,A,retrain requests waiting (KEDA),{},1794814288.737,0
+20,A,retrain requests waiting (KEDA),{},1794814298.737,0
+20,A,retrain requests waiting (KEDA),{},1794814308.737,0
+20,A,retrain requests waiting (KEDA),{},1794814318.737,0
+20,A,retrain requests waiting (KEDA),{},1794814328.737,0
+20,A,retrain requests waiting (KEDA),{},1794814338.737,0
+20,A,retrain requests waiting (KEDA),{},1794814348.737,0
+20,A,retrain requests waiting (KEDA),{},1794814358.737,0
+20,A,retrain requests waiting (KEDA),{},1794814368.737,0
+20,A,retrain requests waiting (KEDA),{},1794814378.737,0
+20,A,retrain requests waiting (KEDA),{},1794814388.737,0
+20,A,retrain requests waiting (KEDA),{},1794814398.737,0
+20,A,retrain requests waiting (KEDA),{},1794814408.737,0
+20,A,retrain requests waiting (KEDA),{},1794814418.737,0
+20,A,retrain requests waiting (KEDA),{},1794814428.737,0
+20,A,retrain requests waiting (KEDA),{},1794814438.737,0
+20,A,retrain requests waiting (KEDA),{},1794814448.737,0
+20,A,retrain requests waiting (KEDA),{},1794814458.737,0
+20,A,retrain requests waiting (KEDA),{},1794814468.737,0
+20,A,retrain requests waiting (KEDA),{},1794814478.737,0
+20,A,retrain requests waiting (KEDA),{},1794814488.737,0
+20,A,retrain requests waiting (KEDA),{},1794814498.737,0
+20,A,retrain requests waiting (KEDA),{},1794814508.737,0
+20,A,retrain requests waiting (KEDA),{},1794814518.737,0
+20,A,retrain requests waiting (KEDA),{},1794814528.737,0
+20,A,retrain requests waiting (KEDA),{},1794814538.737,0
+20,A,retrain requests waiting (KEDA),{},1794814548.737,0
+20,A,retrain requests waiting (KEDA),{},1794814558.737,0
+20,A,retrain requests waiting (KEDA),{},1794814568.737,0
+20,A,retrain requests waiting (KEDA),{},1794814578.737,0
+20,A,retrain requests waiting (KEDA),{},1794814588.737,0
+20,A,retrain requests waiting (KEDA),{},1794814598.737,0
+20,A,retrain requests waiting (KEDA),{},1794814608.737,0
+20,A,retrain requests waiting (KEDA),{},1794814618.737,0
+20,A,retrain requests waiting (KEDA),{},1794814628.737,0
+20,A,retrain requests waiting (KEDA),{},1794814638.737,0
+20,A,retrain requests waiting (KEDA),{},1794814648.737,0
+20,A,retrain requests waiting (KEDA),{},1794814658.737,0
+20,A,retrain requests waiting (KEDA),{},1794814668.737,0
+20,A,retrain requests waiting (KEDA),{},1794814678.737,0
+20,A,retrain requests waiting (KEDA),{},1794814688.737,0
+20,A,retrain requests waiting (KEDA),{},1794814698.737,0
+20,A,retrain requests waiting (KEDA),{},1794814708.737,0
+20,A,retrain requests waiting (KEDA),{},1794814718.737,0
+20,A,retrain requests waiting (KEDA),{},1794814728.737,0
+20,A,retrain requests waiting (KEDA),{},1794814738.737,0
+20,A,retrain requests waiting (KEDA),{},1794814748.737,0
+20,A,retrain requests waiting (KEDA),{},1794814758.737,0
+20,A,retrain requests waiting (KEDA),{},1794814768.737,0
+20,A,retrain requests waiting (KEDA),{},1794814778.737,0
+20,A,retrain requests waiting (KEDA),{},1794814788.737,0
+20,A,retrain requests waiting (KEDA),{},1794814798.737,0
+20,A,retrain requests waiting (KEDA),{},1794814808.737,0
+20,A,retrain requests waiting (KEDA),{},1794814818.737,0
+20,A,retrain requests waiting (KEDA),{},1794814828.737,0
+20,A,retrain requests waiting (KEDA),{},1794814838.737,0
+20,A,retrain requests waiting (KEDA),{},1794814848.737,0
+20,A,retrain requests waiting (KEDA),{},1794814858.737,0
+20,A,retrain requests waiting (KEDA),{},1794814868.737,0
+20,A,retrain requests waiting (KEDA),{},1794814878.737,0
+20,A,retrain requests waiting (KEDA),{},1794814888.737,0
+20,A,retrain requests waiting (KEDA),{},1794814898.737,0
+20,A,retrain requests waiting (KEDA),{},1794814908.737,0
+20,A,retrain requests waiting (KEDA),{},1794814918.737,0
+20,A,retrain requests waiting (KEDA),{},1794814928.737,0
+20,A,retrain requests waiting (KEDA),{},1794814938.737,0
+20,A,retrain requests waiting (KEDA),{},1794814948.737,0
+20,A,retrain requests waiting (KEDA),{},1794814958.737,0
+20,A,retrain requests waiting (KEDA),{},1794814968.737,0
+20,A,retrain requests waiting (KEDA),{},1794814978.737,0
+20,A,retrain requests waiting (KEDA),{},1794814988.737,0
+20,A,retrain requests waiting (KEDA),{},1794814998.737,0
+20,A,retrain requests waiting (KEDA),{},1794815008.737,0
+20,A,retrain requests waiting (KEDA),{},1794815018.737,0
+20,A,retrain requests waiting (KEDA),{},1794815028.737,0
+20,A,retrain requests waiting (KEDA),{},1794815038.737,0
+20,A,retrain requests waiting (KEDA),{},1794815048.737,0
+20,A,retrain requests waiting (KEDA),{},1794815058.737,0
+20,A,retrain requests waiting (KEDA),{},1794815068.737,0
+20,A,retrain requests waiting (KEDA),{},1794815078.737,0
+20,A,retrain requests waiting (KEDA),{},1794815088.737,0
+20,A,retrain requests waiting (KEDA),{},1794815098.737,0
+20,A,retrain requests waiting (KEDA),{},1794815108.737,0
+20,A,retrain requests waiting (KEDA),{},1794815118.737,0
+20,A,retrain requests waiting (KEDA),{},1794815128.737,0
+20,A,retrain requests waiting (KEDA),{},1794815138.737,0
+20,A,retrain requests waiting (KEDA),{},1794815148.737,0
+20,A,retrain requests waiting (KEDA),{},1794815158.737,0
+20,A,retrain requests waiting (KEDA),{},1794815168.737,0
+20,A,retrain requests waiting (KEDA),{},1794815178.737,0
+20,A,retrain requests waiting (KEDA),{},1794815188.737,0
+20,A,retrain requests waiting (KEDA),{},1794815198.737,0
+20,A,retrain requests waiting (KEDA),{},1794815208.737,0
+20,A,retrain requests waiting (KEDA),{},1794815218.737,0
+20,A,retrain requests waiting (KEDA),{},1794815228.737,0
+20,A,retrain requests waiting (KEDA),{},1794815238.737,0
+20,A,retrain requests waiting (KEDA),{},1794815248.737,0
+20,A,retrain requests waiting (KEDA),{},1794815258.737,0
+20,A,retrain requests waiting (KEDA),{},1794815268.737,0
+20,A,retrain requests waiting (KEDA),{},1794815278.737,0
+20,A,retrain requests waiting (KEDA),{},1794815288.737,0
+20,A,retrain requests waiting (KEDA),{},1794815298.737,0
+20,A,retrain requests waiting (KEDA),{},1794815308.737,0
+20,A,retrain requests waiting (KEDA),{},1794815318.737,0
+20,A,retrain requests waiting (KEDA),{},1794815328.737,0
+20,A,retrain requests waiting (KEDA),{},1794815338.737,0
+20,A,retrain requests waiting (KEDA),{},1794815348.737,0
+20,A,retrain requests waiting (KEDA),{},1794815358.737,0
+20,A,retrain requests waiting (KEDA),{},1794815368.737,0
+20,A,retrain requests waiting (KEDA),{},1794815378.737,0
+20,A,retrain requests waiting (KEDA),{},1794815388.737,0
+20,A,retrain requests waiting (KEDA),{},1794815398.737,0
+20,A,retrain requests waiting (KEDA),{},1794815408.737,0
+20,A,retrain requests waiting (KEDA),{},1794815418.737,0
+20,A,retrain requests waiting (KEDA),{},1794815428.737,0
+20,A,retrain requests waiting (KEDA),{},1794815438.737,0
+20,A,retrain requests waiting (KEDA),{},1794815448.737,0
+20,A,retrain requests waiting (KEDA),{},1794815458.737,0
+20,A,retrain requests waiting (KEDA),{},1794815468.737,0
+20,A,retrain requests waiting (KEDA),{},1794815478.737,0
+20,A,retrain requests waiting (KEDA),{},1794815488.737,0
+20,A,retrain requests waiting (KEDA),{},1794815498.737,0
+20,A,retrain requests waiting (KEDA),{},1794815508.737,0
+20,A,retrain requests waiting (KEDA),{},1794815518.737,0
+20,A,retrain requests waiting (KEDA),{},1794815528.737,0
+20,A,retrain requests waiting (KEDA),{},1794815538.737,0
+20,A,retrain requests waiting (KEDA),{},1794815548.737,0
+20,A,retrain requests waiting (KEDA),{},1794815558.737,0
+20,A,retrain requests waiting (KEDA),{},1794815568.737,0
+20,A,retrain requests waiting (KEDA),{},1794815578.737,0
+20,A,retrain requests waiting (KEDA),{},1794815588.737,0
+20,A,retrain requests waiting (KEDA),{},1794815598.737,0
+20,A,retrain requests waiting (KEDA),{},1794815608.737,0
+20,A,retrain requests waiting (KEDA),{},1794815618.737,0
+20,A,retrain requests waiting (KEDA),{},1794815628.737,0
+20,A,retrain requests waiting (KEDA),{},1794815638.737,0
+20,A,retrain requests waiting (KEDA),{},1794815648.737,0
+20,A,retrain requests waiting (KEDA),{},1794815658.737,0
+20,A,retrain requests waiting (KEDA),{},1794815668.737,0
+20,A,retrain requests waiting (KEDA),{},1794815678.737,0
+20,A,retrain requests waiting (KEDA),{},1794815688.737,0
+20,A,retrain requests waiting (KEDA),{},1794815698.737,0
+20,A,retrain requests waiting (KEDA),{},1794815708.737,0
+20,A,retrain requests waiting (KEDA),{},1794815718.737,0
+20,A,retrain requests waiting (KEDA),{},1794815728.737,0
+20,A,retrain requests waiting (KEDA),{},1794815738.737,0
+20,A,retrain requests waiting (KEDA),{},1794815748.737,0
+20,A,retrain requests waiting (KEDA),{},1794815758.737,0
+20,A,retrain requests waiting (KEDA),{},1794815768.737,0
+20,A,retrain requests waiting (KEDA),{},1794815778.737,0
+20,A,retrain requests waiting (KEDA),{},1794815788.737,0
+20,A,retrain requests waiting (KEDA),{},1794815798.737,0
+20,A,retrain requests waiting (KEDA),{},1794815808.737,0
+20,A,retrain requests waiting (KEDA),{},1794815818.737,0
+20,A,retrain requests waiting (KEDA),{},1794815828.737,0
+20,A,retrain requests waiting (KEDA),{},1794815838.737,0
+20,A,retrain requests waiting (KEDA),{},1794815848.737,0
+20,A,retrain requests waiting (KEDA),{},1794815858.737,0
+20,A,retrain requests waiting (KEDA),{},1794815868.737,0
+20,A,retrain requests waiting (KEDA),{},1794815878.737,0
+20,A,retrain requests waiting (KEDA),{},1794815888.737,0
+20,A,retrain requests waiting (KEDA),{},1794815898.737,0
+20,A,retrain requests waiting (KEDA),{},1794815908.737,0
+20,A,retrain requests waiting (KEDA),{},1794815918.737,0
+20,A,retrain requests waiting (KEDA),{},1794815928.737,0
+20,A,retrain requests waiting (KEDA),{},1794815938.737,0
+20,A,retrain requests waiting (KEDA),{},1794815948.737,0
+20,A,retrain requests waiting (KEDA),{},1794815958.737,0
+20,A,retrain requests waiting (KEDA),{},1794815968.737,0
+20,A,retrain requests waiting (KEDA),{},1794815978.737,0
+20,A,retrain requests waiting (KEDA),{},1794815988.737,0
+20,A,retrain requests waiting (KEDA),{},1794815998.737,0
+20,A,retrain requests waiting (KEDA),{},1794816008.737,0
+20,A,retrain requests waiting (KEDA),{},1794816018.737,0
+20,A,retrain requests waiting (KEDA),{},1794816028.737,0
+20,A,retrain requests waiting (KEDA),{},1794816038.737,0
+20,A,retrain requests waiting (KEDA),{},1794816048.737,0
+20,A,retrain requests waiting (KEDA),{},1794816058.737,0
+20,A,retrain requests waiting (KEDA),{},1794816068.737,0
+20,A,retrain requests waiting (KEDA),{},1794816078.737,0
+20,A,retrain requests waiting (KEDA),{},1794816088.737,0
+20,A,retrain requests waiting (KEDA),{},1794816098.737,0
+20,A,retrain requests waiting (KEDA),{},1794816108.737,0
+20,A,retrain requests waiting (KEDA),{},1794816118.737,0
+20,A,retrain requests waiting (KEDA),{},1794816128.737,0
+20,A,retrain requests waiting (KEDA),{},1794816138.737,0
+20,A,retrain requests waiting (KEDA),{},1794816148.737,0
+20,A,retrain requests waiting (KEDA),{},1794816158.737,0
+20,A,retrain requests waiting (KEDA),{},1794816168.737,0
+20,A,retrain requests waiting (KEDA),{},1794816178.737,0
+20,A,retrain requests waiting (KEDA),{},1794816188.737,0
+20,A,retrain requests waiting (KEDA),{},1794816198.737,0
+20,A,retrain requests waiting (KEDA),{},1794816208.737,0
+20,A,retrain requests waiting (KEDA),{},1794816218.737,0
+20,A,retrain requests waiting (KEDA),{},1794816228.737,0
+20,A,retrain requests waiting (KEDA),{},1794816238.737,0
+20,A,retrain requests waiting (KEDA),{},1794816248.737,0
+20,A,retrain requests waiting (KEDA),{},1794816258.737,0
+20,A,retrain requests waiting (KEDA),{},1794816268.737,0
+20,A,retrain requests waiting (KEDA),{},1794816278.737,0
+20,A,retrain requests waiting (KEDA),{},1794816288.737,0
+20,A,retrain requests waiting (KEDA),{},1794816298.737,0
+20,A,retrain requests waiting (KEDA),{},1794816308.737,0
+20,A,retrain requests waiting (KEDA),{},1794816318.737,0
+20,A,retrain requests waiting (KEDA),{},1794816328.737,0
+20,A,retrain requests waiting (KEDA),{},1794816338.737,0
+20,A,retrain requests waiting (KEDA),{},1794816348.737,0
+20,A,retrain requests waiting (KEDA),{},1794816358.737,0
+20,A,retrain requests waiting (KEDA),{},1794816368.737,0
+20,A,retrain requests waiting (KEDA),{},1794816378.737,0
+20,A,retrain requests waiting (KEDA),{},1794816388.737,0
+20,A,retrain requests waiting (KEDA),{},1794816398.737,0
+20,A,retrain requests waiting (KEDA),{},1794816408.737,0
+20,A,retrain requests waiting (KEDA),{},1794816418.737,0
+20,A,retrain requests waiting (KEDA),{},1794816428.737,0
+20,A,retrain requests waiting (KEDA),{},1794816438.737,0
+20,A,retrain requests waiting (KEDA),{},1794816448.737,0
+20,A,retrain requests waiting (KEDA),{},1794816458.737,0
+20,A,retrain requests waiting (KEDA),{},1794816468.737,0
+20,A,retrain requests waiting (KEDA),{},1794816478.737,0
+20,A,retrain requests waiting (KEDA),{},1794816488.737,0
+20,A,retrain requests waiting (KEDA),{},1794816498.737,0
+20,A,retrain requests waiting (KEDA),{},1794816508.737,0
+20,A,retrain requests waiting (KEDA),{},1794816518.737,0
+20,A,retrain requests waiting (KEDA),{},1794816528.737,0
+20,A,retrain requests waiting (KEDA),{},1794816538.737,0
+20,A,retrain requests waiting (KEDA),{},1794816548.737,0
+20,A,retrain requests waiting (KEDA),{},1794816558.737,0
+20,A,retrain requests waiting (KEDA),{},1794816568.737,0
+20,A,retrain requests waiting (KEDA),{},1794816578.737,0
+20,A,retrain requests waiting (KEDA),{},1794816588.737,0
+20,A,retrain requests waiting (KEDA),{},1794816598.737,0
+20,A,retrain requests waiting (KEDA),{},1794816608.737,0
+20,A,retrain requests waiting (KEDA),{},1794816618.737,0
+20,A,retrain requests waiting (KEDA),{},1794816628.737,0
+20,A,retrain requests waiting (KEDA),{},1794816638.737,0
+20,A,retrain requests waiting (KEDA),{},1794816648.737,0
+20,A,retrain requests waiting (KEDA),{},1794816658.737,0
+20,A,retrain requests waiting (KEDA),{},1794816668.737,0
+20,A,retrain requests waiting (KEDA),{},1794816678.737,0
+20,A,retrain requests waiting (KEDA),{},1794816688.737,0
+20,A,retrain requests waiting (KEDA),{},1794816698.737,0
+20,A,retrain requests waiting (KEDA),{},1794816708.737,0
+20,A,retrain requests waiting (KEDA),{},1794816718.737,0
+20,A,retrain requests waiting (KEDA),{},1794816728.737,0
+20,A,retrain requests waiting (KEDA),{},1794816738.737,0
+20,A,retrain requests waiting (KEDA),{},1794816748.737,0
+20,A,retrain requests waiting (KEDA),{},1794816758.737,0
+20,A,retrain requests waiting (KEDA),{},1794816768.737,0
+20,A,retrain requests waiting (KEDA),{},1794816778.737,0
+20,A,retrain requests waiting (KEDA),{},1794816788.737,0
+20,A,retrain requests waiting (KEDA),{},1794816798.737,0
+20,A,retrain requests waiting (KEDA),{},1794816808.737,0
+20,A,retrain requests waiting (KEDA),{},1794816818.737,0
+20,A,retrain requests waiting (KEDA),{},1794816828.737,0
+20,A,retrain requests waiting (KEDA),{},1794816838.737,0
+20,A,retrain requests waiting (KEDA),{},1794816848.737,0
+20,A,retrain requests waiting (KEDA),{},1794816858.737,0
+20,A,retrain requests waiting (KEDA),{},1794816868.737,0
+20,A,retrain requests waiting (KEDA),{},1794816878.737,0
+20,A,retrain requests waiting (KEDA),{},1794816888.737,0
+20,A,retrain requests waiting (KEDA),{},1794816898.737,0
+20,A,retrain requests waiting (KEDA),{},1794816908.737,0
+20,A,retrain requests waiting (KEDA),{},1794816918.737,0
+20,A,retrain requests waiting (KEDA),{},1794816928.737,0
+20,A,retrain requests waiting (KEDA),{},1794816938.737,0
+20,A,retrain requests waiting (KEDA),{},1794816948.737,0
+20,A,retrain requests waiting (KEDA),{},1794816958.737,0
+20,A,retrain requests waiting (KEDA),{},1794816968.737,0
+20,A,retrain requests waiting (KEDA),{},1794816978.737,0
+20,A,retrain requests waiting (KEDA),{},1794816988.737,0
+20,A,retrain requests waiting (KEDA),{},1794816998.737,0
+20,A,retrain requests waiting (KEDA),{},1794817008.737,0
+20,A,retrain requests waiting (KEDA),{},1794817018.737,0
+20,A,retrain requests waiting (KEDA),{},1794817028.737,0
+20,A,retrain requests waiting (KEDA),{},1794817038.737,0
+20,A,retrain requests waiting (KEDA),{},1794817048.737,0
+20,A,retrain requests waiting (KEDA),{},1794817058.737,0
+20,A,retrain requests waiting (KEDA),{},1794817068.737,1
+20,A,retrain requests waiting (KEDA),{},1794817078.737,0
+20,A,retrain requests waiting (KEDA),{},1794817088.737,0
+20,A,retrain requests waiting (KEDA),{},1794817098.737,0
+20,A,retrain requests waiting (KEDA),{},1794817108.737,0
+20,A,retrain requests waiting (KEDA),{},1794817118.737,0
+20,A,retrain requests waiting (KEDA),{},1794817128.737,0
+20,A,retrain requests waiting (KEDA),{},1794817138.737,0
+20,A,retrain requests waiting (KEDA),{},1794817148.737,0
+20,A,retrain requests waiting (KEDA),{},1794817158.737,0
+20,A,retrain requests waiting (KEDA),{},1794817168.737,0
+20,A,retrain requests waiting (KEDA),{},1794817178.737,0
+20,A,retrain requests waiting (KEDA),{},1794817188.737,0
+20,A,retrain requests waiting (KEDA),{},1794817198.737,0
+20,A,retrain requests waiting (KEDA),{},1794817208.737,0
+20,A,retrain requests waiting (KEDA),{},1794817218.737,0
+20,A,retrain requests waiting (KEDA),{},1794817228.737,0
+20,A,retrain requests waiting (KEDA),{},1794817238.737,0
+20,A,retrain requests waiting (KEDA),{},1794817248.737,0
+20,A,retrain requests waiting (KEDA),{},1794817258.737,0
+20,A,retrain requests waiting (KEDA),{},1794817268.737,0
+20,A,retrain requests waiting (KEDA),{},1794817278.737,0
+20,A,retrain requests waiting (KEDA),{},1794817288.737,0
+20,A,retrain requests waiting (KEDA),{},1794817298.737,0
+20,A,retrain requests waiting (KEDA),{},1794817308.737,0
+20,A,retrain requests waiting (KEDA),{},1794817318.737,0
+20,A,retrain requests waiting (KEDA),{},1794817328.737,0
+20,A,retrain requests waiting (KEDA),{},1794817338.737,0
+20,A,retrain requests waiting (KEDA),{},1794817348.737,0
+20,A,retrain requests waiting (KEDA),{},1794817358.737,0
+20,A,retrain requests waiting (KEDA),{},1794817368.737,0
+20,A,retrain requests waiting (KEDA),{},1794817378.737,0
+20,A,retrain requests waiting (KEDA),{},1794817388.737,0
+20,A,retrain requests waiting (KEDA),{},1794817398.737,0
+20,A,retrain requests waiting (KEDA),{},1794817408.737,0
+20,A,retrain requests waiting (KEDA),{},1794817418.737,0
+20,A,retrain requests waiting (KEDA),{},1794817428.737,0
+20,A,retrain requests waiting (KEDA),{},1794817438.737,0
+20,A,retrain requests waiting (KEDA),{},1794817448.737,0
+20,A,retrain requests waiting (KEDA),{},1794817458.737,0
+20,A,retrain requests waiting (KEDA),{},1794817468.737,0
+20,A,retrain requests waiting (KEDA),{},1794817478.737,0
+20,A,retrain requests waiting (KEDA),{},1794817488.737,0
+20,A,retrain requests waiting (KEDA),{},1794817498.737,0
+20,A,retrain requests waiting (KEDA),{},1794817508.737,0
+20,A,retrain requests waiting (KEDA),{},1794817518.737,0
+20,A,retrain requests waiting (KEDA),{},1794817528.737,0
+20,A,retrain requests waiting (KEDA),{},1794817538.737,0
+20,A,retrain requests waiting (KEDA),{},1794817548.737,0
+20,A,retrain requests waiting (KEDA),{},1794817558.737,0
+20,A,retrain requests waiting (KEDA),{},1794817568.737,0
+20,A,retrain requests waiting (KEDA),{},1794817578.737,0
+20,A,retrain requests waiting (KEDA),{},1794817588.737,0
+20,A,retrain requests waiting (KEDA),{},1794817598.737,0
+20,A,retrain requests waiting (KEDA),{},1794817608.737,0
+20,A,retrain requests waiting (KEDA),{},1794817618.737,0
+20,A,retrain requests waiting (KEDA),{},1794817628.737,0
+20,A,retrain requests waiting (KEDA),{},1794817638.737,0
+20,A,retrain requests waiting (KEDA),{},1794817648.737,0
+20,A,retrain requests waiting (KEDA),{},1794817658.737,0
+20,A,retrain requests waiting (KEDA),{},1794817668.737,0
+20,A,retrain requests waiting (KEDA),{},1794817678.737,0
+20,A,retrain requests waiting (KEDA),{},1794817688.737,0
+20,A,retrain requests waiting (KEDA),{},1794817698.737,0
+20,A,retrain requests waiting (KEDA),{},1794817708.737,0
+20,A,retrain requests waiting (KEDA),{},1794817718.737,0
+20,B,training Jobs running,{},1794813908.737,0
+20,B,training Jobs running,{},1794813918.737,0
+20,B,training Jobs running,{},1794813928.737,0
+20,B,training Jobs running,{},1794813938.737,1
+20,B,training Jobs running,{},1794813948.737,1
+20,B,training Jobs running,{},1794813958.737,0
+20,B,training Jobs running,{},1794813968.737,0
+20,B,training Jobs running,{},1794813978.737,1
+20,B,training Jobs running,{},1794813988.737,1
+20,B,training Jobs running,{},1794813998.737,1
+20,B,training Jobs running,{},1794814008.737,1
+20,B,training Jobs running,{},1794814018.737,1
+20,B,training Jobs running,{},1794814028.737,1
+20,B,training Jobs running,{},1794814038.737,1
+20,B,training Jobs running,{},1794814048.737,1
+20,B,training Jobs running,{},1794814058.737,1
+20,B,training Jobs running,{},1794814068.737,1
+20,B,training Jobs running,{},1794814078.737,1
+20,B,training Jobs running,{},1794814088.737,1
+20,B,training Jobs running,{},1794814098.737,1
+20,B,training Jobs running,{},1794814108.737,1
+20,B,training Jobs running,{},1794814118.737,1
+20,B,training Jobs running,{},1794814128.737,1
+20,B,training Jobs running,{},1794814138.737,1
+20,B,training Jobs running,{},1794814148.737,1
+20,B,training Jobs running,{},1794814158.737,1
+20,B,training Jobs running,{},1794814168.737,1
+20,B,training Jobs running,{},1794814178.737,1
+20,B,training Jobs running,{},1794814188.737,1
+20,B,training Jobs running,{},1794814198.737,1
+20,B,training Jobs running,{},1794814208.737,1
+20,B,training Jobs running,{},1794814218.737,1
+20,B,training Jobs running,{},1794814228.737,1
+20,B,training Jobs running,{},1794814238.737,1
+20,B,training Jobs running,{},1794814248.737,1
+20,B,training Jobs running,{},1794814258.737,1
+20,B,training Jobs running,{},1794814268.737,1
+20,B,training Jobs running,{},1794814278.737,1
+20,B,training Jobs running,{},1794814288.737,1
+20,B,training Jobs running,{},1794814298.737,1
+20,B,training Jobs running,{},1794814308.737,1
+20,B,training Jobs running,{},1794814318.737,1
+20,B,training Jobs running,{},1794814328.737,1
+20,B,training Jobs running,{},1794814338.737,1
+20,B,training Jobs running,{},1794814348.737,1
+20,B,training Jobs running,{},1794814358.737,1
+20,B,training Jobs running,{},1794814368.737,0
+20,B,training Jobs running,{},1794814378.737,0
+20,B,training Jobs running,{},1794814388.737,0
+20,B,training Jobs running,{},1794814398.737,0
+20,B,training Jobs running,{},1794814408.737,0
+20,B,training Jobs running,{},1794814418.737,0
+20,B,training Jobs running,{},1794814428.737,0
+20,B,training Jobs running,{},1794814438.737,0
+20,B,training Jobs running,{},1794814448.737,0
+20,B,training Jobs running,{},1794814458.737,0
+20,B,training Jobs running,{},1794814468.737,0
+20,B,training Jobs running,{},1794814478.737,0
+20,B,training Jobs running,{},1794814488.737,0
+20,B,training Jobs running,{},1794814498.737,0
+20,B,training Jobs running,{},1794814508.737,0
+20,B,training Jobs running,{},1794814518.737,0
+20,B,training Jobs running,{},1794814528.737,0
+20,B,training Jobs running,{},1794814538.737,0
+20,B,training Jobs running,{},1794814548.737,0
+20,B,training Jobs running,{},1794814558.737,0
+20,B,training Jobs running,{},1794814568.737,0
+20,B,training Jobs running,{},1794814578.737,0
+20,B,training Jobs running,{},1794814588.737,0
+20,B,training Jobs running,{},1794814598.737,0
+20,B,training Jobs running,{},1794814608.737,0
+20,B,training Jobs running,{},1794814618.737,0
+20,B,training Jobs running,{},1794814628.737,0
+20,B,training Jobs running,{},1794814638.737,0
+20,B,training Jobs running,{},1794814648.737,0
+20,B,training Jobs running,{},1794814658.737,0
+20,B,training Jobs running,{},1794814668.737,0
+20,B,training Jobs running,{},1794814678.737,0
+20,B,training Jobs running,{},1794814688.737,0
+20,B,training Jobs running,{},1794814698.737,0
+20,B,training Jobs running,{},1794814708.737,0
+20,B,training Jobs running,{},1794814718.737,0
+20,B,training Jobs running,{},1794814728.737,0
+20,B,training Jobs running,{},1794814738.737,0
+20,B,training Jobs running,{},1794814748.737,0
+20,B,training Jobs running,{},1794814758.737,0
+20,B,training Jobs running,{},1794814768.737,0
+20,B,training Jobs running,{},1794814778.737,0
+20,B,training Jobs running,{},1794814788.737,0
+20,B,training Jobs running,{},1794814798.737,0
+20,B,training Jobs running,{},1794814808.737,0
+20,B,training Jobs running,{},1794814818.737,0
+20,B,training Jobs running,{},1794814828.737,0
+20,B,training Jobs running,{},1794814838.737,0
+20,B,training Jobs running,{},1794814848.737,0
+20,B,training Jobs running,{},1794814858.737,0
+20,B,training Jobs running,{},1794814868.737,0
+20,B,training Jobs running,{},1794814878.737,0
+20,B,training Jobs running,{},1794814888.737,0
+20,B,training Jobs running,{},1794814898.737,0
+20,B,training Jobs running,{},1794814908.737,0
+20,B,training Jobs running,{},1794814918.737,0
+20,B,training Jobs running,{},1794814928.737,0
+20,B,training Jobs running,{},1794814938.737,0
+20,B,training Jobs running,{},1794814948.737,0
+20,B,training Jobs running,{},1794814958.737,0
+20,B,training Jobs running,{},1794814968.737,0
+20,B,training Jobs running,{},1794814978.737,0
+20,B,training Jobs running,{},1794814988.737,0
+20,B,training Jobs running,{},1794814998.737,0
+20,B,training Jobs running,{},1794815008.737,0
+20,B,training Jobs running,{},1794815018.737,0
+20,B,training Jobs running,{},1794815028.737,0
+20,B,training Jobs running,{},1794815038.737,0
+20,B,training Jobs running,{},1794815048.737,0
+20,B,training Jobs running,{},1794815058.737,0
+20,B,training Jobs running,{},1794815068.737,0
+20,B,training Jobs running,{},1794815078.737,0
+20,B,training Jobs running,{},1794815088.737,0
+20,B,training Jobs running,{},1794815098.737,0
+20,B,training Jobs running,{},1794815108.737,0
+20,B,training Jobs running,{},1794815118.737,0
+20,B,training Jobs running,{},1794815128.737,0
+20,B,training Jobs running,{},1794815138.737,0
+20,B,training Jobs running,{},1794815148.737,0
+20,B,training Jobs running,{},1794815158.737,0
+20,B,training Jobs running,{},1794815168.737,0
+20,B,training Jobs running,{},1794815178.737,0
+20,B,training Jobs running,{},1794815188.737,0
+20,B,training Jobs running,{},1794815198.737,0
+20,B,training Jobs running,{},1794815208.737,0
+20,B,training Jobs running,{},1794815218.737,0
+20,B,training Jobs running,{},1794815228.737,0
+20,B,training Jobs running,{},1794815238.737,0
+20,B,training Jobs running,{},1794815248.737,0
+20,B,training Jobs running,{},1794815258.737,0
+20,B,training Jobs running,{},1794815268.737,0
+20,B,training Jobs running,{},1794815278.737,0
+20,B,training Jobs running,{},1794815288.737,0
+20,B,training Jobs running,{},1794815298.737,0
+20,B,training Jobs running,{},1794815308.737,1
+20,B,training Jobs running,{},1794815318.737,1
+20,B,training Jobs running,{},1794815328.737,1
+20,B,training Jobs running,{},1794815338.737,1
+20,B,training Jobs running,{},1794815348.737,1
+20,B,training Jobs running,{},1794815358.737,1
+20,B,training Jobs running,{},1794815368.737,1
+20,B,training Jobs running,{},1794815378.737,1
+20,B,training Jobs running,{},1794815388.737,1
+20,B,training Jobs running,{},1794815398.737,1
+20,B,training Jobs running,{},1794815408.737,1
+20,B,training Jobs running,{},1794815418.737,1
+20,B,training Jobs running,{},1794815428.737,1
+20,B,training Jobs running,{},1794815438.737,1
+20,B,training Jobs running,{},1794815448.737,1
+20,B,training Jobs running,{},1794815458.737,1
+20,B,training Jobs running,{},1794815468.737,1
+20,B,training Jobs running,{},1794815478.737,1
+20,B,training Jobs running,{},1794815488.737,1
+20,B,training Jobs running,{},1794815498.737,1
+20,B,training Jobs running,{},1794815508.737,1
+20,B,training Jobs running,{},1794815518.737,1
+20,B,training Jobs running,{},1794815528.737,1
+20,B,training Jobs running,{},1794815538.737,1
+20,B,training Jobs running,{},1794815548.737,1
+20,B,training Jobs running,{},1794815558.737,1
+20,B,training Jobs running,{},1794815568.737,1
+20,B,training Jobs running,{},1794815578.737,1
+20,B,training Jobs running,{},1794815588.737,1
+20,B,training Jobs running,{},1794815598.737,1
+20,B,training Jobs running,{},1794815608.737,1
+20,B,training Jobs running,{},1794815618.737,1
+20,B,training Jobs running,{},1794815628.737,1
+20,B,training Jobs running,{},1794815638.737,1
+20,B,training Jobs running,{},1794815648.737,1
+20,B,training Jobs running,{},1794815658.737,1
+20,B,training Jobs running,{},1794815668.737,1
+20,B,training Jobs running,{},1794815678.737,1
+20,B,training Jobs running,{},1794815688.737,1
+20,B,training Jobs running,{},1794815698.737,1
+20,B,training Jobs running,{},1794815708.737,1
+20,B,training Jobs running,{},1794815718.737,1
+20,B,training Jobs running,{},1794815728.737,0
+20,B,training Jobs running,{},1794815738.737,0
+20,B,training Jobs running,{},1794815748.737,0
+20,B,training Jobs running,{},1794815758.737,0
+20,B,training Jobs running,{},1794815768.737,0
+20,B,training Jobs running,{},1794815778.737,0
+20,B,training Jobs running,{},1794815788.737,0
+20,B,training Jobs running,{},1794815798.737,0
+20,B,training Jobs running,{},1794815808.737,0
+20,B,training Jobs running,{},1794815818.737,0
+20,B,training Jobs running,{},1794815828.737,0
+20,B,training Jobs running,{},1794815838.737,0
+20,B,training Jobs running,{},1794815848.737,0
+20,B,training Jobs running,{},1794815858.737,0
+20,B,training Jobs running,{},1794815868.737,0
+20,B,training Jobs running,{},1794815878.737,0
+20,B,training Jobs running,{},1794815888.737,0
+20,B,training Jobs running,{},1794815898.737,0
+20,B,training Jobs running,{},1794815908.737,0
+20,B,training Jobs running,{},1794815918.737,0
+20,B,training Jobs running,{},1794815928.737,0
+20,B,training Jobs running,{},1794815938.737,0
+20,B,training Jobs running,{},1794815948.737,0
+20,B,training Jobs running,{},1794815958.737,0
+20,B,training Jobs running,{},1794815968.737,0
+20,B,training Jobs running,{},1794815978.737,0
+20,B,training Jobs running,{},1794815988.737,0
+20,B,training Jobs running,{},1794815998.737,0
+20,B,training Jobs running,{},1794816008.737,0
+20,B,training Jobs running,{},1794816018.737,0
+20,B,training Jobs running,{},1794816028.737,0
+20,B,training Jobs running,{},1794816038.737,0
+20,B,training Jobs running,{},1794816048.737,0
+20,B,training Jobs running,{},1794816058.737,0
+20,B,training Jobs running,{},1794816068.737,0
+20,B,training Jobs running,{},1794816078.737,0
+20,B,training Jobs running,{},1794816088.737,0
+20,B,training Jobs running,{},1794816098.737,0
+20,B,training Jobs running,{},1794816108.737,0
+20,B,training Jobs running,{},1794816118.737,0
+20,B,training Jobs running,{},1794816128.737,0
+20,B,training Jobs running,{},1794816138.737,0
+20,B,training Jobs running,{},1794816148.737,0
+20,B,training Jobs running,{},1794816158.737,0
+20,B,training Jobs running,{},1794816168.737,0
+20,B,training Jobs running,{},1794816178.737,0
+20,B,training Jobs running,{},1794816188.737,0
+20,B,training Jobs running,{},1794816198.737,0
+20,B,training Jobs running,{},1794816208.737,0
+20,B,training Jobs running,{},1794816218.737,0
+20,B,training Jobs running,{},1794816228.737,0
+20,B,training Jobs running,{},1794816238.737,0
+20,B,training Jobs running,{},1794816248.737,0
+20,B,training Jobs running,{},1794816258.737,1
+20,B,training Jobs running,{},1794816268.737,1
+20,B,training Jobs running,{},1794816278.737,1
+20,B,training Jobs running,{},1794816288.737,1
+20,B,training Jobs running,{},1794816298.737,1
+20,B,training Jobs running,{},1794816308.737,1
+20,B,training Jobs running,{},1794816318.737,1
+20,B,training Jobs running,{},1794816328.737,1
+20,B,training Jobs running,{},1794816338.737,1
+20,B,training Jobs running,{},1794816348.737,1
+20,B,training Jobs running,{},1794816358.737,1
+20,B,training Jobs running,{},1794816368.737,1
+20,B,training Jobs running,{},1794816378.737,1
+20,B,training Jobs running,{},1794816388.737,1
+20,B,training Jobs running,{},1794816398.737,1
+20,B,training Jobs running,{},1794816408.737,1
+20,B,training Jobs running,{},1794816418.737,1
+20,B,training Jobs running,{},1794816428.737,1
+20,B,training Jobs running,{},1794816438.737,1
+20,B,training Jobs running,{},1794816448.737,1
+20,B,training Jobs running,{},1794816458.737,1
+20,B,training Jobs running,{},1794816468.737,1
+20,B,training Jobs running,{},1794816478.737,1
+20,B,training Jobs running,{},1794816488.737,1
+20,B,training Jobs running,{},1794816498.737,1
+20,B,training Jobs running,{},1794816508.737,1
+20,B,training Jobs running,{},1794816518.737,1
+20,B,training Jobs running,{},1794816528.737,1
+20,B,training Jobs running,{},1794816538.737,1
+20,B,training Jobs running,{},1794816548.737,1
+20,B,training Jobs running,{},1794816558.737,1
+20,B,training Jobs running,{},1794816568.737,1
+20,B,training Jobs running,{},1794816578.737,1
+20,B,training Jobs running,{},1794816588.737,1
+20,B,training Jobs running,{},1794816598.737,1
+20,B,training Jobs running,{},1794816608.737,1
+20,B,training Jobs running,{},1794816618.737,1
+20,B,training Jobs running,{},1794816628.737,1
+20,B,training Jobs running,{},1794816638.737,1
+20,B,training Jobs running,{},1794816648.737,0
+20,B,training Jobs running,{},1794816658.737,0
+20,B,training Jobs running,{},1794816668.737,0
+20,B,training Jobs running,{},1794816678.737,0
+20,B,training Jobs running,{},1794816688.737,0
+20,B,training Jobs running,{},1794816698.737,0
+20,B,training Jobs running,{},1794816708.737,0
+20,B,training Jobs running,{},1794816718.737,0
+20,B,training Jobs running,{},1794816728.737,0
+20,B,training Jobs running,{},1794816738.737,0
+20,B,training Jobs running,{},1794816748.737,0
+20,B,training Jobs running,{},1794816758.737,0
+20,B,training Jobs running,{},1794816768.737,0
+20,B,training Jobs running,{},1794816778.737,0
+20,B,training Jobs running,{},1794816788.737,0
+20,B,training Jobs running,{},1794816798.737,0
+20,B,training Jobs running,{},1794816808.737,0
+20,B,training Jobs running,{},1794816818.737,0
+20,B,training Jobs running,{},1794816828.737,0
+20,B,training Jobs running,{},1794816838.737,0
+20,B,training Jobs running,{},1794816848.737,0
+20,B,training Jobs running,{},1794816858.737,0
+20,B,training Jobs running,{},1794816868.737,0
+20,B,training Jobs running,{},1794816878.737,0
+20,B,training Jobs running,{},1794816888.737,0
+20,B,training Jobs running,{},1794816898.737,0
+20,B,training Jobs running,{},1794816908.737,0
+20,B,training Jobs running,{},1794816918.737,0
+20,B,training Jobs running,{},1794816928.737,0
+20,B,training Jobs running,{},1794816938.737,0
+20,B,training Jobs running,{},1794816948.737,0
+20,B,training Jobs running,{},1794816958.737,0
+20,B,training Jobs running,{},1794816968.737,0
+20,B,training Jobs running,{},1794816978.737,0
+20,B,training Jobs running,{},1794816988.737,0
+20,B,training Jobs running,{},1794816998.737,0
+20,B,training Jobs running,{},1794817008.737,0
+20,B,training Jobs running,{},1794817018.737,0
+20,B,training Jobs running,{},1794817028.737,0
+20,B,training Jobs running,{},1794817038.737,0
+20,B,training Jobs running,{},1794817048.737,0
+20,B,training Jobs running,{},1794817058.737,0
+20,B,training Jobs running,{},1794817068.737,0
+20,B,training Jobs running,{},1794817078.737,1
+20,B,training Jobs running,{},1794817088.737,1
+20,B,training Jobs running,{},1794817098.737,1
+20,B,training Jobs running,{},1794817108.737,1
+20,B,training Jobs running,{},1794817118.737,1
+20,B,training Jobs running,{},1794817128.737,1
+20,B,training Jobs running,{},1794817138.737,1
+20,B,training Jobs running,{},1794817148.737,1
+20,B,training Jobs running,{},1794817158.737,1
+20,B,training Jobs running,{},1794817168.737,1
+20,B,training Jobs running,{},1794817178.737,1
+20,B,training Jobs running,{},1794817188.737,1
+20,B,training Jobs running,{},1794817198.737,1
+20,B,training Jobs running,{},1794817208.737,1
+20,B,training Jobs running,{},1794817218.737,1
+20,B,training Jobs running,{},1794817228.737,1
+20,B,training Jobs running,{},1794817238.737,1
+20,B,training Jobs running,{},1794817248.737,1
+20,B,training Jobs running,{},1794817258.737,1
+20,B,training Jobs running,{},1794817268.737,1
+20,B,training Jobs running,{},1794817278.737,1
+20,B,training Jobs running,{},1794817288.737,1
+20,B,training Jobs running,{},1794817298.737,1
+20,B,training Jobs running,{},1794817308.737,1
+20,B,training Jobs running,{},1794817318.737,1
+20,B,training Jobs running,{},1794817328.737,1
+20,B,training Jobs running,{},1794817338.737,1
+20,B,training Jobs running,{},1794817348.737,1
+20,B,training Jobs running,{},1794817358.737,1
+20,B,training Jobs running,{},1794817368.737,1
+20,B,training Jobs running,{},1794817378.737,1
+20,B,training Jobs running,{},1794817388.737,1
+20,B,training Jobs running,{},1794817398.737,1
+20,B,training Jobs running,{},1794817408.737,1
+20,B,training Jobs running,{},1794817418.737,1
+20,B,training Jobs running,{},1794817428.737,1
+20,B,training Jobs running,{},1794817438.737,1
+20,B,training Jobs running,{},1794817448.737,1
+20,B,training Jobs running,{},1794817458.737,0
+20,B,training Jobs running,{},1794817468.737,0
+20,B,training Jobs running,{},1794817478.737,0
+20,B,training Jobs running,{},1794817488.737,0
+20,B,training Jobs running,{},1794817498.737,0
+20,B,training Jobs running,{},1794817508.737,0
+20,B,training Jobs running,{},1794817518.737,0
+20,B,training Jobs running,{},1794817528.737,0
+20,B,training Jobs running,{},1794817538.737,0
+20,B,training Jobs running,{},1794817548.737,0
+20,B,training Jobs running,{},1794817558.737,0
+20,B,training Jobs running,{},1794817568.737,0
+20,B,training Jobs running,{},1794817578.737,0
+20,B,training Jobs running,{},1794817588.737,0
+20,B,training Jobs running,{},1794817598.737,0
+20,B,training Jobs running,{},1794817608.737,0
+20,B,training Jobs running,{},1794817618.737,0
+20,B,training Jobs running,{},1794817628.737,0
+20,B,training Jobs running,{},1794817638.737,0
+20,B,training Jobs running,{},1794817648.737,0
+20,B,training Jobs running,{},1794817658.737,0
+20,B,training Jobs running,{},1794817668.737,0
+20,B,training Jobs running,{},1794817678.737,0
+20,B,training Jobs running,{},1794817688.737,0
+20,B,training Jobs running,{},1794817698.737,0
+20,B,training Jobs running,{},1794817708.737,0
+20,B,training Jobs running,{},1794817718.737,1

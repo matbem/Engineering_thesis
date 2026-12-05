@@ -1,0 +1,3 @@
+panel_id,ref,legend,series,t,value
+2,A,{{namespace}},"{""namespace"": ""models""}",1794230790.804,2693.25
+2,A,{{namespace}},"{""namespace"": ""pipeline""}",1794230790.804,5780

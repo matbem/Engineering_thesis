@@ -4,7 +4,10 @@ The driver replays each block against the URLs from GET /targets and posts per-i
 POST /block_done the monitor compares champion and candidate on that same block (paired McNemar exact
 test + p95 latency SLO), then publishes a retrain message if the serving model has fallen behind.
 
-All state is in MinIO (monitor_state.json, monitor/records/), so a restart loses nothing.
+Which model is champion / candidate comes from the MLflow Model Registry (registry.py); a registry error fails the
+request, it never reads as "no champion". Each promote / rollback is tagged on the candidate's model version and
+logged as a run in the eurosat-decisions experiment. The monitor's own working state is in MinIO, bucket
+STATE_BUCKET: <REGISTERED_MODEL>/monitor_state.json and <REGISTERED_MODEL>/records/, so a restart loses nothing.
 """
 import json
 import math
@@ -22,16 +25,16 @@ from fastapi import FastAPI
 from prometheus_client import Gauge, make_asgi_app
 
 import compare_and_deploy as cd
+import registry
 
-MODEL_BUCKET = os.getenv("MODEL_BUCKET", "models")
-MODEL_PREFIX = os.getenv("MODEL_PREFIX", "eurosat")
+STATE_BUCKET = os.getenv("STATE_BUCKET", "monitor")
 RETRAIN_QUEUE = os.getenv("RETRAIN_QUEUE", "eurosat-retrain")
 TAU = float(os.getenv("TAU", "0.85"))  # retrain below this live accuracy
 DELTA = float(os.getenv("DELTA", "0.05"))  # ... or this far below the baseline
 ALPHA = float(os.getenv("ALPHA", "0.05"))
 SLO_P95_MS = float(os.getenv("SLO_P95_MS", "2000"))    #consider if nor get rid of it
-STATE_KEY = f"{MODEL_PREFIX}/monitor_state.json"
-RECORDS_PREFIX = f"{MODEL_PREFIX}/monitor/records"
+STATE_KEY = f"{registry.NAME}/monitor_state.json"
+RECORDS_PREFIX = f"{registry.NAME}/records"
 
 s3 = boto3.client("s3", endpoint_url=os.getenv("S3_ENDPOINT"), config=Config(s3={"addressing_style": "path"}))
 lock = threading.Lock()
@@ -41,6 +44,32 @@ live_p95 = Gauge("live_p95_latency_ms", "p95 warm request latency on a block", [
 live_confidence = Gauge("live_mean_confidence", "Mean max-softmax on a block; observation only", ["role", "block"])
 decision_gauge = Gauge("decision", "1 promoted, 0 rejected", ["block"])
 retrain_gauge = Gauge("retrain_requested", "1 if this block triggered a retrain message", ["block"])
+mcnemar_b = Gauge("mcnemar_b", "Discordant pairs: candidate right, champion wrong", ["block"])
+mcnemar_c = Gauge("mcnemar_c", "Discordant pairs: champion right, candidate wrong", ["block"])
+mcnemar_p = Gauge("mcnemar_p", "Exact McNemar p-value of the decision on this block", ["block"])
+drift_t = Gauge("drift_t", "Drift strength t of the block (driver, data/eurosat/manifest.json)", ["block", "kind"])
+
+
+def drift_series(drift):
+    """{"kind": "season", "t": 0.75, "base": {"kind": "haze", "t": 0.8}} -> [("season", 0.75), ("haze", 0.8)]."""
+    out = []
+    while drift:
+        out.append((drift["kind"], float(drift.get("t", 0.0))))
+        drift = drift.get("base")
+    return out
+
+
+def export_block(block, result):
+    """Gauges of one block from its stored result: used live and to restore the gauges after a restart."""
+    decision = result.get("decision")
+    if decision:
+        decision_gauge.labels(block).set(int(decision["promoted"]))
+        mcnemar_b.labels(block).set(decision["b"])
+        mcnemar_c.labels(block).set(decision["c"])
+        mcnemar_p.labels(block).set(decision["p"])
+    retrain_gauge.labels(block).set(int(result.get("retrain") is not None))
+    for kind, t in drift_series(result.get("drift")):
+        drift_t.labels(block, kind).set(t)
 
 
 @asynccontextmanager
@@ -50,6 +79,11 @@ async def lifespan(_):
         conn = pika.BlockingConnection(pika.URLParameters(os.environ["AMQP_URL"]))
         conn.channel().queue_declare(RETRAIN_QUEUE, durable=True)
         conn.close()
+    try:  # a restarted monitor shows the per-block gauges of the run again (Grafana CT/CD dashboard)
+        for block, result in load_state()["blocks"].items():
+            export_block(block, result)
+    except Exception as e:  # noqa: BLE001 - observability only
+        log("restore_gauges_failed", error=repr(e))
     yield
 
 
@@ -65,18 +99,18 @@ def load_state():
     """baseline: live accuracy of the champion on the first block after its promotion.
     retrain_pending: block of a published message whose model has not been deployed yet."""
     try:
-        return json.loads(s3.get_object(Bucket=MODEL_BUCKET, Key=STATE_KEY)["Body"].read())
+        return json.loads(s3.get_object(Bucket=STATE_BUCKET, Key=STATE_KEY)["Body"].read())
     except s3.exceptions.NoSuchKey:
         return {"baseline": None, "retrain_pending": None, "blocks": {}}
 
 
 def save_state(state):
-    s3.put_object(Bucket=MODEL_BUCKET, Key=STATE_KEY, Body=json.dumps(state).encode())
+    s3.put_object(Bucket=STATE_BUCKET, Key=STATE_KEY, Body=json.dumps(state).encode())
 
 
 def read_models(state):
-    champ = cd.read_champion(s3, MODEL_BUCKET, MODEL_PREFIX)
-    cand = cd.read_candidate(s3, MODEL_BUCKET, MODEL_PREFIX)
+    champ = registry.read_champion()
+    cand = registry.read_candidate()
     if state["retrain_pending"] in [m["block"] for m in (champ, cand) if m]:
         state["retrain_pending"] = None
     return champ, cand
@@ -94,10 +128,10 @@ def mcnemar_exact(b, c):
 def load_records(block):
     """{role: {idx: record}}. Keyed by idx, so a retried batch cannot count twice."""
     out = {}
-    pages = s3.get_paginator("list_objects_v2").paginate(Bucket=MODEL_BUCKET, Prefix=f"{RECORDS_PREFIX}/{block}/")
+    pages = s3.get_paginator("list_objects_v2").paginate(Bucket=STATE_BUCKET, Prefix=f"{RECORDS_PREFIX}/{block}/")
     for page in pages:
         for obj in page.get("Contents", []):
-            for r in json.loads(s3.get_object(Bucket=MODEL_BUCKET, Key=obj["Key"])["Body"].read()):
+            for r in json.loads(s3.get_object(Bucket=STATE_BUCKET, Key=obj["Key"])["Body"].read()):
                 out.setdefault(r["role"], {})[r["idx"]] = r
     return out
 
@@ -178,11 +212,11 @@ def targets():
 def records(batch: dict):
     """{"block": ..., "seq": ..., "records": [...]}: one object per batch, so a retry overwrites it."""
     key = f"{RECORDS_PREFIX}/{batch['block']}/{batch['seq']}.json"
-    s3.put_object(Bucket=MODEL_BUCKET, Key=key, Body=json.dumps(batch["records"]).encode())
+    s3.put_object(Bucket=STATE_BUCKET, Key=key, Body=json.dumps(batch["records"]).encode())
     return {"stored": len(batch["records"])}
 
 
-def decide(state, block, cand, champ_stats, champ_rows, cand_rows):
+def decide(state, block, champ, cand, champ_stats, champ_rows, cand_rows):
     """Paired comparison of the candidate trained on an earlier block, on this block."""
     stats = summarize(cand_rows)
     pair = compare(champ_rows, cand_rows)
@@ -191,13 +225,14 @@ def decide(state, block, cand, champ_stats, champ_rows, cand_rows):
     details = dict(evaluated_on=block, candidate_acc=stats["accuracy"], champion_acc=champ_stats["accuracy"],
                    candidate_p95_ms=stats["p95_ms"], candidate_mean_confidence=stats["mean_confidence"], **pair)
     if promoted:
-        cd.promote(s3, MODEL_BUCKET, MODEL_PREFIX, cand, **details)
+        cd.promote(cand, **details)
         state["baseline"] = None  # re-measured on the first block the new champion serves
     else:
-        cd.rollback(s3, MODEL_BUCKET, MODEL_PREFIX, cand, **details)
-    decision_gauge.labels(block).set(int(promoted))
+        cd.rollback(cand, **details)
+    registry.log_decision(cand, champ, promoted, **details)
     export_stats("candidate", block, stats)
-    return {**details, "promoted": promoted, "candidate": cand["block"]}
+    return {**details, "promoted": promoted, "candidate": cand["block"], "candidate_version": cand["version"],
+            "champion_version": champ["version"]}
 
 
 def retrain_reason(acc, baseline):
@@ -216,7 +251,7 @@ def block_done(req: dict):
         if block in state["blocks"]:  # driver retry
             return state["blocks"][block]
         champ, cand = read_models(state)
-        result = {"block": block, "decision": None, "retrain": None}
+        result = {"block": block, "decision": None, "retrain": None, "drift": req.get("drift")}
 
         if champ is None:
             if not state["retrain_pending"]:
@@ -237,7 +272,7 @@ def block_done(req: dict):
                 state["baseline"] = stats["accuracy"]
             evaluated = cand is not None and cand["block"] != block and bool(cand_rows)
             if evaluated:
-                result["decision"] = decide(state, block, cand, stats, champ_rows, cand_rows)
+                result["decision"] = decide(state, block, champ, cand, stats, champ_rows, cand_rows)
                 cand = None
                 if result["decision"]["promoted"]:  # the old champion's score says nothing any more
                     serving_acc = result["decision"]["candidate_acc"]
@@ -248,7 +283,7 @@ def block_done(req: dict):
                 state["retrain_pending"] = Path(block_key).stem
                 result["retrain"] = reason
 
-        retrain_gauge.labels(block).set(int(result["retrain"] is not None))
+        export_block(block, result)
         state["blocks"][block] = result
         save_state(state)
         log("block_done", **result)
