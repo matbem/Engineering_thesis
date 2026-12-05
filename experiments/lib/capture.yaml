@@ -1,4 +1,4 @@
-# Grafana panels captured per experiment by experiments/lib/capture.py (plan-campaign CP9.4).
+# Grafana panels captured per experiment by experiments/lib/capture.py.
 # experiment (run.json "experiment", = the experiment directory) -> panels. uid/panel_id are fixed in the dashboard
 # ConfigMaps (manifests/platform/monitoring/*-dashboard.yaml). name = file stem of <run>/grafana/<name>.png|csv.
 defaults: {width: 1800, height: 600}
@@ -29,17 +29,17 @@ resize_common: &resize
   - {uid: eurosat-pipeline, panel_id: 12, name: trainer_memory}
 
 experiments:
-  x1:   # E1 serving cold start
+  x1:   # serving cold start
     - {uid: thesis-serving, panel_id: 6, name: serving_cold_start_table, width: 1200, height: 900}
     - *serving
-  x2:   # E2 training cold start
+  x2:   # training cold start
     - {uid: eurosat-pipeline, panel_id: 101, name: training_cold_start_per_pod, width: 1800, height: 900}
     - {uid: eurosat-pipeline, panel_id: 102, name: training_startup_share, width: 600, height: 300}
     - {uid: eurosat-pipeline, panel_id: 21, name: training_jobs_table, width: 1800, height: 900}
-  x3b:  # E3b staircase: rate, pods, p95 (+ the rest of the serving row)
+  x3b:  # rate staircase: rate, pods, p95 (+ the rest of the serving row)
     - *serving
     - *resources
-  x4:   # E5 CT/CD loop: accuracy and decisions per block
+  x4:   # CT/CD loop: accuracy and decisions per block
     - {uid: thesis-ctcd, panel_id: 1, name: ctcd_live_accuracy}
     - {uid: thesis-ctcd, panel_id: 2, name: ctcd_confidence}
     - {uid: thesis-ctcd, panel_id: 3, name: ctcd_drift}
@@ -48,6 +48,6 @@ experiments:
     - {uid: eurosat-pipeline, panel_id: 101, name: training_cold_start_per_pod, width: 1800, height: 900}
     - {uid: thesis-serving, panel_id: 1, name: serving_pods_by_phase}
     - *resources
-  x7:   # E8 controller vs static sizing
+  x7:   # controller vs static sizing
     - *resize
     - *resources

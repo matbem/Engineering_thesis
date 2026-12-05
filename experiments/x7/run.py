@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Training: controller vs static sizing on full Jobs with SKIP_DEPLOY=1 (plan-vertical-resize X7).
+"""x7: resize controller vs static sizing on full Jobs with SKIP_DEPLOY=1.
 
 Conditions: S2, S3 (fixed 2 / 3 cores), Smax (fixed VRESIZE_CPU_MAX cores), C1, C2 (controller from 1 / 2 cores).
 
@@ -39,7 +39,7 @@ def used_core_seconds(pod, t_end, duration_s):
 
 
 def run(a):
-    """Controller vs static sizing on full Jobs (plan-vertical-resize X7). C* need vresizer in VRESIZE_MODE=step.
+    """Controller vs static sizing on full Jobs. C* need vresizer in VRESIZE_MODE=step.
     Conditions are interleaved per repetition; SKIP_DEPLOY=1 keeps the lineage and the ISVC untouched."""
     core, batch, custom = kube()
     table = x7_conditions(a)
@@ -110,7 +110,7 @@ def add_args(p):
     p.add_argument("--conditions", default="S2,S3,Smax,C1,C2")
     p.add_argument("--reps", type=int, default=5)
     p.add_argument("--cpu-max", type=int, default=int(versions()["VRESIZE_CPU_MAX"]),
-                   help="static S-max; default VRESIZE_CPU_MAX from versions.env (X5)")
+                   help="static S-max; default VRESIZE_CPU_MAX from versions.env")
 
 
 if __name__ == "__main__":

@@ -3,8 +3,8 @@
 # Trigger = saturation (usage / CPU limit), not CFS throttling: with TORCH_THREADS=auto the trainer runs exactly
 # as many threads as it has cores, so it is rarely throttled (0.05-0.14 at 1-2 cores) while using ~100% of its
 # limit. A throttle threshold would never fire; saturation says "uses everything it may", and the hill-climbing
-# check in vresizer decides whether one more core actually helps (docs/spikes.md, VR4).
-# cAdvisor reports only pod cgroups on this cluster (cri-dockerd, cgroup v2: docs/spikes.md VR0.3), so the
+# check in vresizer decides whether one more core actually helps.
+# cAdvisor reports only pod cgroups on this cluster (cri-dockerd, cgroup v2), so the
 # cAdvisor series are selected with container="". The trainer pod has one container and is Guaranteed, so the
 # pod quota equals the container limit.
 apiVersion: monitoring.coreos.com/v1
@@ -22,7 +22,7 @@ spec:
             / sum by (namespace, pod) (rate(container_cpu_cfs_periods_total{namespace="pipeline",pod=~"eurosat-train-.*",container=""}[1m]))
         # 2 m, not 1 m: cAdvisor stamps samples every 12-17 s (housekeeping) and they arrive up to ~15 s late, so at
         # evaluation time a 1 m window often holds 3 samples and rate() reads a steady 1.0 core as 0.75-0.85; the
-        # alert then flapped Pending -> inactive and never fired (docs/spikes.md, VR4).
+        # alert then flaps Pending -> inactive and never fires.
         - record: trainer:cpu_saturation:rate2m
           expr: |
             sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace="pipeline",pod=~"eurosat-train-.*",container=""}[2m]))
@@ -30,9 +30,8 @@ spec:
         # The trainer's own throughput; the controller's benefit check (hill climbing) compares it across steps.
         - record: trainer:images_per_second:rate1m
           expr: sum by (namespace, pod) (rate(eurosat_train_images_total[1m]))
-        # Smoothed, no hold (changed after the 2026-11-08 rehearsal): the raw ratio sits at ~1.0 but dips to ~0.83
-        # for one evaluation now and then (epoch boundaries, late cAdvisor samples); each dip reset `for: 30s`, so
-        # steps came ~5 min apart and a 7-10 min Job never reached max/plateau. The pacing is vresizer's job:
+        # Smoothed, no hold: the raw ratio sits at ~1.0 but dips to ~0.83 for one evaluation now and then (epoch
+        # boundaries, late cAdvisor samples); with a `for:` hold each dip resets the timer and steps come minutes apart. The pacing is vresizer's job:
         # COOLDOWN_S (120 s) between steps and the hill-climbing gain check before every further step.
         - alert: TrainerCpuStarved
           expr: |

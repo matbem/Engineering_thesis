@@ -13,8 +13,6 @@ from contextlib import contextmanager
 from prometheus_client import Counter, Gauge, start_http_server
 
 PORT = int(os.getenv("METRICS_PORT", "8000"))
-# Keep /metrics up after the last update: the last phase ends in the Job's final seconds, so without
-# this wait the last 10 s scrape could miss it. Adds this much to Job duration.
 LINGER_SECONDS = int(os.getenv("METRICS_LINGER_SECONDS", "15"))
 PHASES = ("load_data", "train", "export", "evaluate", "upload", "deploy")
 
@@ -32,8 +30,6 @@ _speed = Gauge("eurosat_train_images_per_second", "Training speed in the current
 _published = Gauge("eurosat_message_published_timestamp", "Epoch seconds the retrain message was published "
                    "(message field t_published); start of the training cold start", ["block"])
 _test_accuracy = Gauge("eurosat_test_accuracy", "Candidate accuracy on the static test set (reporting only)", ["block"])
-# The speed gauge above is an epoch-cumulative mean and lags minutes behind a resize. Controllers use
-# rate(eurosat_train_images_total[1m]) instead (plan-vertical-resize VR2.4).
 _images = Counter("eurosat_train_images", "Training images processed", ["block"])
 _threads = Gauge("eurosat_train_threads", "torch intra-op threads in use", ["block"])
 _quota = Gauge("eurosat_cpu_quota_cores", "Whole cores allowed by the cgroup CPU quota", ["block"])

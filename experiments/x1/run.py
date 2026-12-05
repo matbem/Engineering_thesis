@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""X1 (E1): serving cold start, one run with all three levels interleaved per repetition.
+"""x1: serving cold start, one run with all three levels interleaved per repetition.
 
   L1  cold request after scale-to-zero, predictor image evicted first (image pull)
   L2  cold request after scale-to-zero, image cached

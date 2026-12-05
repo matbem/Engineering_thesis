@@ -41,7 +41,7 @@ def transitions(pod):
                 f"{c.reason or ''}: {c.message or ''} @{c.last_transition_time}"
     if pod.metadata.deletion_timestamp:  # scale-down: the pod leaves the endpoints here, long before "deleted"
         yield "terminating", ""
-    # In-place resize (vertical-resize X6). status.resources is never updated under cri-dockerd, so it is not watched.
+    # In-place resize. status.resources is never updated under cri-dockerd, so it is not watched.
     for ctr in pod.spec.containers:
         limits = (ctr.resources and ctr.resources.limits) or {}
         if "cpu" in limits:
@@ -112,9 +112,6 @@ def main():
             return
         name, ns = pod.metadata.name, pod.metadata.namespace
         uid = pod.metadata.uid
-        # A pod first seen already finished ended before this watch started (the watch skips the initial
-        # list): KEDA's Job history cleanup deletes such pods mid-run. Its replayed transitions would be
-        # stamped with the deletion time and its log is gone, so it is ignored.
         if uid in finished_before or (uid not in seen and ev["type"] != "ADDED"
                                       and pod.status.phase in ("Succeeded", "Failed")):
             finished_before.add(uid)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Training: CPU scaling curve, fixed threads = cores, BENCH_MAX_STEPS bench Jobs (plan-vertical-resize VR1).
+"""x5: trainer CPU scaling curve, fixed threads = cores, BENCH_MAX_STEPS bench Jobs.
 
   .venv/bin/python experiments/x5/run.py [--dry]
 """
@@ -26,7 +26,7 @@ X5_COLUMNS = ["cores", "rep", "pod", "job_ok", "threads", "images_per_s", "train
 
 
 def run(a):
-    """CPU scaling curve (plan-vertical-resize VR1): fixed threads = cores, Guaranteed QoS, BENCH_MAX_STEPS steps.
+    """CPU scaling curve: fixed threads = cores, Guaranteed QoS, BENCH_MAX_STEPS steps.
     Repetitions are the outer loop, so a slow drift of the host spreads over all core counts."""
     core, batch, custom = kube()
     cores = [int(c) for c in a.cores.split(",")]

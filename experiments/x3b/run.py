@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""E3b: open-loop staircase of rates up and down, 0 -> N -> 0 pods.
+"""x3b: open-loop staircase of rates up and down, 0 -> N -> 0 pods.
 
   .venv/bin/python experiments/x3b/run.py [--dry]
 """

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""X4 (E5): end-to-end drift scenario (data/drift_schedule.yaml) through driver.py, trainer seeds back to back.
+"""x4: end-to-end drift scenario (data/drift_schedule.yaml) through driver.py, trainer seeds back to back.
 Each seed starts a new lineage (reset_pipeline.py) and gets its own result directory; the finished lineage stays
 browsable in MLflow as registered model eurosat-<run id>.
 

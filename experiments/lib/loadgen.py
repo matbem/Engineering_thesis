@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Open-loop load generator (plan-campaign CP3): Poisson arrivals, sends never wait for responses.
+"""Open-loop load generator: Poisson arrivals, sends never wait for responses.
 
 A profile is a list of segments {rate_rps, duration_s | n_requests, label, ...extra columns}. Inter-arrival
 times of each segment are drawn from random.Random(seed).expovariate(rate), so a profile + seed always gives
@@ -115,7 +115,7 @@ def poisson_check(t_send, rate):
     return achieved, p
 
 
-# --- cold flag from podwatch (CP3.4) ------------------------------------------------------------------
+# --- cold flag from podwatch -------------------------------------------------------------------------
 def ready_intervals(podevents_rows, namespace="models"):
     """[(t_ready, t_not_ready)] of every predictor pod. A pod stops counting at its first terminating /
     not_ready / deleted event (podwatch.py); a pod still Ready at the end of the file counts until +inf."""

@@ -6,7 +6,7 @@
 #            ServingRuntime + ScaledJob at localhost:5000/... (same image ID; IfNotPresent keeps L2 cached)
 #   evict    remove the image from the node's daemon (before each L1 repetition) and check it is gone
 #   Exited containers (finished Job pods, old revisions) keep an image alive: `docker rmi -f` then only drops the
-#   tag and the next "pull" takes 68 ms (rehearsal 2026-11-08). So evict removes those containers first, and setup
+#   tag and the next "pull" takes ~70 ms. So evict removes those containers first, and setup
 #   removes the older trainer/predictor versions, which share the large layers (torch) with the current ones.
 #   It also removes untagged (dangling) older builds and empties the node's build cache, which holds the same layers. The python base layers shared with
 #   running images (monitor, vresizer) stay: L1 pulls the image's own layers.
@@ -17,8 +17,6 @@ source versions.env
 node() { minikube -p thesis ssh -- "$@"; }
 REGISTRY=localhost:5000
 
-# Node-side shell: drop_image <ref>... removes the stopped containers that use each image, then the image.
-# Fails when a running container still uses it (an evict with a pod still up would measure nothing).
 DROP='drop_image() {
   for ref in "$@"; do
     id=$(docker image inspect -f "{{.Id}}" "$ref" 2>/dev/null) || continue
@@ -29,11 +27,6 @@ DROP='drop_image() {
   done
 }'
 
-# Untagged (dangling) builds: rebuilding an image under the same tag leaves the previous build behind without a tag. It
-# shares the torch / onnxruntime layers with the current image, so an L1 "pull" finds them on disk (165 ms for the
-# 1.6 GB trainer, 2026-11-15). Stopped containers of such a build are removed with it; one in use stays (reported).
-# Only local builds (no RepoDigests) go: images pulled by digest (Knative queue-proxy, grafana-image-renderer, ...) are
-# also untagged, and removing them made the next predictor pod re-pull queue-proxy behind the renderer (X2, 2026-11-16).
 PRUNE='prune_dangling() {
   for id in $(docker images -q --filter dangling=true); do
     [ -n "$(docker image inspect -f "{{join .RepoDigests \" \"}}" $id)" ] && continue

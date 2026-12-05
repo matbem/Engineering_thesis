@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Regenerates every figure and table in Results_analysis/ from the raw run directories (runs of 2026-11-16:
-x1, x2, x3b, x4, x5, x7).
+"""Regenerates every figure and table in Results_analysis/ from the raw run directories (x1, x2, x3b, x4, x5, x7).
 
 usage: .venv/bin/python Results_analysis/make_analysis.py [EXPERIMENTS_DIR]
 
-EXPERIMENTS_DIR defaults to the main checkout's experiments (runs: experiments/<xN>/results; the runs are not committed, so they are not
-present in a worktree). Outputs: figures/*.png, tables/*.csv, tables/*.md (consumed by results_analysis.md).
+EXPERIMENTS_DIR defaults to experiments/ of this repository (runs: experiments/<xN>/results).
+Outputs: figures/*.png and tables/*.csv.
 """
 import csv
 import json
@@ -25,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 FIG, TAB = HERE / "figures", HERE / "tables"
 FIG.mkdir(exist_ok=True)
 TAB.mkdir(exist_ok=True)
-EXPERIMENTS = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/home/mateusz/Enigneering_thesis/experiments")
+EXPERIMENTS = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "experiments"
 
 RUN_X1 = EXPERIMENTS / "x1/results/x1-L2-L1-L3-b1-20261116-012515"
 RUN_X2 = EXPERIMENTS / "x2/results/x2-L2-L1-20261116-142636"
@@ -33,7 +32,7 @@ RUN_X3B = EXPERIMENTS / "x3b/results/x3b-20261116-044811"
 RUN_X4 = {0: EXPERIMENTS / "x4/results/x4-seed0-20261116-082606", 1: EXPERIMENTS / "x4/results/x4-seed1-20261116-092753",
           2: EXPERIMENTS / "x4/results/x4-seed2-20261116-103017"}
 RUN_X5 = EXPERIMENTS / "x5/results/x5-20261116-070049"
-RUN_X7 = EXPERIMENTS / "x7/results/x7-20261116-022541"
+RUN_X7 = EXPERIMENTS / "x7/results/x7-20261121-181355"
 
 # Okabe-Ito (colour-blind safe); one colour per level, used everywhere
 COL = {"L1": "#D55E00", "L2": "#0072B2", "L3": "#009E73"}
@@ -48,32 +47,46 @@ plt.rcParams.update({
 
 
 # ----------------------------------------------------------------------------------------------- statistics
+CONF = 0.95  # confidence level of every interval in the tables
+
+
+def ci_mean(v, conf=CONF):
+    """Two-sided t-based confidence interval of the mean: mean ± t(1 - α/2, n - 1) · s / √n -> (low, high).
+    (nan, nan) for n < 2."""
+    from scipy.stats import t
+    v = np.asarray(v, float)
+    if len(v) < 2:
+        return float("nan"), float("nan")
+    half = t.ppf((1 + conf) / 2, len(v) - 1) * v.std(ddof=1) / np.sqrt(len(v))
+    return float(v.mean() - half), float(v.mean() + half)
+
+
+def mean_ci_cell(v, dec):
+    """'mean [low, high]' for the free-form tables."""
+    lo, hi = ci_mean(v)
+    return f"{np.mean(v):.{dec}f} [{lo:.{dec}f}, {hi:.{dec}f}]"
+
+
 def stats(v):
     v = np.asarray(v, float)
+    lo, hi = ci_mean(v)
     return dict(n=len(v), median=float(np.median(v)), mean=float(v.mean()),
                 sd=float(v.std(ddof=1)) if len(v) > 1 else 0.0, p95=float(np.percentile(v, 95)),
-                min=float(v.min()), max=float(v.max()))
+                min=float(v.min()), max=float(v.max()), ci_lo=lo, ci_hi=hi)
 
 
-def table(rows, unit, dec, path_stem, first_col="Group"):
-    """rows: [(label, values)] -> writes tables/<stem>.csv and .md, returns the markdown.
-    The median is the 50th percentile, so the two share one column."""
-    f = lambda x: f"{x:.{dec}f}"  # noqa: E731
-    header = [first_col, "n", f"mean [{unit}]", f"median (p50) [{unit}]", f"p95 [{unit}]", f"min – max [{unit}]"]
-    body, raw = [], []
+def table(rows, unit, path_stem, first_col="Group"):
+    """rows: [(label, values)] -> tables/<stem>.csv: n, mean, 95 % t interval of the mean, median, p95, sd, range."""
+    raw = []
     for label, v in rows:
         s = stats(v)
-        body.append([label, str(s["n"]), f(s["mean"]), f(s["median"]), f(s["p95"]), f"{f(s['min'])} – {f(s['max'])}"])
-        raw.append([label, s["n"], s["mean"], s["median"], s["p95"], s["sd"], s["min"], s["max"]])
+        raw.append([label, s["n"], s["mean"], s["ci_lo"], s["ci_hi"], s["median"], s["p95"], s["sd"], s["min"],
+                    s["max"]])
     with open(TAB / f"{path_stem}.csv", "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow([first_col, "n", f"mean_{unit}", f"median_p50_{unit}", f"p95_{unit}", f"sd_{unit}", f"min_{unit}",
-                    f"max_{unit}"])
+        w.writerow([first_col, "n", f"mean_{unit}", f"ci95_low_{unit}", f"ci95_high_{unit}", f"median_p50_{unit}",
+                    f"p95_{unit}", f"sd_{unit}", f"min_{unit}", f"max_{unit}"])
         w.writerows(raw)
-    md = "| " + " | ".join(header) + " |\n|" + "|".join(["---"] + ["---:"] * (len(header) - 1)) + "|\n"
-    md += "\n".join("| " + " | ".join(r) + " |" for r in body) + "\n"
-    (TAB / f"{path_stem}.md").write_text(md)
-    return md
 
 
 def read(path):
@@ -174,21 +187,26 @@ LABEL = {("L1", "cold"): "L1 cold", ("L2", "cold"): "L2 cold", ("L3", "l3_first"
 
 X1_PHASES = [("to_pod_created", "request → pod created"), ("schedule", "schedule"),
              ("init_prepare", "init prepare"), ("storage_initializer", "storage-initializer"),
-             ("image_pull", "image pull"), ("container_create", "container create"),
-             ("model_load_to_ready", "model load → Ready"), ("ready_to_response", "Ready → response")]
-PHASE_COL = ["#999999", "#444444", "#56B4E9", "#0072B2", "#E69F00", "#F0E442", "#009E73", "#CCCCCC"]
+             ("image_pull", "image pull"), ("container_to_ready", "container create → Ready"),
+             ("ready_to_response", "Ready → response")]
+PHASE_COL = ["#999999", "#444444", "#56B4E9", "#0072B2", "#E69F00", "#009E73", "#CCCCCC"]
 OTHER_POD = -0.5  # s: "Ready → response" below this means the phases belong to a pod that did not serve the request
 X1_REPS = 20  # repetitions of the x1 run (N_PROBES in experiments/lib/core.py): every group and figure has this n
 
 
 def x1_request_phases(run):
     """{level: [phases.csv row]} of the pods started by a cold request (experiments/lib/phases.py), floats;
-    an unresolved phase is None (its time sits in the phase before it)."""
+    an unresolved phase is None (its time sits in the phase before it).
+    container_to_ready = container create + model load → Ready: the container start between them is reported with
+    the ~1 s pod status resolution, so the boundary moves between the two (they correlate at about -0.9), while
+    their sum does not depend on it. An unresolved model load sits inside container create, so the sum stays exact."""
     out = defaultdict(list)
     for r in read(run / "phases.csv"):
         if r["start_kind"] == "request":
-            out[r["level"]].append(dict({k: float(r[k]) if r[k] else None for k, _ in X1_PHASES}, rep=int(r["rep"]),
-                                        total=float(r["total_s"]), unresolved=r["unresolved"]))
+            v = {k: float(r[k]) if r.get(k) else None for k, _ in X1_PHASES}
+            if r["container_create"]:
+                v["container_to_ready"] = float(r["container_create"]) + float(r["model_load_to_ready"] or 0)
+            out[r["level"]].append(dict(v, rep=int(r["rep"]), total=float(r["total_s"]), unresolved=r["unresolved"]))
     return out
 
 
@@ -201,25 +219,21 @@ def section_x1():
     if set(counts.values()) != {X1_REPS}:
         raise SystemExit(f"x1: every group must have n = {X1_REPS}, got {counts}")
     n_label = f"n = {X1_REPS} per level"
-    md = table([(LABEL[k], g[k]) for k in order], "ms", 1, "t1_x1_b1_latency")
-    md_pull = table([("L1 image pull (pull_s)", pull)], "s", 3, "t4_x1_b1_pull", "Quantity")
+    table([(LABEL[k], g[k]) for k in order], "ms", "t1_x1_b1_latency")
+    table([("L1 image pull (pull_s)", pull)], "s", "t4_x1_b1_pull", "Quantity")
 
     fig, ax = plt.subplots(figsize=(8.5, 4.8))
     ecdf(ax, [(LABEL[("L1", "cold")], g[("L1", "cold")], COL["L1"], "-"),
               (LABEL[("L2", "cold")], g[("L2", "cold")], COL["L2"], "-"),
               (LABEL[("L3", "l3_first")], g[("L3", "l3_first")], COL["L3"], "-"),
               ("warm (L1/L2/L3 pooled)", g[("L1", "warm")] + g[("L2", "warm")] + g[("L3", "warm")], "#666666", "--")])
-    ax.set_title(f"Serving cold start, batch 1: latency ECDF (x1-L2-L1-L3-b1, {n_label} and request kind)")
     savefig(fig, "01_x1_b1_latency_ecdf.png")
 
     fig, ax = plt.subplots(figsize=(9.5, 4.8))
     box(ax, [(LABEL[k], g[k], COL[k[0]]) for k in order])
-    ax.set_title(f"Serving cold start, batch 1: latency by level and request kind (log scale, {n_label} and kind)\n"
-                 "box = interquartile range, line = median, whiskers = min – max", fontsize=10.5)
     savefig(fig, "02_x1_b1_latency_box.png")
 
     ph = x1_request_phases(RUN_X1)
-    md_ph = {}
     for lv in ("L1", "L2"):
         # Every cold request must have its phases, attributed to the pod that served it (phases.py): fail rather
         # than draw a figure with fewer than X1_REPS requests.
@@ -227,9 +241,9 @@ def section_x1():
         if other or len(ph[lv]) != X1_REPS:
             raise SystemExit(f"x1 {lv}: {len(ph[lv])} cold requests in phases.csv (expected {X1_REPS}); "
                              f"reps {other} have Ready → response < {OTHER_POD} s: rerun experiments/lib/phases.py")
-        md_ph[lv] = table([(n, [r[k] for r in ph[lv] if r[k] is not None]) for k, n in X1_PHASES] +
+        table([(n, [r[k] for r in ph[lv] if r[k] is not None]) for k, n in X1_PHASES] +
                           [("total (client latency)", [r["total"] for r in ph[lv]])],
-                          "s", 3, f"t2_x1_b1_cold_phases_{lv.lower()}", "Phase")
+                          "s", f"t2_x1_b1_cold_phases_{lv.lower()}", "Phase")
     fig, ax = plt.subplots(figsize=(8.5, 3.6))
     levels = ["L1", "L2"]
     bar_label = {lv: f"{lv} cold (n={len(ph[lv])})" for lv in levels}
@@ -240,7 +254,6 @@ def section_x1():
     ax.invert_yaxis()
     ax.set_xlim(0, max(tot) * 1.14)
     ax.set_xlabel("seconds from request sent (mean per phase)")
-    ax.set_title(f"Serving cold start, batch 1: mean phase breakdown of the cold request ({n_label})")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=4, fontsize=8)
     ax.grid(axis="y", visible=False)
     savefig(fig, "03_x1_b1_cold_phases.png")
@@ -248,8 +261,6 @@ def section_x1():
     fig, ax = plt.subplots(figsize=(11, 4.8))
     phase_boxes(ax, X1_PHASES, {lv: {k: [r[k] for r in ph[lv] if r[k] is not None] for k, _ in X1_PHASES}
                                 for lv in levels}, n={lv: len(ph[lv]) for lv in levels})
-    ax.set_title("Serving cold start, batch 1: phases of the cold request by level\n"
-                 "box = interquartile range, line = median, whiskers = min – max", fontsize=10.5)
     savefig(fig, "24_x1_b1_cold_phases_box.png")
 
     l1c, l2c = np.median(g[("L1", "cold")]), np.median(g[("L2", "cold")])
@@ -264,11 +275,9 @@ def section_x1():
         ax.annotate(f"{v:.0f} ms", (v + 50, y), va="center", fontsize=9)
     ax.set_xlim(0, max(l1c, l2c + pm) * 1.16)
     ax.set_xlabel("median latency [ms]")
-    ax.set_title(f"Serving, batch 1: the L1 – L2 gap against the measured image pull (medians, {n_label})")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), fontsize=8.5)
     ax.grid(axis="y", visible=False)
     savefig(fig, "06_x1_b1_pull_explains_gap.png")
-    return md, md_ph, md_pull
 
 
 # ----------------------------------------------------------------------------------------------- training x2
@@ -289,20 +298,20 @@ def section_x2():
     (x2.csv), the per-rep decomposition from phases.csv (pod events + telemetry)."""
     levels = ["L1", "L2"]
     data = {lv: [r for r in read(RUN_X2 / "x2.csv") if r["level"] == lv] for lv in levels}
-    md = {}
     for lv, rows in data.items():
         sel = []
         for key, label in X2_PHASES:
             v = [float(r[key]) for r in rows if r.get(key, "") != ""]
             if v:
                 sel.append((label, v))
-        md[lv] = table(sel, "s", 2, f"t5_x2_{lv.lower()}_phases", "Phase")
+        table(sel, "s", f"t5_x2_{lv.lower()}_phases", "Phase")
 
     ph = {lv: sorted((r for r in read(RUN_X2 / "phases.csv") if r["level"] == lv), key=lambda r: int(r["rep"]))
           for lv in levels}
     val = lambda lv, k: [float(r[k] or 0) for r in ph[lv]]  # noqa: E731
-    md_dec = {lv: table([(n, val(lv, k)) for k, n in X2_DECOMP] + [("total message → train start", val(lv, "total_s"))],
-                        "s", 2, f"t6_x2_{lv.lower()}_decomposition", "Phase") for lv in levels}
+    for lv in levels:
+        table([(n, val(lv, k)) for k, n in X2_DECOMP] + [("total message → train start", val(lv, "total_s"))],
+              "s", f"t6_x2_{lv.lower()}_decomposition", "Phase")
     cols = ["#999999", "#444444", "#E69F00", "#F0E442", COL["L1"], "#56B4E9", COL["L2"]]
 
     fig, ax = plt.subplots(figsize=(8.5, 3.6))
@@ -312,23 +321,18 @@ def section_x2():
     ax.invert_yaxis()
     ax.set_xlim(0, max(tot) * 1.14)
     ax.set_xlabel("seconds from the retrain message to train start (mean per phase)")
-    ax.set_title("Training cold start: mean phase breakdown by level (x2)")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=4, fontsize=8)
     ax.grid(axis="y", visible=False)
     savefig(fig, "07_x2_phase_breakdown.png")
 
     fig, ax = plt.subplots(figsize=(11, 4.8))
     phase_boxes(ax, X2_DECOMP, {lv: {k: val(lv, k) for k, _ in X2_DECOMP} for lv in levels})
-    ax.set_title("Training cold start: phases from the retrain message to train start by level (x2)\n"
-                 "box = interquartile range, line = median, whiskers = min – max", fontsize=10.5)
     savefig(fig, "25_x2_phases_box.png")
 
     fig, ax = plt.subplots(figsize=(8, 4.6))
     box(ax, [(lv, [float(r["send_to_train_s"]) for r in data[lv]], COL[lv]) for lv in levels], log=False,
         ylabel="send → train start [s]", dec=2)
     ax.set_ylim(0, None)
-    ax.set_title("Training cold start: send → train start by level (x2)\n"
-                 "box = interquartile range, line = median, whiskers = min – max", fontsize=10.5)
     savefig(fig, "08_x2_send_to_train_box.png")
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 6.2), sharex=True, sharey=True)
@@ -340,29 +344,21 @@ def section_x2():
     axes[0].invert_yaxis()
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8.5, bbox_to_anchor=(0.5, -0.01))
-    fig.suptitle("Training cold start: per-rep decomposition, message → train start (x2)", fontsize=11,
-                 fontweight="bold")
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     savefig(fig, "09_x2_per_rep.png")
-    return md, md_dec
 
 
-# ----------------------------------------------------------------------------------------------- E5-E8 (x4-x7)
-def plain_table(header, rows, path_stem, align=None):
-    """Free-form table (not the stats layout) -> tables/<stem>.csv + .md. align: one of 'l'/'r' per column."""
+# ----------------------------------------------------------------------------------------------- x4, x5, x7
+def plain_table(header, rows, path_stem):
+    """Free-form table (not the stats layout) -> tables/<stem>.csv."""
     with open(TAB / f"{path_stem}.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(header)
         w.writerows(rows)
-    align = align or ["l"] + ["r"] * (len(header) - 1)
-    md = "| " + " | ".join(header) + " |\n|" + "|".join("---:" if a == "r" else "---" for a in align) + "|\n"
-    md += "".join("| " + " | ".join(str(c) for c in r) + " |\n" for r in rows)
-    (TAB / f"{path_stem}.md").write_text(md)
-    return md
 
 
 def copy_figure(src, name):
-    """x5_scaling.png is rendered by experiments/x5_analysis.py and copied; the other E5-E8 figures are redrawn here."""
+    """x5_scaling.png is rendered by experiments/x5/analysis.py and copied; the other figures are redrawn here."""
     shutil.copyfile(src, FIG / name)
 
 
@@ -407,7 +403,6 @@ def x4_figures(acc, drift, events):
         fig, ax = plt.subplots(figsize=(9.5, 4.2))
         x4_axis(ax, blocks, drift, acc[seed], events[seed], SEED_COL[seed], "champion live accuracy")
         ax.set_xlabel("data block")
-        ax.set_title(f"CT/CD loop under drift (E5), trainer seed {seed}: champion live accuracy per block", pad=18)
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3, fontsize=8.5)
         savefig(fig, f"1{seed}_x4_seed{seed}_live_accuracy.png")
     fig, axes = plt.subplots(len(acc), 1, figsize=(9.5, 2.75 * len(acc)), sharex=True)
@@ -418,9 +413,7 @@ def x4_figures(acc, drift, events):
     axes[-1].set_xlabel("data block")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles[1:], labels[1:], loc="lower center", ncol=3, fontsize=9, bbox_to_anchor=(0.5, -0.01))
-    fig.suptitle("CT/CD loop under drift (E5): champion live accuracy per block, three trainer seeds",
-                 fontsize=11, fontweight="bold", y=0.995)
-    fig.tight_layout(rect=(0, 0.035, 1, 0.985))
+    fig.tight_layout(rect=(0, 0.035, 1, 1))
     savefig(fig, "16_x4_all_seeds_live_accuracy.png")
 
 
@@ -429,7 +422,7 @@ def jsonl(path):
 
 
 def section_x4():
-    """E5: CT/CD loop with drift, three trainer seeds."""
+    """x4: CT/CD loop with drift, three trainer seeds."""
     per_seed, acc, events = [], {}, {}
     for seed, run in RUN_X4.items():
         meta = json.loads((run / "run.json").read_text())
@@ -465,42 +458,45 @@ def section_x4():
             f"{(meta['t_end'] - meta['t_start']) / 60:.1f}",
             str(sum(1 for b in blocks if b["warning"])),
         ])
-    md = plain_table(["Seed", "Baseline acc (block 01)", "Retrain triggered at", "Promoted at",
-                      "Candidate / champion acc at promotion", "Min champion acc", "Retrain Job [s]",
-                      "Jobs reaching 4 cores", "Requests 200 / total", "Run [min]", "Clock warnings"],
-                     per_seed, "t7_x4_seeds", ["l"] + ["r"] * 10)
+    plain_table(["Seed", "Baseline acc (block 01)", "Retrain triggered at", "Promoted at",
+                "Candidate / champion acc at promotion", "Min champion acc", "Retrain Job [s]",
+                "Jobs reaching 4 cores", "Requests 200 / total", "Run [min]", "Clock warnings"],
+                per_seed, "t7_x4_seeds")
     seeds = list(RUN_X4)
     rows = []
     for b in sorted(acc[seeds[0]]):
         dr = drift[b]
         kind = f"{dr['kind']} t={dr['t']}" if dr["kind"] != "season" else f"season t={dr['t']} on haze t={dr['base']['t']}"
         rows.append([b[-2:], kind] + [f"{acc[s][b]:.3f}" for s in seeds])
-    md_blocks = plain_table(["Block", "Drift"] + [f"seed {s}" for s in seeds], rows, "t7_x4_block_accuracy",
-                            ["l", "l"] + ["r"] * len(seeds))
+    plain_table(["Block", "Drift"] + [f"seed {s}" for s in seeds], rows, "t7_x4_block_accuracy")
     x4_figures(acc, drift, events)
-    return md, md_blocks
 
 
 def section_x5():
-    """E6: CPU scaling curve of the trainer."""
+    """x5: CPU scaling curve of the trainer."""
     summ = read(RUN_X5 / "x5_summary.csv")
     fit = json.loads((RUN_X5 / "x5_fit.json").read_text())
-    rows = [[r["cores"], r["reps"], f"{float(r['ips_median']):.2f}", f"{float(r['ips_min']):.2f} – {float(r['ips_max']):.2f}",
+    ips = defaultdict(list)  # raw throughput per rep, for the CI of the mean
+    for r in read(RUN_X5 / "x5.csv"):
+        if r["job_ok"] == "1":
+            ips[r["cores"]].append(float(r["images_per_s"]))
+    rows = [[r["cores"], r["reps"], mean_ci_cell(ips[r["cores"]], 2), f"{float(r['ips_median']):.2f}",
+             f"{float(r['ips_min']):.2f} – {float(r['ips_max']):.2f}",
              f"{float(r['cv']) * 100:.1f} %", f"{float(r['speedup']):.2f}", f"{float(r['efficiency']):.2f}",
              f"+{float(r['marginal_gain_per_core']) * 100:.1f} %" if r["marginal_gain_per_core"] else "–"]
             for r in summ]
-    md = plain_table(["Cores", "n", "img/s median", "img/s range", "CV", "Speed-up", "Efficiency",
-                      "Gain per added core (to next point)"], rows, "t8_x5_scaling")
+    plain_table(["Cores", "n", "img/s mean [95 % CI]", "img/s median", "img/s range", "CV", "Speed-up",
+                "Efficiency", "Gain per added core (to next point)"], rows, "t8_x5_scaling")
     f = fit["serial_fraction"]
     amdahl = lambda n: 1 / (f + (1 - f) / n)  # noqa: E731
     rows = [[f"{a} → {a + 1}", f"+{(amdahl(a + 1) / amdahl(a) - 1) * 100:.1f} %"] for a in range(3, 8)]
-    md_fit = plain_table(["Step", "Gain predicted by the Amdahl fit"], rows, "t8_x5_amdahl_gain")
+    plain_table(["Step", "Gain predicted by the Amdahl fit"], rows, "t8_x5_amdahl_gain")
     copy_figure(RUN_X5 / "x5_scaling.png", "13_x5_scaling.png")
-    return md, md_fit, fit
+    return fit
 
 
 def section_x7():
-    """E8: controller vs static sizing, S2 / Smax / C1 / C2 x 5 reps."""
+    """x7: controller vs static sizing, S2 / S3 / Smax / C1 / C2 x 5 reps."""
     from scipy.stats import mannwhitneyu
     data = read(RUN_X7 / "x7.csv")
     by = defaultdict(list)
@@ -520,19 +516,20 @@ def section_x7():
                         (f" ({len(ts)}/{len(rs)})" if len(ts) < len(rs) else "")
                         for (k, cores), ts in sorted(steps.items()))
         rows.append([c, rs[0]["start_cores"], "on" if rs[0]["controller"] == "1" else "off",
-                     f"{np.median(j):.0f} ({j.min():.0f} – {j.max():.0f})",
-                     f"{np.median(res):.0f} ({res.min():.0f} – {res.max():.0f})",
+                     f"{np.median(j):.0f} ({j.min():.0f} – {j.max():.0f})", mean_ci_cell(j, 0),
+                     f"{np.median(res):.0f} ({res.min():.0f} – {res.max():.0f})", mean_ci_cell(res, 0),
                      f"{np.median(used / res):.2f}", f"{sum(r['job_ok'] == '1' for r in rs)} / {len(rs)}", tl])
-    md = plain_table(["Condition", "Start cores", "Controller", "Job time [s]", "Reserved core·s",
-                      "Used / reserved", "Jobs OK", "Core timeline (median step time)"], rows, "t10_x7_conditions",
-                     ["l", "r", "l", "r", "r", "r", "r", "l"])
+    plain_table(["Condition", "Start cores", "Controller", "Job time [s], median (range)",
+                "Job time [s], mean [95 % CI]", "Reserved core·s, median (range)",
+                "Reserved core·s, mean [95 % CI]", "Used / reserved", "Jobs OK",
+                "Core timeline (median step time)"], rows, "t10_x7_conditions")
     tests = []
-    for a, b in [("Smax", "S2"), ("C2", "S2"), ("C2", "Smax"), ("C1", "S2"), ("C1", "C2")]:
+    for a, b in [("S3", "S2"), ("Smax", "S2"), ("C2", "S2"), ("C2", "S3"), ("C2", "Smax"), ("C1", "S2"), ("C1", "C2")]:
         cells = [f"{a} vs {b}"]
         for k in ("job_s", "reserved_core_s"):
             cells += [f"{np.median(col(a, k)) / np.median(col(b, k)):.3f}", f"{mannwhitneyu(col(a, k), col(b, k)).pvalue:.3f}"]
         tests.append(cells)
-    md_tests = plain_table(["Comparison", "Job time ratio", "p", "Core·s ratio", "p"], tests, "t10_x7_tests")
+    plain_table(["Comparison", "Job time ratio", "p", "Core·s ratio", "p"], tests, "t10_x7_tests")
     # Static n cores estimated from S2: train phase scaled by the x5 throughput ratio, fixed overheads kept.
     ips = {int(r["cores"]): float(r["ips_median"]) for r in read(RUN_X5 / "x5_summary.csv")}
     tp2 = np.median(col("S2", "train_phase_s"))
@@ -544,7 +541,7 @@ def section_x7():
         est.append([f"S{n} (estimated)", f"{tp + job_over:.0f}", f"{n * (tp + res_over):.0f}"])
     est.append(["Smax = S4 (measured)", f"{np.median(col('Smax', 'job_s')):.0f}", f"{np.median(col('Smax', 'reserved_core_s')):.0f}"])
     est.append(["C2 (measured)", f"{np.median(col('C2', 'job_s')):.0f}", f"{np.median(col('C2', 'reserved_core_s')):.0f}"])
-    md_est = plain_table(["Configuration", "Job time [s]", "Reserved core·s"], est, "t10_x7_static_estimate")
+    plain_table(["Configuration", "Job time [s]", "Reserved core·s"], est, "t10_x7_static_estimate")
     # Resize chain (experiments/x7/resize_chain.py): one row per controller resize, all controller Jobs.
     chain = read(RUN_X7 / "resize_chain.csv")
     keys = [("starved_to_alert_s", "Training start or previous patch → alert [s]", 0),
@@ -561,13 +558,12 @@ def section_x7():
     body = [[f"{a} → {b} cores", len(sel)] + [cell(sel, k, d) for k, _, d in keys]
             for a, b in steps for sel in [[r for r in chain if (r["cpu_from"], r["cpu_to"]) == (a, b)]]]
     body.append(["all resizes", len(chain)] + [cell(chain, k, d) for k, _, d in keys])
-    md_chain = plain_table(["Step", "n"] + [name for _, name, _ in keys], body, "t10_x7_resize_chain")
+    plain_table(["Step", "n"] + [name for _, name, _ in keys], body, "t10_x7_resize_chain")
     copy_figure(RUN_X7 / "resize_chain_C1.png", "22_x7_resize_chain_C1.png")
     copy_figure(RUN_X7 / "resize_chain_C2.png", "23_x7_resize_chain_C2.png")
-    return md, md_tests, md_est, md_chain
 
 
-# ------------------------------------------------------------------------- E3: inference scaling with traffic
+# ------------------------------------------------------------------------ x3b: inference scaling with traffic
 MAX_REPLICAS, UTILISATION, HOLD_S = 3, 0.7, 240  # maxReplicas, Knative target utilisation, x3b --hold-s default
 
 
@@ -594,7 +590,7 @@ def overlap(intervals, a, b):
 
 
 def section_x3b(service_s=None):
-    """E3b: staircase of rates 0 -> saturation -> 0, three runs. Unless given, the service time S is the
+    """x3b: staircase of rates 0 -> saturation -> 0, three runs. Unless given, the service time S is the
     median latency of this run's warm requests at the levels of at most 0.1 req/s (no queueing there)."""
     lg = loadgen_module()
     rows, pods = predictor_pods(RUN_X3B)
@@ -645,12 +641,11 @@ def section_x3b(service_s=None):
                              per_run=[x["ready_s"] / HOLD_S for x in d], exist_req=sum(x["exist_s"] for x in d) / n,
                              ready_req=sum(x["ready_s"] for x in d) / n, p50=np.median(lat),
                              p95=np.percentile(lat, 95)))
-    md = plain_table(["Direction", "Offered rate [req/s]", "Requests (3 runs)", "Achieved rate [req/s]", "Non-200",
-                      "Latency p50 [ms]", "Latency p95 [ms]", "Requests with no Ready pod", "Ready pods, time mean",
-                      "Time with 0 Ready pods", "Ready pods, max", "Pods expected ⌈λS / 0.7⌉, capped at 3",
-                      "Existing pods, time mean", "Pod starts per minute", "Existing pod·s per request",
-                      "Standing pod (minReplicas 1): pod·s per request"], body, "t12_x3b_levels",
-                     align=["l"] + ["r"] * 15)
+    plain_table(["Direction", "Offered rate [req/s]", "Requests (3 runs)", "Achieved rate [req/s]", "Non-200",
+                "Latency p50 [ms]", "Latency p95 [ms]", "Requests with no Ready pod", "Ready pods, time mean",
+                "Time with 0 Ready pods", "Ready pods, max", "Pods expected ⌈λS / 0.7⌉, capped at 3",
+                "Existing pods, time mean", "Pod starts per minute", "Existing pod·s per request",
+                "Standing pod (minReplicas 1): pod·s per request"], body, "t12_x3b_levels")
     top = max(rates)
     for run in runs:
         v = [r for r in samples if int(r["run"]) == run]
@@ -666,11 +661,11 @@ def section_x3b(service_s=None):
                         f"{np.median(lat_top[:half]):.0f} / {np.median(lat_top[half:]):.0f}",
                         f"{max(min(e[x] for x in ('terminating', 'not_ready') if x in e) for e in mine if 'ready' in e) - t_last:.0f}",
                         f"{max(e['deleted'] for e in mine) - t_last:.0f}"])
-    md_runs = plain_table(["Run", "Requests", "Non-200", "Pods created", "Ready pods, max",
-                           "First request → first pod Ready [s]", "First request → 3 pods Ready for the first time [s]",
-                           f"p50 at {top:g} req/s, first / second half of the level [ms]",
-                           "Last response → last pod terminating [s]", "Last response → zero pods [s]"],
-                          per_run, "t12_x3b_runs")
+    plain_table(["Run", "Requests", "Non-200", "Pods created", "Ready pods, max",
+                "First request → first pod Ready [s]", "First request → 3 pods Ready for the first time [s]",
+                f"p50 at {top:g} req/s, first / second half of the level [ms]",
+                "Last response → last pod terminating [s]", "Last response → zero pods [s]"],
+                per_run, "t12_x3b_runs")
 
     # Figure 18: one run over time
     run = runs[0]
@@ -715,7 +710,6 @@ def section_x3b(service_s=None):
         for i in range(1, len(steps) + 1):
             ax.axvline(HOLD_S * i, color=GRID, lw=0.8, zorder=1)
         ax.grid(axis="x", visible=False)
-    axes[0].set_title(f"Rate staircase (E3b), run {run}: offered rate, predictor pods and latency")
     fig.tight_layout()
     savefig(fig, "18_x3b_timeline.png")
 
@@ -733,14 +727,14 @@ def section_x3b(service_s=None):
     a1.set_xscale("log")
     a1.set_xlabel("offered rate λ [req/s]")
     a1.set_ylabel("predictor pods")
-    a1.set_title("Pods against traffic (E3b)")
+    a1.set_title("Pods against traffic")
     a1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=1, fontsize=8)
     one = xs[xs * service_s <= 1]  # one pod serves at most 1/S req/s
     a2.plot(one, 1 / one, "-", color=COL["L3"], lw=1.8,
             label="one standing pod (minReplicas 1): 1/λ, up to its capacity")
     up = sorted((p for p in fig_rows), key=lambda p: p["rate"])
-    for key, style, name in (("exist_req", "o", "scale to zero, existing pods (E3b)"),
-                             ("ready_req", "D", "scale to zero, Ready pods only (E3b)")):
+    for key, style, name in (("exist_req", "o", "scale to zero, existing pods"),
+                             ("ready_req", "D", "scale to zero, Ready pods only")):
         a2.scatter([p["rate"] for p in up], [p[key] for p in up], marker=style, s=42,
                    facecolor=COL["L2"] if key == "exist_req" else "white", edgecolor=COL["L2"], lw=1.3, zorder=3,
                    label=name)
@@ -753,18 +747,7 @@ def section_x3b(service_s=None):
     fig.tight_layout()
     savefig(fig, "19_x3b_pods_and_cost.png")
     copy_figure(RUN_X3B / "quickcheck.png", "21_x3b_quickcheck.png")
-    return md, md_runs, service_s
-
-
-def build_document():
-    """results_analysis.template.md + tables/*.md -> results_analysis.md ({table_stem} placeholders)."""
-    import re
-    doc = (HERE / "results_analysis.template.md").read_text()
-    for p in TAB.glob("*.md"):
-        doc = doc.replace("{" + p.stem + "}", p.read_text().strip())
-    left = re.findall(r"\{t\d+_[a-z0-9_]+\}", doc)
-    assert not left, f"unfilled table placeholders: {left}"
-    (HERE / "results_analysis.md").write_text(doc)
+    return service_s
 
 
 if __name__ == "__main__":
@@ -774,6 +757,5 @@ if __name__ == "__main__":
     section_x5()
     section_x7()
     section_x3b()
-    build_document()
     print("figures:", *sorted(p.name for p in FIG.glob("*.png")), sep="\n  ")
-    print("tables:", *sorted(p.name for p in TAB.glob("*.md")), sep="\n  ")
+    print("tables:", *sorted(p.name for p in TAB.glob("*.csv")), sep="\n  ")

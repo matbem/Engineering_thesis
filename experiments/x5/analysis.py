@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""X5 CPU scaling curve (plan-vertical-resize VR1): <run>/x5.csv -> summary, Amdahl fit, CPU_MAX.
+"""x5 CPU scaling curve: <run>/x5.csv -> summary, Amdahl fit, CPU_MAX.
 
   S(n) = ips(n) / ips(1)           speed-up over one core, medians over repetitions
   E(n) = S(n) / n                  parallel efficiency
@@ -94,7 +94,6 @@ def plot(run, by_cores, rows, fit):
     a2.set_ylim(0, 1.05)
     for n, e in zip(cores, s / cores):
         a2.annotate(f"{e:.2f}", (n, e), textcoords="offset points", xytext=(0, 9), ha="center", color=INK, fontsize=9)
-    fig.suptitle("ResNet-50 fine-tuning on CPU: images/s, steps 11-60", color=INK)
     fig.savefig(run / "x5_scaling.png", dpi=150)
 
 

@@ -1,13 +1,13 @@
 """MLflow Model Registry: the only store of model versions, promotion state and the decision log.
 
 One registered model (REGISTERED_MODEL, default "eurosat"). Alias "champion" names the version that serves,
-alias "candidate" the version in canary (they replace the JSON state files of measure-v1). Every version carries the
+alias "candidate" the version in canary. Every version carries the
 tags block, storage_uri (= its KServe storageUri), artifact_root, parent_version, seed, static_test_accuracy,
 status (bootstrap / canary / promoted / rejected) and decision.<field> after the monitor's decision.
 
 A registry error always propagates: an unreachable MLflow must never look like "no champion" (the trainer would
-bootstrap from ImageNet weights and replace the champion). Only the two "does not exist" errors recorded in
-docs/spikes.md ML0.2 map to None. The one exception is log_decision: the decision run is a readable log, the
+bootstrap from ImageNet weights and replace the champion). Only the two "does not exist" errors (see _not_found)
+map to None. The one exception is log_decision: the decision run is a readable log, the
 version tags written by tag_decision are authoritative.
 
 The client API is used, not the fluent one: the monitor calls this module from FastAPI worker threads.
@@ -38,7 +38,7 @@ def client():
 
 
 def _not_found(e, alias):
-    """docs/spikes.md ML0.2: (b) model missing -> RESOURCE_DOES_NOT_EXIST; (a) alias missing on an existing model
+    """Model missing -> RESOURCE_DOES_NOT_EXIST; alias missing on an existing model
     -> INVALID_PARAMETER_VALUE, a generic code, so the message has to match as well."""
     msg = str(e)
     if e.error_code == "RESOURCE_DOES_NOT_EXIST":
@@ -103,7 +103,7 @@ def set_candidate(m):
 
 
 def clear_candidate():
-    """Deleting a missing alias does not raise (docs/spikes.md ML0.2): idempotent."""
+    """Deleting a missing alias does not raise: idempotent."""
     client().delete_registered_model_alias(NAME, CANDIDATE)
 
 

@@ -6,10 +6,8 @@
 #   kserve-resources       - controller, webhook, inferenceservice-config
 #   kserve-runtime-configs - the built-in ClusterServingRuntimes
 #
-# The runtimes used to be shipped as kserve-cluster-resources.yaml and applied
-# with `kubectl apply --server-side`. They are a chart since v0.20, so they are
-# installed the same way as everything else - otherwise helm and kubectl each
-# own a copy of the same objects.
+# The runtimes are a chart since v0.20, so they are installed with helm like
+# everything else - otherwise helm and kubectl each own a copy of the objects.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 banner "04 - KServe ${KSERVE_VERSION} (${KSERVE_DEPLOYMENT_MODE} mode)"
@@ -24,7 +22,6 @@ helm_ upgrade --install kserve-crd oci://ghcr.io/kserve/charts/kserve-crd \
   --wait --timeout 5m
 k wait --for=condition=Established crd/inferenceservices.serving.kserve.io --timeout=120s
 
-# Note: chart is 'kserve-resources', release is 'kserve'.
 helm_ upgrade --install kserve oci://ghcr.io/kserve/charts/kserve-resources \
   --version "${KSERVE_VERSION}" \
   -n "${KSERVE_NAMESPACE}" \

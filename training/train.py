@@ -57,10 +57,10 @@ BENCH_MAX_STEPS = int(os.getenv("BENCH_MAX_STEPS", "0"))
 MLFLOW_EXPERIMENT = os.getenv("MLFLOW_EXPERIMENT_NAME", "eurosat-training")
 SEED = int(os.getenv("SEED", "0"))
 # Train and evaluate, but upload, register and deploy nothing: repeated runs leave the lineage and the
-# InferenceService untouched (vertical-resize experiment X7).
+# InferenceService untouched.
 SKIP_DEPLOY = os.getenv("SKIP_DEPLOY", "0") == "1"
 # "auto": threads = whole cores of the cgroup CPU quota, re-read every THREAD_CHECK_EVERY batches so an
-# in-place resize (PATCH pods/<p>/resize) is used without a restart. A number: fixed, never re-read (X5).
+# in-place resize (PATCH pods/<p>/resize) is used without a restart. A number: fixed, never re-read.
 TORCH_THREADS = os.getenv("TORCH_THREADS", "auto")
 AUTO_THREADS = TORCH_THREADS == "auto"
 THREAD_CHECK_EVERY = int(os.getenv("THREAD_CHECK_EVERY", "10"))
@@ -188,7 +188,7 @@ def start_run(block, key, etag, champion, n_train):
                        "n_train": n_train, "img_size": IMG_SIZE, "epochs": EPOCHS, "batch_size": BATCH, "lr": LR,
                        "freeze_backbone": FREEZE_BACKBONE, "seed": SEED, "torch_threads": TORCH_THREADS,
                        "registered_model": registry.NAME})
-    # mlflow.data needs pandas, which mlflow-skinny lacks; the entity API does not (docs/spikes.md ML0.5)
+    # mlflow.data needs pandas, which mlflow-skinny lacks; the entity API does not
     dataset = Dataset(name=block, digest=etag[:36] or block, source_type="s3",
                       source=json.dumps({"uri": f"s3://{DATA_BUCKET}/{key}"}), profile=json.dumps({"num_rows": n_train}))
     mlflow.MlflowClient().log_inputs(run.info.run_id, [DatasetInput(dataset, [InputTag("mlflow.data.context", "training")])])

@@ -11,3 +11,6 @@ data/eurosat
 
 # Prometheus TSDB snapshots (experiments/lib/capture.py --snapshot): large, kept locally
 experiments/snapshots/
+
+# experiment run logs
+experiments/*/results/gateway.log

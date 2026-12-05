@@ -49,7 +49,7 @@ def s3():
 
 class FakeMlflow:
     """In-memory MlflowClient: the registry and run calls registry.py makes, with the error codes and
-    messages of the real server (docs/spikes.md ML0.2). Set .down to make every call fail like an outage."""
+    messages of the real server. Set .down to make every call fail like an outage."""
 
     def __init__(self):
         self.models = {}  # name -> {"versions": {v: ns}, "aliases": {alias: v}}

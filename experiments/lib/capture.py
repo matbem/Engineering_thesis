@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Captures the Grafana panels of a finished run (plan-campaign CP9.5) and optionally a TSDB snapshot.
+"""Captures the Grafana panels of a finished run and optionally a TSDB snapshot.
 
   experiments/lib/capture.py --run-dir experiments/x3b/results/x3b-...      PNG + CSV of every panel listed for the run's experiment
   capture.py --snapshot                                  Prometheus TSDB snapshot + MLflow DB -> experiments/snapshots/<date>/
@@ -28,8 +28,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import grafana  # noqa: E402
 
 PROMETHEUS = "http://localhost:9090"
-STEP_S = 10  # PROM_SCRAPE_INTERVAL
-RATE_INTERVAL = "40s"  # Grafana's $__rate_interval at a 10 s scrape: max(interval + scrape, 4 x scrape)
+STEP_S = 10  
+RATE_INTERVAL = "40s"
 RENDERER = ("monitoring", "monitoring-grafana-image-renderer")
 PROM_POD = ("monitoring", "prometheus-monitoring-kube-prometheus-prometheus-0", "prometheus")
 NODE = "thesis"  # minikube node container (MINIKUBE_PROFILE, docker driver)
@@ -151,7 +151,7 @@ def prometheus_host_path():
 
 def mlflow_backup(dest):
     """Online SQLite backup of the MLflow backend store (runs, registered models, aliases, decision log).
-    minikube delete destroys the PVC, so this copy is the only one (docs/spikes.md ML0.7)."""
+    minikube delete destroys the PVC, so this copy is the only one."""
     kubectl("-n", "pipeline", "exec", "deploy/mlflow", "-c", "mlflow", "--", "python", "-c",
             "import sqlite3; s=sqlite3.connect('/data/mlflow.db'); d=sqlite3.connect('/tmp/backup.db'); s.backup(d); d.close()")
     with open(dest, "wb") as f:

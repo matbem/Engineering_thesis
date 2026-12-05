@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""X2 (E2): training cold start of the ScaledJob with BENCH_MAX_STEPS=1, levels interleaved per repetition.
+"""x2: training cold start of the ScaledJob with BENCH_MAX_STEPS=1, levels interleaved per repetition.
 
   L1  trainer image evicted before the retrain message (image pull)
   L2  trainer image cached
@@ -10,8 +10,8 @@ schedule, image_pull, container_create, runtime_start, imports, to_load_data, lo
 
 Every message is published after a random wait of U(0, pollingInterval): KEDA creates the Job on its next poll, and
 without the wait each repetition published a near-constant time after the previous Job, i.e. always at the same
-point of the polling cycle (2026-11-09: message_to_pod median 0.64 s in the L2 run, 3.06 s in the L1 run, where
-2.5 s is expected). The wait is in x2.csv as jitter_s and is not part of any measured phase.
+point of the polling cycle (message_to_pod median 0.64 s in one level, 3.06 s in the other, where 2.5 s is
+expected). The wait is in x2.csv as jitter_s and is not part of any measured phase.
 
   .venv/bin/python experiments/x2/run.py [--dry]
 """

@@ -1,7 +1,7 @@
 # MLflow tracking server + model registry: SQLite backend store on a PVC. Artifacts are NOT proxied
 # (--no-serve-artifacts): clients write to s3://mlflow/ directly with boto3 (MLFLOW_S3_ENDPOINT_URL), so a
 # run's artifact_uri is a real s3:// URI that KServe can use as storageUri and model bytes never pass through
-# this pod (docs/plan-mlflow-registry.md). The image tag is injected from MLFLOW_VERSION in versions.env by
+# this pod. The image tag is injected from MLFLOW_VERSION in versions.env by
 # cluster/07-mlflow.sh - edit it there, not here.
 apiVersion: v1
 kind: PersistentVolumeClaim

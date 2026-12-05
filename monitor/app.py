@@ -32,7 +32,7 @@ RETRAIN_QUEUE = os.getenv("RETRAIN_QUEUE", "eurosat-retrain")
 TAU = float(os.getenv("TAU", "0.85"))  # retrain below this live accuracy
 DELTA = float(os.getenv("DELTA", "0.05"))  # ... or this far below the baseline
 ALPHA = float(os.getenv("ALPHA", "0.05"))
-SLO_P95_MS = float(os.getenv("SLO_P95_MS", "2000"))    #consider if nor get rid of it
+SLO_P95_MS = float(os.getenv("SLO_P95_MS", "2000"))  # warm p95 limit of the candidate
 STATE_KEY = f"{registry.NAME}/monitor_state.json"
 RECORDS_PREFIX = f"{registry.NAME}/records"
 

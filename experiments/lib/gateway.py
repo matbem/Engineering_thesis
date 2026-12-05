@@ -206,7 +206,7 @@ def baseline(need_champion=True):
     log(f"baseline: restored {', '.join(changed)}" if changed else "baseline: cluster already in the default state")
     if need_champion and not champion_present():
         die("no champion in MLflow (x4 archives its lineage after each seed): bootstrap one first, "
-            "docs/campaign-runbook.md section 2 (~12 min)")
+            "docs/operations.md, 'Bootstrap a champion' (~12 min)")
 
 
 def tool(script, *args):

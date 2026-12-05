@@ -29,8 +29,7 @@ dev = [
     "httpx",
     "pytest",
 ]
-# Host-side model code (tests, data/make_blocks_images.py, experiments/x4/calibrate_drift.py): same pins as
-# training/Dockerfile, CPU wheels from the PyTorch index.
+
 train = [
     "torch==2.15.0",
     "torchvision==0.29.2",

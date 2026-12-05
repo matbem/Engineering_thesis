@@ -1,2 +1,2 @@
-Quantity,n,mean_s,median_p50_s,p95_s,sd_s,min_s,max_s
-L1 image pull (pull_s),20,2.2755,2.2569999999999997,2.44685,0.11739698731900639,2.058,2.463
+Quantity,n,mean_s,ci95_low_s,ci95_high_s,median_p50_s,p95_s,sd_s,min_s,max_s
+L1 image pull (pull_s),20,2.2755,2.2205565186644085,2.3304434813355916,2.2569999999999997,2.44685,0.11739698731900639,2.058,2.463

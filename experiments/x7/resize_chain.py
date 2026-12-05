@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""X7: the signal chain of every controller resize, from the alert to the higher training throughput.
+"""x7: the signal chain of every controller resize, from the alert to the higher training throughput.
 
   .venv/bin/python experiments/x7/resize_chain.py experiments/x7/results/x7-... [--pod POD]
 
-The X6 chain starts at a manual patch; this one starts where the real system starts, at the TrainerCpuStarved alert:
+The chain starts where the real system starts, at the TrainerCpuStarved alert:
 
   alert fires -> vresizer decides and patches -> kubelet applies -> trainer raises its threads -> images/s is up
 
@@ -12,9 +12,9 @@ once and stored next to the run, so later calls need no cluster:
   vresizer.jsonl    decision log of the vresizer Deployment (kubectl logs; lost when that pod restarts)
   resize_prom.json  raw Prometheus samples per controller pod: images counter, CPU saturation, firing alert
 
-Throughput here is the images counter scraped every 10 s (full Jobs do not log step times, as the X6 bench Jobs do).
+Throughput here is the images counter scraped every 10 s (full Jobs do not log step times, bench Jobs do).
 "images/s up" is the end of the first 10 s scrape interval at the new rate, so it is an upper bound: the real switch
-is up to 10 s earlier, at the thread change (X6 shows the next step is already fast). The figure draws a 20 s rate.
+is up to 10 s earlier, at the thread change. The figure draws a 20 s rate.
 
 Writes resize_chain.csv (one row per resize) and resize_chain.png (one Job, default: the median C1 Job).
 """
@@ -261,8 +261,6 @@ def figure(run, rows, prom, events, tel, job, statics, out):
                        fontsize=8.3, linespacing=1.35)
     a_sat.legend(*a_ips.get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(0.5, -0.3), fontsize=8.5, ncol=3)
     a_ips.set_xlim(0, x_max)
-    a_ips.set_title(f"Controller from {job['start_cores']} core{'s' if job['start_cores'] != '1' else ''} against static sizing "
-                    f"(X7 {job['condition']} rep {job['rep']}, {pod})", fontsize=10.5, fontweight="bold", loc="left")
     fig.savefig(out, dpi=150, bbox_inches="tight")
     plt.close(fig)
 

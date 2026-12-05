@@ -4,8 +4,7 @@
 #
 # Timing rule of the CT/CD loop: a retrain requested on block k is trained on block k, shadow-evaluated and promoted
 # on block k+1, and serves alone from block k+2. A phase therefore needs at least two blocks after its trigger for the
-# restored accuracy to be visible. Until 2026-11-15 the haze ramp ran to block 12: seeds 0 and 1 triggered on block 11
-# (t = 0.67), so their new champion first served block 13, the season shift, and the recovery never showed.
+# restored accuracy to be visible.
 - {blocks: [0, 5], kind: clean}
 - {blocks: [6, 10], kind: haze, t: [0.0, 0.8]}    # gradual: 0, 0.2, 0.4, 0.6, 0.8 (trigger expected at t = 0.6 or 0.8)
 - {blocks: [11, 13], kind: haze, t: 0.8}          # held: the retrained champion serves at least blocks 12-13 here

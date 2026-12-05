@@ -16,7 +16,7 @@ spec:
   scalingStrategy:
     strategy: default
   # gradual: a ScaledJob update only affects Jobs created afterwards. The default (immediate) deletes running
-  # Jobs on every update, and the experiments patch resources/env between conditions (vertical-resize X5/X7).
+  # Jobs on every update, and the experiments patch resources/env between conditions (x5, x7).
   rollout: {strategy: gradual}
   jobTargetRef:
     backoffLimit: 0
@@ -47,23 +47,23 @@ spec:
               - {name: MLFLOW_TRACKING_URI, value: "http://mlflow.pipeline.svc.cluster.local:5000"}
               - {name: MLFLOW_EXPERIMENT_NAME, value: eurosat-training}
               # MLflow is required (champion lookup, run, registration): a registry error fails the Job and the
-              # message is redelivered. 3 retries x 30 s: with MLflow scaled to 0 a Job failed ~40 s after pod start
-              # (docs/spikes.md ML7.3) instead of hanging in the default 7 retries x 120 s.
+              # message is redelivered. 3 retries x 30 s: with MLflow down a Job fails ~40 s after pod start
+              # instead of hanging in the default 7 retries x 120 s.
               - {name: MLFLOW_HTTP_REQUEST_MAX_RETRIES, value: "3"}
               - {name: MLFLOW_HTTP_REQUEST_TIMEOUT, value: "30"}
               - {name: GIT_PYTHON_REFRESH, value: quiet}   # no git in the image; MLflow warns 3x per run
               # auto = whole cores of the cgroup CPU quota, re-read every THREAD_CHECK_EVERY batches so an
-              # in-place resize takes effect without a restart. A number fixes the threads (X5).
+              # in-place resize takes effect without a restart. A number fixes the threads.
               - {name: TORCH_THREADS, value: auto}
               - {name: THREAD_CHECK_EVERY, value: "10"}
-              # 1: train + evaluate only, no MLflow run/version, no deploy (repeated experiment runs, X7)
+              # 1: train + evaluate only, no MLflow run/version, no deploy (repeated experiment runs)
               - {name: SKIP_DEPLOY, value: "0"}
               - {name: QUEUE, value: eurosat-retrain}
               # Traffic share of the candidate on the plain URL; the shadow evaluation uses the tag URLs
               - {name: CANARY_PERCENT, value: "10"}
               - {name: SEED, value: "0"}
-              # Static test set: reporting only, never a promotion input. Off since 2026-11-15: no analysis uses it
-              # and it added ~3 min to every retrain Job. Set to 1 to get static_test_accuracy back.
+              # Static test set: reporting only, never a promotion input. Off by default: it adds ~3 min to every
+              # retrain Job. Set to 1 to get static_test_accuracy back.
               - {name: EVAL_STATIC, value: "0"}
               # > 0: stop after N batches, no MLflow run, deploy nothing (cold-start repetitions, see experiments/)
               - {name: BENCH_MAX_STEPS, value: "0"}
@@ -82,7 +82,7 @@ spec:
               - {resourceName: memory, restartPolicy: NotRequired}
             # Guaranteed QoS (requests = limits): QoS cannot change on resize, so both move together.
             # Memory: training (~2.2 GiB) + evaluation (~0.8 GiB, only with EVAL_STATIC=1) share one process; the peak working set of
-            # earlier trainer pods was 3.51 GB = 82% of 4Gi and more threads may raise it, so 5Gi in every condition (plan-campaign §2).
+            # trainer pods was 3.51 GB = 82% of 4Gi and more threads may raise it, so 5Gi in every condition.
             resources:
               requests: {cpu: "2", memory: 5Gi}
               limits: {cpu: "2", memory: 5Gi}

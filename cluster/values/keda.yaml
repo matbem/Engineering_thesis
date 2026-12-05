@@ -1,9 +1,5 @@
-# KEDA chart values. The ServiceMonitors are part of the chart itself, so KEDA
-# is installed once - after kube-prometheus-stack, which supplies the
-# ServiceMonitor CRD these blocks depend on.
-#
-# Verify the value names against a new chart version with:
-#   helm show values kedacore/keda --version "$KEDA_CHART_VERSION" | sed -n '/^prometheus:/,/^[a-z]/p'
+# KEDA chart values: enables the ServiceMonitors of the operator and the metrics server. Installed after
+# kube-prometheus-stack, which supplies the ServiceMonitor CRD.
 prometheus:
   operator:
     enabled: true

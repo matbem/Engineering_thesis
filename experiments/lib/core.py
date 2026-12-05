@@ -141,7 +141,8 @@ def serving_target():
     return Target("champion", url, ip, port, "eurosat", 30, {})
 
 
-def request_body(batch=16):     #The same body only to measure latency. X1 and X2
+def request_body(batch=16):
+    """The same request body every time, so only the platform varies between latency samples."""
     d = np.load(ROOT / "data/eurosat/test_full.npz")
     return json.dumps({"instances": d["x"][:batch].tolist()})
 
@@ -168,7 +169,7 @@ def cold_pod(core, since):
                      if c.type == "Ready" and c.status == "True" and c.last_transition_time), None)
 
     ready = [p for p in pods if ready_at(p)]
-    if ready:  # ties (1 s resolution of the condition stamp): the one created first
+    if ready:
         return min(ready, key=lambda p: (ready_at(p), p.metadata.creation_timestamp)).metadata.name
     return min(pods, key=lambda p: p.metadata.creation_timestamp).metadata.name if pods else ""
 
@@ -222,7 +223,7 @@ def annotation_patch(kv):
 
 
 def serving_config_patch(env, storage_uri=None):
-    """Campaign serving settings (plan-campaign CP1); canaryTrafficPercent removed = newest revision gets 100%."""
+    """Serving settings of versions.env; canaryTrafficPercent removed = newest revision gets 100%."""
     predictor = {"minReplicas": 0, "maxReplicas": int(env["PREDICTOR_MAX_REPLICAS"]), "canaryTrafficPercent": None}
     if storage_uri:
         predictor["model"] = {"storageUri": storage_uri}

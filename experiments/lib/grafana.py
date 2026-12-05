@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Grafana API helpers (plan-campaign CP9): service-account token, annotations, panel rendering.
+"""Grafana API helpers: service-account token, annotations, panel rendering.
 
   python experiments/lib/grafana.py token      create the service account + token once -> secrets/grafana-token
 

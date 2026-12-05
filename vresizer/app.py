@@ -113,7 +113,7 @@ def parse_cpu(q) -> float:
 
 def container_cpu(pod, name=None):
     """Per container: allocatedResources (what kubelet actually granted after a resize), else spec requests.
-    status.resources is never updated under cri-dockerd (docs/spikes.md, VR0.1), so it is not used."""
+    status.resources is never updated under cri-dockerd, so it is not used."""
     allocated = {cs.name: (cs.allocated_resources or {}).get("cpu") for cs in pod.status.container_statuses or []}
     out = {}
     for ctr in pod.spec.containers:
