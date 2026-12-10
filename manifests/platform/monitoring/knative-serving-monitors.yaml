@@ -1,11 +1,4 @@
-# Knative Serving control-plane metrics: autoscaler decisions (desired pods,
-# panic mode, stable/panic concurrency) and activator request buffering - the
-# primary evidence for the scale-to-zero measurements.
-#
-# Mirrors knative-extensions/monitoring config/serving-monitors.yaml, with the
-# scrape interval lowered to match PROM_SCRAPE_INTERVAL in versions.env.
-# Requires `metrics-protocol: prometheus` in config-observability (set by
-# cluster/03-knative.sh) - otherwise port 9090/http-metrics is never opened.
+# Requires `metrics-protocol: prometheus` in config-observability (set by cluster/03-knative.sh).
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor

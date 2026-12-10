@@ -1,11 +1,3 @@
-# Grafana dashboard "EuroSAT CT/CD pipeline": live training, per-block results, the KEDA pipeline
-# and its effect on serving. Picked up by the Grafana sidecar (label grafana_dashboard=1, any
-# namespace); applied with the rest of this directory by cluster/03-knative.sh.
-#
-# Sources: the trainer itself (eurosat_*, training/telemetry.py via trainer-podmonitor.yaml),
-# KEDA operator (queue length as KEDA polls it - RabbitMQ itself is not scraped),
-# kube-state-metrics (Jobs, pod phases) and cAdvisor (trainer CPU/memory, pod-level series only).
-# "Now training" panels show No data between Jobs: the metrics exist only while a trainer pod runs.
 apiVersion: v1
 kind: ConfigMap
 metadata:

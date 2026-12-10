@@ -1,5 +1,4 @@
-# The image tag and REGISTERED_MODEL are injected from versions.env by scripts/dev-env.sh -
-# edit them there, not here.
+# Image tag and REGISTERED_MODEL are injected from versions.env by scripts/dev-env.sh.
 apiVersion: keda.sh/v1alpha1
 kind: ScaledJob
 metadata:
@@ -7,16 +6,13 @@ metadata:
   namespace: pipeline
 spec:
   pollingInterval: 5
-  # One Job at a time = strictly incremental chain: a queued block is only picked up after the
-  # previous Job deployed its candidate. (>1 would fork the lineage and race on the champion alias.)
-  # Scaling is still 0 -> 1 -> 0 per backlog. One message = one Job: there is no warm training process.
+  # One Job at a time: parallel Jobs would fork the model lineage and race on the champion alias.
   maxReplicaCount: 1
   successfulJobsHistoryLimit: 10
   failedJobsHistoryLimit: 5
   scalingStrategy:
     strategy: default
-  # gradual: a ScaledJob update only affects Jobs created afterwards. The default (immediate) deletes running
-  # Jobs on every update, and the experiments patch resources/env between conditions (x5, x7).
+  # gradual: an update does not delete running Jobs.
   rollout: {strategy: gradual}
   jobTargetRef:
     backoffLimit: 0
@@ -24,7 +20,7 @@ spec:
     template:
       metadata:
         labels:
-          # opt-in for the vresizer controller (manifests/eurosat/07-vresizer.yaml); remove = static sizing
+          # opt-in for vresizer; remove = static sizing
           thesis.agh/vresize: "on"
       spec:
         serviceAccountName: trainer
@@ -34,55 +30,40 @@ spec:
             image: dev.local/thesis/eurosat-trainer:0.4
             imagePullPolicy: IfNotPresent
             ports:
-              - {name: metrics, containerPort: 8000}   # scraped via trainer-podmonitor.yaml
+              - {name: metrics, containerPort: 8000}
             envFrom:
-              - secretRef: {name: minio-creds}       # AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
+              - secretRef: {name: minio-creds}
             env:
               - {name: S3_ENDPOINT, value: "http://minio.pipeline.svc.cluster.local:9000"}
-              # MLflow run artifacts go straight to s3://mlflow (the server does not proxy them)
               - {name: MLFLOW_S3_ENDPOINT_URL, value: "http://minio.pipeline.svc.cluster.local:9000"}
               - {name: AWS_DEFAULT_REGION, value: us-east-1}
               - name: AMQP_URL
                 valueFrom: {secretKeyRef: {name: rabbitmq-amqp, key: host}}
               - {name: MLFLOW_TRACKING_URI, value: "http://mlflow.pipeline.svc.cluster.local:5000"}
               - {name: MLFLOW_EXPERIMENT_NAME, value: eurosat-training}
-              # MLflow is required (champion lookup, run, registration): a registry error fails the Job and the
-              # message is redelivered. 3 retries x 30 s: with MLflow down a Job fails ~40 s after pod start
-              # instead of hanging in the default 7 retries x 120 s.
               - {name: MLFLOW_HTTP_REQUEST_MAX_RETRIES, value: "3"}
               - {name: MLFLOW_HTTP_REQUEST_TIMEOUT, value: "30"}
-              - {name: GIT_PYTHON_REFRESH, value: quiet}   # no git in the image; MLflow warns 3x per run
-              # auto = whole cores of the cgroup CPU quota, re-read every THREAD_CHECK_EVERY batches so an
-              # in-place resize takes effect without a restart. A number fixes the threads.
+              - {name: GIT_PYTHON_REFRESH, value: quiet}
+              # auto = threads follow the cgroup CPU quota, so an in-place resize takes effect without restart
               - {name: TORCH_THREADS, value: auto}
               - {name: THREAD_CHECK_EVERY, value: "10"}
-              # 1: train + evaluate only, no MLflow run/version, no deploy (repeated experiment runs)
               - {name: SKIP_DEPLOY, value: "0"}
               - {name: QUEUE, value: eurosat-retrain}
-              # Traffic share of the candidate on the plain URL; the shadow evaluation uses the tag URLs
-              - {name: CANARY_PERCENT, value: "10"}
+              - {name: CANARY_PERCENT, value: "0"}
               - {name: SEED, value: "0"}
-              # Static test set: reporting only, never a promotion input. Off by default: it adds ~3 min to every
-              # retrain Job. Set to 1 to get static_test_accuracy back.
               - {name: EVAL_STATIC, value: "0"}
-              # > 0: stop after N batches, no MLflow run, deploy nothing (cold-start repetitions, see experiments/)
               - {name: BENCH_MAX_STEPS, value: "0"}
-              # ~8 min train phase per Job on 2 CPUs: 4 x ~2 min epochs (+ ~3 min test-set evaluation with EVAL_STATIC=1)
               - {name: EPOCHS, value: "4"}
               - {name: IMG_SIZE, value: "224"}
               - {name: BATCH_SIZE, value: "16"}
               - {name: LR, value: "1e-4"}
               - {name: FREEZE_BACKBONE, value: "0"}
-              # Registered model in the MLflow Model Registry (aliases champion / candidate)
               - {name: REGISTERED_MODEL, value: eurosat}
-            # In-place resize (KEP-1287) without restart; NotRequired for memory too, because restartPolicy is
-            # Never. vresizer grows CPU only, requests and limits together.
+            # In-place resize (KEP-1287) without restart
             resizePolicy:
               - {resourceName: cpu, restartPolicy: NotRequired}
               - {resourceName: memory, restartPolicy: NotRequired}
-            # Guaranteed QoS (requests = limits): QoS cannot change on resize, so both move together.
-            # Memory: training (~2.2 GiB) + evaluation (~0.8 GiB, only with EVAL_STATIC=1) share one process; the peak working set of
-            # trainer pods was 3.51 GB = 82% of 4Gi and more threads may raise it, so 5Gi in every condition.
+            # Guaranteed QoS: QoS cannot change on resize, so requests and limits move together.
             resources:
               requests: {cpu: "2", memory: 5Gi}
               limits: {cpu: "2", memory: 5Gi}

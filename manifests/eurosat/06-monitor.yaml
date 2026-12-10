@@ -1,12 +1,10 @@
-# Online evaluation monitor (monitor/app.py). The image tag and REGISTERED_MODEL are injected from
-# versions.env by scripts/dev-env.sh - edit them there, not here.
+# Image tag and REGISTERED_MODEL are injected from versions.env by scripts/dev-env.sh.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: monitor
   namespace: pipeline
 ---
-# promote/rollback patch the InferenceService; same Role as the trainer (03-trainer-rbac.yaml)
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -28,7 +26,7 @@ metadata:
   namespace: pipeline
   labels: {app: monitor}
 spec:
-  replicas: 1   # plain Deployment on purpose: the only autoscalers under study are KEDA and Knative
+  replicas: 1
   selector:
     matchLabels: {app: monitor}
   template:
@@ -43,20 +41,18 @@ spec:
           ports:
             - {name: http, containerPort: 8080}
           envFrom:
-            - secretRef: {name: minio-creds}       # AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
+            - secretRef: {name: minio-creds}
           env:
             - {name: S3_ENDPOINT, value: "http://minio.pipeline.svc.cluster.local:9000"}
             - {name: AWS_DEFAULT_REGION, value: us-east-1}
             - name: AMQP_URL
               valueFrom: {secretKeyRef: {name: rabbitmq-amqp, key: host}}
-            # champion / candidate aliases + decision log in MLflow; a registry error fails the request
             - {name: MLFLOW_TRACKING_URI, value: "http://mlflow.pipeline.svc.cluster.local:5000"}
             - {name: MLFLOW_S3_ENDPOINT_URL, value: "http://minio.pipeline.svc.cluster.local:9000"}
             - {name: MLFLOW_HTTP_REQUEST_MAX_RETRIES, value: "3"}
             - {name: MLFLOW_HTTP_REQUEST_TIMEOUT, value: "30"}
             - {name: GIT_PYTHON_REFRESH, value: quiet}
             - {name: REGISTERED_MODEL, value: eurosat}
-            # working state: <REGISTERED_MODEL>/monitor_state.json and <REGISTERED_MODEL>/records/
             - {name: STATE_BUCKET, value: monitor}
             - {name: RETRAIN_QUEUE, value: eurosat-retrain}
             - {name: TAU, value: "0.85"}
@@ -66,11 +62,9 @@ spec:
           readinessProbe:
             httpGet: {path: /healthz, port: http}
           resources:
-            # +36 MiB RSS for mlflow
             requests: {cpu: 100m, memory: 192Mi}
             limits: {cpu: 500m, memory: 512Mi}
 ---
-# NodePort: the driver runs on the host and must survive pod restarts, which a port-forward does not.
 apiVersion: v1
 kind: Service
 metadata:

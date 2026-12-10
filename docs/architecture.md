@@ -88,7 +88,7 @@ One retrain message = one Job = one pod = one data block. `train.py`:
    resize takes effect without a restart;
 4. exports ONNX, logs it to an MLflow run, registers a model version (`registry.py`);
 5. deploys it (`compare_and_deploy.py`): the first model gets 100 % of the traffic and alias `champion`, every later
-   one becomes a canary with alias `candidate`;
+   one is deployed at a 0 % canary share (shadow only, reachable through its `latest-` tag) with alias `candidate`;
 6. acknowledges the message. A Job that dies earlier leaves the message in the queue and the next Job retries it.
 
 `telemetry.py` exposes phase timestamps, throughput and thread count to Prometheus and logs them as JSON lines.

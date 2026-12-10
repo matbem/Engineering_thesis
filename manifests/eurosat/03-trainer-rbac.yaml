@@ -4,7 +4,6 @@ metadata:
   name: trainer
   namespace: pipeline
 ---
-# compare_and_deploy.py patches/creates the InferenceService in "models" (trainer and monitor)
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:

@@ -1,14 +1,11 @@
-# vresizer (vresizer/app.py): in-place vertical CPU resize of the running trainer pod, triggered by the
-# Alertmanager webhook for TrainerCpuStarved (manifests/platform/monitoring/trainer-resize-rules.yaml).
-# The image tag, VRESIZE_MODE and CPU_MAX are injected from versions.env by scripts/dev-env.sh - edit
-# them there, not here.
+# In-place vertical CPU resize of the running trainer pod, triggered by the TrainerCpuStarved alert.
+# Image tag, VRESIZE_MODE and CPU_MAX are injected from versions.env by scripts/dev-env.sh.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: vresizer
   namespace: pipeline
 ---
-# node_free = allocatable - requests of every non-terminal pod on the node: needs pods in all namespaces
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -26,7 +23,6 @@ roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: vresizer
 subjects:
   - {kind: ServiceAccount, name: vresizer, namespace: pipeline}
 ---
-# Writes only in pipeline: the resize subresource and the pod annotations that hold the controller state
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -46,7 +42,6 @@ roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: vresizer-patch}
 subjects:
   - {kind: ServiceAccount, name: vresizer, namespace: pipeline}
 ---
-# Inference headroom = predictor CPU request x maxReplicas, read from the ISVC
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -73,7 +68,7 @@ metadata:
   namespace: pipeline
   labels: {app: vresizer}
 spec:
-  replicas: 1   # plain Deployment on purpose: the only autoscalers under study are KEDA, Knative and vresizer itself
+  replicas: 1
   selector:
     matchLabels: {app: vresizer}
   template:
@@ -88,13 +83,12 @@ spec:
           ports:
             - {name: http, containerPort: 8080}
           env:
-            # off = dry-run (decide and log only); step = patch pods/<p>/resize
+            # off = dry-run (decide and log only); step = resize the pod
             - {name: VRESIZE_MODE, value: "off"}
             - {name: CPU_MAX, value: "8"}
             - {name: STEP_CORES, value: "1"}
             - {name: STEP_MODE, value: add}
             - {name: MIN_GAIN, value: "0.10"}
-            # 2 x the 1 m rate window: no sample from before the last resize reaches the benefit check
             - {name: COOLDOWN_S, value: "120"}
             - {name: PROMETHEUS_URL, value: "http://monitoring-kube-prometheus-prometheus.monitoring.svc:9090"}
           readinessProbe:

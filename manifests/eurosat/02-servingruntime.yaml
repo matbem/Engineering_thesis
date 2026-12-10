@@ -1,5 +1,4 @@
-# The image tag is injected from PREDICTOR_IMAGE in versions.env by scripts/dev-env.sh -
-# edit it there, not here.
+# Image tag is injected from versions.env by scripts/dev-env.sh.
 apiVersion: serving.kserve.io/v1alpha1
 kind: ServingRuntime
 metadata:
@@ -13,8 +12,7 @@ spec:
   protocolVersions: [v1]
   containers:
     - name: kserve-container          # name required by KServe
-      # dev.local/* is in Knative's registries-skipping-tag-resolving default list,
-      # so Knative won't try to resolve this local-only image to a digest in a registry.
+      # dev.local/* skips Knative's tag-to-digest resolution (local-only image).
       image: dev.local/thesis/eurosat-predictor:0.4
       imagePullPolicy: IfNotPresent
       args: ["--model_name={{.Name}}", "--model_dir=/mnt/models"]

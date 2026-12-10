@@ -1,12 +1,5 @@
-# Triggers of the in-place vertical resize (vresizer, manifests/eurosat/07-vresizer.yaml) and the series it reads.
-# Thresholds are thesis parameters: saturation 0.85 (2 m rate, averaged over 1 m), no hold, 1 m throughput window.
-# Trigger = saturation (usage / CPU limit), not CFS throttling: with TORCH_THREADS=auto the trainer runs exactly
-# as many threads as it has cores, so it is rarely throttled (0.05-0.14 at 1-2 cores) while using ~100% of its
-# limit. A throttle threshold would never fire; saturation says "uses everything it may", and the hill-climbing
-# check in vresizer decides whether one more core actually helps.
-# cAdvisor reports only pod cgroups on this cluster (cri-dockerd, cgroup v2), so the
-# cAdvisor series are selected with container="". The trainer pod has one container and is Guaranteed, so the
-# pod quota equals the container limit.
+# Trigger is CPU saturation (usage / limit), not throttling: the trainer runs one thread per core and is rarely throttled.
+# cAdvisor reports only pod cgroups on this cluster, so its series are selected with container="".
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
@@ -20,19 +13,14 @@ spec:
           expr: |
             sum by (namespace, pod) (rate(container_cpu_cfs_throttled_periods_total{namespace="pipeline",pod=~"eurosat-train-.*",container=""}[1m]))
             / sum by (namespace, pod) (rate(container_cpu_cfs_periods_total{namespace="pipeline",pod=~"eurosat-train-.*",container=""}[1m]))
-        # 2 m, not 1 m: cAdvisor stamps samples every 12-17 s (housekeeping) and they arrive up to ~15 s late, so at
-        # evaluation time a 1 m window often holds 3 samples and rate() reads a steady 1.0 core as 0.75-0.85; the
-        # alert then flaps Pending -> inactive and never fires.
+        # 2 m window: cAdvisor samples are sparse and late, a 1 m rate under-reads and the alert never fires.
         - record: trainer:cpu_saturation:rate2m
           expr: |
             sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace="pipeline",pod=~"eurosat-train-.*",container=""}[2m]))
             / sum by (namespace, pod) (kube_pod_container_resource_limits{namespace="pipeline",container="train",resource="cpu"})
-        # The trainer's own throughput; the controller's benefit check (hill climbing) compares it across steps.
         - record: trainer:images_per_second:rate1m
           expr: sum by (namespace, pod) (rate(eurosat_train_images_total[1m]))
-        # Smoothed, no hold: the raw ratio sits at ~1.0 but dips to ~0.83 for one evaluation now and then (epoch
-        # boundaries, late cAdvisor samples); with a `for:` hold each dip resets the timer and steps come minutes apart. The pacing is vresizer's job:
-        # COOLDOWN_S (120 s) between steps and the hill-climbing gain check before every further step.
+        # No `for:` hold: vresizer paces the steps (cooldown and gain check).
         - alert: TrainerCpuStarved
           expr: |
             avg_over_time(trainer:cpu_saturation:rate2m[1m]) > 0.85
@@ -41,7 +29,6 @@ spec:
           labels: {severity: info, action: vresize}
           annotations:
             summary: "{{ $labels.pod }} uses {{ $value | humanizePercentage }} of its CPU limit during training"
-        # Warning only (routed to the null receiver): reactive memory resize cannot beat the OOM killer.
         - alert: TrainerMemoryHigh
           expr: |
             sum by (namespace, pod) (container_memory_working_set_bytes{namespace="pipeline",pod=~"eurosat-train-.*",container=""})
