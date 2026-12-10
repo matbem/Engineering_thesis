@@ -15,7 +15,7 @@ import registry
 NS = os.getenv("ISVC_NAMESPACE", "models")
 NAME = os.getenv("ISVC_NAME", "eurosat")
 RUNTIME = os.getenv("ISVC_RUNTIME", "onnx-lite")
-CANARY_PERCENT = int(os.getenv("CANARY_PERCENT", "10"))
+CANARY_PERCENT = int(os.getenv("CANARY_PERCENT", "0"))
 GVP = dict(group="serving.kserve.io", version="v1beta1", namespace=NS, plural="inferenceservices")
 
 KNATIVE_TARGET = os.getenv("KNATIVE_TARGET", "1")
